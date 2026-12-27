@@ -161,11 +161,13 @@ In [our playground](playground.html), **Take it along** has buttons that open yo
 
 | | |
 |---|---|
-| [CodePen](https://codepen.io/pen/) | Everything goes into the HTML field. CSS may go into the CSS field. |
-| [JSFiddle](https://jsfiddle.net) | The same. JSFiddle warns about script tags in the HTML field, but runs them. |
-| [JS Bin](https://jsbin.com), [LiveWeave](https://liveweave.com), W3Schools | Paste the whole page. |
+| [JSFiddle](https://jsfiddle.net) | Everything goes into the HTML field. CSS may go into the CSS field. |
+| [CodePen](https://codepen.io/pen/) | The same. |
+| Playgrounds for whole pages, like [JS Bin](https://jsbin.com) or [LiveWeave](https://liveweave.com) | Paste the whole page. |
 | Tools that show HTML from an AI assistant | They work when the tool allows scripts from `cdn.jsdelivr.net` and WebAssembly. Some do not. |
 | A blog or a course page | They work when you may add script tags. To let readers change the code, use [the editor](docs: editor). |
+
+In general, a playground needs to allow two things: scripts from a CDN, and WebAssembly.
 
 The JavaScript field stays empty. If you do want JavaScript next to your Nim code, both see the same page, and [each can call the other](docs: javascript).
 
