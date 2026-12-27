@@ -34,7 +34,7 @@
   "engines": {
     "node": ">=18"
   },
-  "cdn": "https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js",
+  "cdn": "https://cdn.jsdelivr.net/npm/bindweb@0.1",
   "scripts": {
     "build": "node tools/build.mjs",
     "docs": "node tools/docs.mjs",

@@ -3,7 +3,7 @@
 Write web apps in [Nim](https://nim-lang.org) with one script tag. The compiler runs in the browser: nothing to install, no build step, no server.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 
 <main nim-app>
   <h1>Hello {{ name }}!</h1>
@@ -40,10 +40,10 @@ The part that makes this portable is small: 2.1 MB for the whole tool chain. It 
 
 | | |
 |---|---|
-| From a CDN | `<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>` |
+| From a CDN | `<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>`, or `https://unpkg.com/bindweb@0.1` |
 | Your own copy, also offline | copy `dist/` next to your page as `bindweb`, then `<script src="bindweb/bindweb.js"></script>` |
 | One single file | `dist/bindweb.standalone.js` |
-| Command line (Node 18) | `npx github:benagastov/bindweb-html new my-app`, then `serve`, `check` or `build` |
+| Command line (Node 18) | `npx bindweb new my-app`, then `serve`, `check` or `build` |
 
 It is tested in the engines of Chrome, Safari and Firefox. Compiling needs Chrome or Edge 124 or newer. Finished pages also run in older browsers.
 
