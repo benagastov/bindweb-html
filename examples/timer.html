@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tea timer</title>
+  <meta name="description" content="The app from the tutorial: times, sounds and a page title that counts down.">
+  <script src="../bindweb/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    body { text-align: center; }
+    h1 { margin: 0; font-size: 6rem; font-variant-numeric: tabular-nums; }
+    .over { color: var(--accent); }
+    .chosen { border-color: var(--accent); }
+    progress { width: 100%; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1 nim-class="over: left == 0">{{ clock(left) }}</h1>
+    <p>
+      <button nim-for="t in teas" nim-click="start t" nim-class="chosen: t.name == tea.name">{{ t.name }}</button>
+    </p>
+    <p>
+      <button nim-click="running = not running" nim-disabled="left == 0">{{ if running: "Pause" else: "Go on" }}</button>
+      <button nim-click="left += 30">+ 30 s</button>
+    </p>
+    <progress nim-max="tea.seconds" nim-value="tea.seconds - left"></progress>
+    <p nim-if="left == 0">Your {{ tea.name.toLowerAscii }} is ready.</p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[strformat, strutils]
+
+    type Tea = object
+      name: string
+      seconds: int
+
+    const teas = [Tea(name: "Green tea", seconds: 120),
+                  Tea(name: "Black tea", seconds: 240),
+                  Tea(name: "Herbal tea", seconds: 480)]
+
+    var tea = teas[0]
+    var left = tea.seconds
+    var running = false
+
+    proc clock(seconds: int): string = fmt"{seconds div 60}:{seconds mod 60:02}"
+
+    proc start(t: Tea) =
+      tea = t
+      left = t.seconds
+      running = true
+
+    proc ring() =
+      # Three short tones from the browser's synthesizer.
+      let audio = window.AudioContext.new()
+      for i in 0 .. 2:
+        let tone = audio.createOscillator()
+        tone.frequency.value = 660
+        tone.connect(audio.destination)
+        tone.start(audio.currentTime.to(float) + i.float * 0.4)
+        tone.stop(audio.currentTime.to(float) + i.float * 0.4 + 0.2)
+
+    every 1:
+      if running and left > 0:
+        dec left
+        page.title = clock(left)
+        if left == 0:
+          running = false
+          page.title = "Tea!"
+          ring()
+  </script>
+</body>
+</html>

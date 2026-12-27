@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground - BindWeb</title>
+<meta name="description" content="Write a page with Nim in it, run it here, share it, download it.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js"></script>
+<script src="assets/examples.js"></script>
+<style>
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  .top { flex: none; }
+  .tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem 1rem; }
+  .tools button, .tools select { min-height: 2.5rem; padding: 0 .95rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+  .tools button:hover, .tools summary:hover { border-color: var(--accent); }
+  .tools details { position: relative; }
+  .tools summary { display: flex; align-items: center; min-height: 2.5rem; padding: 0 .95rem; border: 1px solid var(--line); border-radius: 6px; font-size: 15px; cursor: pointer; list-style: none; }
+  .tools summary::-webkit-details-marker { display: none; }
+  .tools summary::after { content: ""; width: .42rem; height: .42rem; margin: -.2rem 0 0 .6rem; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .tools details > div { position: absolute; z-index: 4; top: calc(100% + 6px); left: 0; display: grid; gap: .3rem; padding: .45rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 10px 34px rgb(0 0 0 / .18); }
+  .tools details button { border-color: transparent; text-align: left; white-space: nowrap; }
+  .tools button:disabled { opacity: .5; cursor: default; }
+  .tools p { margin: 0; color: var(--dim); font-size: 15px; }
+  .tools .foreign { flex-basis: 100%; padding: .5rem .8rem; border-radius: 6px; background: var(--mark); color: var(--ink); }
+  .place { flex: 1; min-height: 0; padding: 0 1rem 1rem; }
+  .place bindweb-editor { margin: 0; }
+  @media (max-width: 760px) { .place { padding: 0 .5rem .5rem; } .tools { padding: .5rem; gap: .4rem; } .tools button, .tools select { padding: 0 .7rem; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="tools" nim-app>
+  <select nim-model="chosen" nim-change="open chosen" aria-label="Open an example">
+    <option value="">Open ...</option>
+    <option value="new">An empty page</option>
+    <option nim-for="e in examples" nim-value="e.id">{{ e.title }}</option>
+  </select>
+  <button nim-click="share">Copy link</button>
+  <details id="more">
+    <summary>Take it along</summary>
+    <div>
+      <button nim-click="codepen">Open in CodePen</button>
+      <button nim-click="jsfiddle">Open in JSFiddle</button>
+      <button nim-click="download">Download page</button>
+      <button nim-click="finish" nim-disabled="busy">Download finished page</button>
+    </div>
+  </details>
+  <p role="status">{{ message }}</p>
+  <p class="foreign" nim-if="foreign">This page came with a link, from somebody else. It cannot reach this site. Do not type passwords into it.</p>
+</div>
+<div class="place"><bindweb-editor id="code" side keep="playground" name="index.html"></bindweb-editor></div>
+
+<script type="nim">
+  # The playground is a BindWeb page itself.
+  import bindweb
+  import std/[base64, strutils]
+
+  type Example = object
+    id, title: string
+
+  const empty = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My page</title>
+  <script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></scr""" & """ipt>
+</head>
+<body>
+  <main nim-app>
+    <h1>{{ count }}</h1>
+    <button nim-click="count += 1">+</button>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    var count = 0
+  </scr""" & """ipt>
+</body>
+</html>
+"""
+  let editor = page["#code"].js
+  let library = window.bindwebExamples
+  var examples: seq[Example]
+  for id, e in library: examples.add Example(id: id, title: e.title.to(string))
+
+  var chosen, message = ""
+  var busy, foreign = false
+
+  proc say(text: string) =
+    message = text
+    after 6: (if message == text: message = "")
+
+  proc show(code: string; run = true) =
+    editor.value = code
+    discard editor.changed()
+    if run: discard editor.run()
+
+  # A page that came with a link belongs to somebody else. It runs shut off from
+  # this site, and only when asked. That still counts on the next visit.
+  proc shutOff(on: bool) =
+    foreign = on
+    if on:
+      page["#code"].attrs["sandbox"] = "allow-scripts allow-forms allow-modals allow-popups allow-downloads"
+      storage["playground-shut-off"] = "yes"
+    else:
+      page["#code"].attrs.del "sandbox"
+      storage.del "playground-shut-off"
+
+  proc open(id: string) =
+    if id == "": return
+    if id notin ["", "new"] and id notin library: say "There is no example called " & id
+    else:
+      shutOff false
+      show(if id == "new": empty else: library[id].code.to(string))
+    chosen = ""
+
+  # A link holds the whole code, compressed.
+  proc squeeze(text: string): Future[string] {.async.} =
+    let stream = window.Blob.new(@[text]).stream().pipeThrough(window.CompressionStream.new("deflate-raw"))
+    return encode((await window.Response.new(stream).arrayBuffer()).bytes, safe = true).strip(chars = {'='})
+  proc unfold(code: string): Future[string] {.async.} =
+    let stream = window.Blob.new(@[toJs(Bytes(decode(code)))]).stream().pipeThrough(window.DecompressionStream.new("deflate-raw"))
+    return (await window.Response.new(stream).text()).to(string)
+
+  proc share() {.async.} =
+    let link = page.url.split('#')[0] & "#z=" & await squeeze(editor.value.to(string))
+    window.history.replaceState(nil, "", link)
+    try:
+      await window.navigator.clipboard.writeText(link)
+      say "The link is copied. It holds the whole page."
+    except JsError: say "The link is in the address bar."
+
+  # Other playgrounds have separate fields for HTML and CSS.
+  type Parts = object
+    title, html, css: string
+  proc parts(): Parts =
+    let doc = window.DOMParser.new().parseFromString(editor.value, "text/html")
+    result.title = doc.title.to(string)
+    var loader = false
+    for el in doc.head.children:
+      case el.tagName.to(string)
+      of "TITLE", "META": discard
+      of "STYLE": result.css.add el.textContent.to(string).strip(chars = {'\n'}).dedent & "\n"
+      else:
+        if "bindweb" in el.src.to(string): loader = true
+        result.html.add el.outerHTML.to(string) & "\n"
+    result.html.add doc.body.innerHTML.to(string).strip(chars = {'\n'}).dedent
+    if not loader and "bindweb@" notin result.html:
+      result.html = "<script src=\"https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js\"></scr" & "ipt>\n" & result.html
+
+  proc post(address: string; fields: openArray[(string, string)]) =
+    ## Send a form to a new tab.
+    let form = html.form(action = address, target = "_blank")
+    form.js.method = "post"
+    for (name, value) in fields: form.add html.input(type = "hidden", name = name, value = value)
+    page.append form
+    form.js.submit()
+    form.remove
+
+  proc codepen() =
+    let p = parts()
+    post "https://codepen.io/pen/define", {"data": $window.JSON.stringify((title: p.title, html: p.html, css: p.css, editors: "100"))}
+  proc jsfiddle() =
+    let p = parts()
+    post "https://jsfiddle.net/api/post/library/pure/", {"title": p.title, "html": p.html, "css": p.css, "wrap": "b"}
+
+  onClick "#more button": page["#more"].attrs.del "open"
+  onClick:
+    if not page["#more"].js.contains(event.js.target).truthy: page["#more"].attrs.del "open"
+
+  proc download() =
+    saveFile "index.html", editor.value.to(string), "text/html"
+    say "Open it with a double-click. It gets BindWeb from the internet."
+
+  proc finish() {.async.} =
+    busy = true
+    message = "Building ..."
+    try:
+      let made = await window.bindweb.build(editor.value)
+      let html = made.html.to(string)
+      saveFile "page.html", html, "text/html"
+      say $(html.len div 1024) & " KB, with everything inside. It needs nothing else."
+    except JsError as e: say e.msg
+    busy = false
+
+  proc start() {.async.} =
+    ## What the address asks for, or the page from last time.
+    let ask = $window.location.hash
+    if ask.startsWith("#z=") or ask.startsWith("#code="):
+      let code = if ask[1] == 'z': await unfold(ask[3 .. ^1]) else: $window.decodeURIComponent(ask[6 .. ^1])
+      shutOff true
+      show(code, run = false)
+      say "Press Run to start it."
+    elif ask.startsWith("#example="): open ask[9 .. ^1]
+    elif $editor.value == "": show empty
+    elif "playground-shut-off" in storage:
+      shutOff true
+      say "Press Run to start it."
+    else: discard editor.run()
+
+  whenever "hashchange", window: start()
+  start()
+</script>
+<script src="assets/site.js"></script>
+</body>
+</html>

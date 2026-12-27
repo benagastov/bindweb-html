@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The editor - BindWeb</title>
+<meta name="description" content="Let visitors change and run code, as on this page. Good for lessons, documentation and blogs.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html" aria-current="page">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>An editor for your page</h1><p class="lead">Let visitors change and run code, as on this page. Good for lessons, documentation and blogs.</p>
+<pre class="code" tabindex="0"><span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim-editor"</span> <span class="t">name</span>=<span class="s">"hello.nim"</span><span class="k">&gt;</span>
+  import bindweb
+  display "Change me!"
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre>
+<p>becomes this:</p>
+<bindweb-editor name="hello.nim"><pre><span class="k">import</span> bindweb
+display <span class="s">"Change me!"</span></pre></bindweb-editor>
+<p>The compiler is only loaded when someone presses <strong>Run</strong> for the first time.</p>
+<h2 id="a-whole-page-in-the-editor">A whole page in the editor<a class="at" href="#a-whole-page-in-the-editor" aria-label="Link to this part">#</a></h2>
+<p>When the code starts with <code>&lt;</code>, it is a page: HTML with Nim in it. The result then appears in a frame of its own, so it cannot disturb the page around it. HTML does not allow a <code>&lt;/script&gt;</code> inside a script, so this form uses an element, with the special characters escaped:</p>
+<pre class="code" tabindex="0"><span class="k">&lt;bindweb-editor</span> <span class="t">name</span>=<span class="s">"counter.html"</span><span class="k">&gt;</span><span class="k">&lt;pre</span><span class="k">&gt;</span>
+&amp;lt;main nim-app&gt;
+  &amp;lt;button nim-click="n += 1"&gt;<span class="k">{{</span> n <span class="k">}}</span>&amp;lt;/button&gt;
+&amp;lt;/main&gt;
+&amp;lt;script type="nim"&gt;var n = 0&amp;lt;/script&gt;
+<span class="k">&lt;/pre</span><span class="k">&gt;</span><span class="k">&lt;/bindweb-editor</span><span class="k">&gt;</span></pre>
+<p>Or load the code from a file: <code>&lt;bindweb-editor src=&quot;counter.html&quot;&gt;&lt;/bindweb-editor&gt;</code>.</p>
+<h2 id="options">Options<a class="at" href="#options" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th>Attribute</th><th></th></tr></thead><tbody><tr><td><code>name=&quot;hello.nim&quot;</code></td><td>the title above the code</td></tr><tr><td><code>src=&quot;hello.nim&quot;</code></td><td>takes the code from a file</td></tr><tr><td><code>run</code></td><td>runs at once, without a click</td></tr><tr><td><code>readonly</code></td><td>the code can be run, but not changed</td></tr><tr><td><code>side</code></td><td>the result stands beside the code. Give the element a height.</td></tr><tr><td><code>keep=&quot;lesson-1&quot;</code></td><td>changes are still there on the next visit</td></tr><tr><td><code>theme=&quot;dark&quot;</code></td><td><code>light</code> or <code>dark</code>. Without it, the visitor&#39;s own choice counts.</td></tr><tr><td><code>sandbox=&quot;allow-scripts&quot;</code></td><td>for pages in the editor: shut the frame off from your web site. Use it for code that comes from other people.</td></tr></tbody></table></div>
+<h2 id="keys">Keys<a class="at" href="#keys" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>run</td></tr><tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd> <kbd>Tab</kbd></td><td>indent the selected lines, or back</td></tr><tr><td><kbd>Ctrl</kbd> <kbd>/</kbd></td><td>turn lines into comments, or back</td></tr><tr><td><kbd>Esc</kbd>, then <kbd>Tab</kbd></td><td>leave the editor with the keyboard</td></tr></tbody></table></div>
+<h2 id="from-javascript">From JavaScript<a class="at" href="#from-javascript" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">const editor = document.querySelector('bindweb-editor');
+editor.value = 'echo 1';                    // read or set the code
+await editor.run();
+editor.addEventListener('change', () =&gt; save(editor.value));</pre>
+<h2 id="colours">Colours<a class="at" href="#colours" aria-label="Link to this part">#</a></h2>
+<p>The editor, the terminal and the error box take their colours from CSS variables, which you can set for the whole page: <code>--bw-accent</code>, <code>--bw-ink</code>, <code>--bw-paper</code>, <code>--bw-soft</code>, <code>--bw-line</code>, <code>--bw-keyword</code>, <code>--bw-string</code>, <code>--bw-number</code>, <code>--bw-comment</code>, <code>--bw-type</code>. <code>--bw-editor-height</code> limits the height.</p>
+
+<nav class="step" aria-label="Next pages"><a href="modules.html"><small>Before</small>Modules</a><a href="mistakes.html"><small>Next</small>Finding mistakes</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#a-whole-page-in-the-editor">A whole page in the editor</a><a class="l2" href="#options">Options</a><a class="l2" href="#keys">Keys</a><a class="l2" href="#from-javascript">From JavaScript</a><a class="l2" href="#colours">Colours</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elements - BindWeb</title>
+<meta name="description" content="Find elements with page[&quot;#id&quot;], read them, change them, and put new ones in.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html" aria-current="page">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>The page and its elements</h1><p class="lead">Find elements with <code>page["#id"]</code>, read them, change them, and put new ones in.</p>
+<p><code>page</code> is the page your program runs in. A selector in square brackets gives you an element, with the same selectors that CSS uses.</p>
+<bindweb-editor name="elements.html"><pre><span class="k">&lt;h2</span> <span class="t">id</span>=<span class="s">"title"</span><span class="k">&gt;</span>Tea<span class="k">&lt;/h2</span><span class="k">&gt;</span>
+<span class="k">&lt;ul</span> <span class="t">id</span>=<span class="s">"list"</span><span class="k">&gt;</span>
+  <span class="k">&lt;li</span> <span class="t">class</span>=<span class="s">"kind"</span><span class="k">&gt;</span>Green<span class="k">&lt;/li</span><span class="k">&gt;</span>
+  <span class="k">&lt;li</span> <span class="t">class</span>=<span class="s">"kind"</span><span class="k">&gt;</span>Black<span class="k">&lt;/li</span><span class="k">&gt;</span>
+<span class="k">&lt;/ul</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+
+  page[<span class="s">"#title"</span>].text = <span class="s">"Tea and coffee"</span>
+  page[<span class="s">"#list"</span>].add html.li(<span class="s">"Espresso"</span>, class = <span class="s">"kind"</span>)
+
+  <span class="k">for</span> item <span class="k">in</span> page.find(<span class="s">".kind"</span>):
+    item.text = item.text &amp; <span class="s">" ("</span> &amp; $item.text.len &amp; <span class="s">" letters)"</span>
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<h2 id="finding">Finding<a class="at" href="#finding" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>page[&quot;#title&quot;]</code></td><td>the element with this id</td></tr><tr><td><code>page[&quot;title&quot;]</code></td><td>the same: a plain name is looked up as an id first, then as a tag</td></tr><tr><td><code>page[&quot;.kind&quot;]</code></td><td>the first element with this class</td></tr><tr><td><code>page[&quot;form input[name=mail]&quot;]</code></td><td>any CSS selector</td></tr><tr><td><code>page.find(&quot;.kind&quot;)</code></td><td>all matches, as a list</td></tr><tr><td><code>&quot;#title&quot; in page</code></td><td>whether there is one</td></tr><tr><td><code>list[&quot;li&quot;]</code>, <code>list.find(&quot;li&quot;)</code></td><td>the same, but inside an element</td></tr></tbody></table></div>
+<p>An element that is not there is a mistake, and BindWeb says so at once: <em>Nothing on the page matches &quot;#titel&quot;. Did you mean &quot;#title&quot;?</em> When it is fine that something is missing, ask first: <code>if &quot;#title&quot; in page:</code>.</p>
+<p>From one element to the next: <code>el.parent</code>, <code>el.children</code>, <code>el.next</code>, <code>el.previous</code>, and <code>el.closest(&quot;form&quot;)</code> for the nearest one around it.</p>
+<h2 id="text-and-html">Text and HTML<a class="at" href="#text-and-html" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="safe-text.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> box = html.<span class="k">div</span>()
+display box
+box.text = <span class="s">"&lt;b&gt;Just text&lt;/b&gt;, nobody can put code into your page."</span>
+box.add html.br(), <span class="t">Html</span>(<span class="s">"&lt;b&gt;HTML code&lt;/b&gt; that you wrote yourself."</span>)</pre></bindweb-editor>
+<p><code>text</code> is always shown exactly as it is. Only <code>innerHtml</code> and values marked as <code>Html</code> are read as code. Never use those with text from visitors.</p>
+<h2 id="values-of-inputs">Values of inputs<a class="at" href="#values-of-inputs" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>el.value</code></td><td>the text in an input, or what is chosen in a select</td></tr><tr><td><code>el.number</code></td><td>the same as a number, 0 when there is none</td></tr><tr><td><code>el.checked</code></td><td>whether a checkbox is on</td></tr></tbody></table></div>
+<p>All three can be set too: <code>page[&quot;#name&quot;].value = &quot;Ada&quot;</code>. If your page has many inputs, <a href="live.html">live views</a> connect them to variables for you.</p>
+<h2 id="looks">Looks<a class="at" href="#looks" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="looks.nim"><pre><span class="k">import</span> bindweb
+
+page.addStyle <span class="s">".warm { background: gold; color: black; padding: .3em .6em; }"</span>
+<span class="k">let</span> word = html.span(<span class="s">"Style me"</span>)
+display word
+
+word.classes.add <span class="s">"warm"</span>
+word.style.fontSize = <span class="s">"1.6rem"</span>
+word.style[<span class="s">"border-radius"</span>] = <span class="s">"8px"</span>
+echo word.classes, <span class="s">" "</span>, <span class="s">"warm"</span> <span class="k">in</span> word.classes</pre></bindweb-editor>
+<p><code>classes</code> works like a set: <code>add</code>, <code>remove</code>, <code>toggle</code>, <code>in</code>. <code>style</code> holds rules for this one element. Write names as in CSS, <code>el.style[&quot;font-size&quot;]</code>, or as one word, <code>el.style.fontSize</code>.</p>
+<p>To show or hide something: <code>el.hide</code>, <code>el.show</code>, or <code>el.hidden = true</code>.</p>
+<h2 id="attributes">Attributes<a class="at" href="#attributes" aria-label="Link to this part">#</a></h2>
+<p><code>el.attrs[&quot;href&quot;]</code> reads an attribute the way it is written in the HTML, and sets it. The common ones have names of their own: <code>id</code>, <code>title</code>, <code>href</code>, <code>src</code>, <code>name</code>, <code>placeholder</code>, <code>disabled</code>. For <code>data-user-id=&quot;7&quot;</code> there is <code>el.data[&quot;user-id&quot;]</code>.</p>
+<h2 id="putting-elements-in-taking-them-out">Putting elements in, taking them out<a class="at" href="#putting-elements-in-taking-them-out" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>el.add x, y</code></td><td>at the end; <code>el.append</code> is the same</td></tr><tr><td><code>el.prepend x</code></td><td>at the start</td></tr><tr><td><code>el.before x</code>, <code>el.after x</code></td><td>next to it</td></tr><tr><td><code>el.replace x</code></td><td>in its place</td></tr><tr><td><code>el.remove</code></td><td>take it off the page</td></tr><tr><td><code>el.clear</code></td><td>remove everything inside</td></tr><tr><td><code>el.clone</code></td><td>a copy</td></tr></tbody></table></div>
+<p>What you put in can be an element, a text, a number, <code>Html</code>, or a list of these. <a href="making.html">Making elements</a> shows how to create new ones.</p>
+<h2 id="lists-of-elements">Lists of elements<a class="at" href="#lists-of-elements" aria-label="Link to this part">#</a></h2>
+<p><code>page.find</code> gives a normal Nim list, so everything for lists works. A few things work on the whole list at once: <code>page.find(&quot;.ad&quot;).hide</code>, <code>.show</code>, <code>.remove</code>, <code>.addClass(&quot;old&quot;)</code>, <code>.removeClass(&quot;old&quot;)</code>.</p>
+<h2 id="the-page-itself">The page itself<a class="at" href="#the-page-itself" aria-label="Link to this part">#</a></h2>
+<p><code>page.title</code> is the title in the browser&#39;s tab. <code>page.url</code> is the address, <code>page.query(&quot;name&quot;)</code> reads <code>?name=Ada</code> from it, and <code>page.go &quot;other.html&quot;</code> opens another page.</p>
+<h2 id="when-something-is-not-here">When something is not here<a class="at" href="#when-something-is-not-here" aria-label="Link to this part">#</a></h2>
+<p>Every element has <code>js</code>, the real thing behind it. Use it for whatever this page does not mention:</p>
+<pre class="code" tabindex="0">page[<span class="s">"#log"</span>].js.scrollTop = <span class="n">0</span>
+<span class="k">let</span> canvas = page[<span class="s">"#field"</span>].js.getContext(<span class="s">"2d"</span>)</pre>
+<p><a href="javascript.html">JavaScript from Nim</a> explains how that works.</p>
+
+<nav class="step" aria-label="Next pages"><a href="nim.html"><small>Before</small>Nim in ten minutes</a><a href="events.html"><small>Next</small>Events and timers</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#finding">Finding</a><a class="l2" href="#text-and-html">Text and HTML</a><a class="l2" href="#values-of-inputs">Values of inputs</a><a class="l2" href="#looks">Looks</a><a class="l2" href="#attributes">Attributes</a><a class="l2" href="#putting-elements-in-taking-them-out">Putting elements in, taking them out</a><a class="l2" href="#lists-of-elements">Lists of elements</a><a class="l2" href="#the-page-itself">The page itself</a><a class="l2" href="#when-something-is-not-here">When something is not here</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

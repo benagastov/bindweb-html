@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word counter</title>
+  <meta name="description" content="Counts words while you type, with Nim's tables.">
+  <script src="../bindweb/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    td { padding: .15rem .8rem .15rem 0; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Words</h1>
+    <textarea nim-model="text" rows="6" aria-label="Text"></textarea>
+    <p><b>{{ words().len }}</b> words, <b>{{ text.runeLen }}</b> letters and signs, about <b>{{ max(1, words().len div 200) }}</b> min to read</p>
+    <table>
+      <tr nim-for="word, times in common()">
+        <td>{{ word }}</td>
+        <td><meter nim-value="times" max="10"></meter></td>
+        <td>{{ times }}</td>
+      </tr>
+    </table>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[strutils, tables]
+    from std/unicode import runeLen, toLower
+
+    var text = "The sun is warm and the sea is cold. " &
+      "The sand is warm too, and the day is long."
+
+    proc words(): seq[string] =
+      for w in text.toLower.splitWhitespace:
+        let clean = w.strip(chars = {'.', ',', '!', '?', ';', ':', '"'})
+        if clean.len > 0: result.add clean
+
+    proc common(): OrderedTable[string, int] =
+      var counts = words().toCountTable
+      counts.sort()
+      for word, times in counts:
+        if result.len < 6: result[word] = times
+  </script>
+</body>
+</html>

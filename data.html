@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping data - BindWeb</title>
+<meta name="description" content="Variables that survive a reload, files from and to the visitor's device, and files inside the program.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html" aria-current="page">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Keeping data</h1><p class="lead">Variables that survive a reload, files from and to the visitor's device, and files inside the program.</p>
+<h2 id="remember">remember<a class="at" href="#remember" aria-label="Link to this part">#</a></h2>
+<p>One line keeps a variable for the next visit:</p>
+<bindweb-editor name="remember.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">var</span> visits = <span class="n">0</span>
+remember visits        <span class="c"># the old value is back; from now on changes are kept</span>
+visits += <span class="n">1</span>
+
+<span class="k">var</span> notes = @[<span class="s">"Reload this page and press Run again"</span>]
+remember notes
+
+display <span class="s">"You ran this "</span>, visits, <span class="s">" times"</span>
+ui:
+  ul:
+    <span class="k">for</span> n <span class="k">in</span> notes: li n
+  button(<span class="s">"Add a note"</span>, on_click = notes.add <span class="s">"Note "</span> &amp; $(notes.len + <span class="n">1</span>))</pre></bindweb-editor>
+<p>It works with numbers, texts, lists, tables and your own objects. The data stays in this browser on this device. Nobody else sees it, and it is gone when the visitor clears the browser&#39;s data.</p>
+<p>All pages of one web site share their storage. When two pages use the same variable name for different things, give one another name: <code>remember(notes, &quot;shop-notes&quot;)</code>.</p>
+<h2 id="storage">storage<a class="at" href="#storage" aria-label="Link to this part">#</a></h2>
+<p>The same store by hand:</p>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>storage[&quot;name&quot;] = &quot;Ada&quot;</code></td><td>keep a text</td></tr><tr><td><code>storage.get(&quot;name&quot;, &quot;nobody&quot;)</code></td><td>read it, or take the second value</td></tr><tr><td><code>storage.save(&quot;todos&quot;, todos)</code></td><td>keep any value</td></tr><tr><td><code>storage.load(&quot;todos&quot;, @[])</code></td><td>read it back into a variable of the same type</td></tr><tr><td><code>&quot;name&quot; in storage</code>, <code>storage.del &quot;name&quot;</code></td><td>is it there, forget it</td></tr></tbody></table></div>
+<p>Where a browser forbids storage, for example in some private windows, everything still works, but only until the page is closed.</p>
+<p>Browsers allow about 5 MB here. For more there is the browser&#39;s database, IndexedDB, through <a href="javascript.html">JavaScript</a>.</p>
+<h2 id="files-of-the-visitor">Files of the visitor<a class="at" href="#files-of-the-visitor" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="files.nim"><pre><span class="k">import</span> bindweb
+<span class="k">import</span> std/strutils
+
+<span class="k">let</span> open = html.button(<span class="s">"Open a text file"</span>)
+<span class="k">let</span> save = html.button(<span class="s">"Save a file"</span>)
+display open, <span class="s">" "</span>, save
+
+open.onClick:
+  <span class="k">let</span> file = await openFile(<span class="s">".txt,.md,.csv"</span>)
+  <span class="k">if</span> file.name != <span class="s">""</span>:
+    display file.name, <span class="s">": "</span>, file.content.len, <span class="s">" bytes, "</span>, file.content.splitLines.len, <span class="s">" lines"</span>
+
+save.onClick:
+  saveFile <span class="s">"hello.txt"</span>, <span class="s">"Written by a Nim program.\n"</span></pre></bindweb-editor>
+<p>A page can never look at files by itself. The visitor chooses one, or finds yours among the downloads. <code>file.content</code> holds the bytes, so pictures and other kinds of files work as well.</p>
+<h2 id="files-inside-the-program">Files inside the program<a class="at" href="#files-inside-the-program" aria-label="Link to this part">#</a></h2>
+<p>A program in a page has its own small file system in memory. <code>readFile</code>, <code>writeFile</code>, <code>walkDir</code> and the others work, and everything is gone after a reload.</p>
+<bindweb-editor name="memory-files.nim"><pre><span class="k">import</span> std/[os, strutils]
+
+createDir <span class="s">"notes"</span>
+writeFile <span class="s">"notes/a.txt"</span>, <span class="s">"first\nsecond\n"</span>
+<span class="k">for</span> kind, path <span class="k">in</span> walkDir(<span class="s">"notes"</span>): echo path, <span class="s">" has "</span>, getFileSize(path), <span class="s">" bytes"</span>
+echo readFile(<span class="s">"notes/a.txt"</span>).splitLines[<span class="n">1</span>]</pre></bindweb-editor>
+<p>To bring files from your web server in, list them in the <a href="settings.html">settings</a>:</p>
+<pre class="code" tabindex="0"><span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim-config"</span><span class="k">&gt;</span>
+  [files]
+  "data/cities.csv" = "cities.csv"
+<span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">for</span> line <span class="k">in</span> lines(<span class="s">"cities.csv"</span>): echo line
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre>
+<p>They are loaded before the program starts.</p>
+
+<nav class="step" aria-label="Next pages"><a href="servers.html"><small>Before</small>Servers</a><a href="javascript.html"><small>Next</small>JavaScript</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#remember">remember</a><a class="l2" href="#storage">storage</a><a class="l2" href="#files-of-the-visitor">Files of the visitor</a><a class="l2" href="#files-inside-the-program">Files inside the program</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

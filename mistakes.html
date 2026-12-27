@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding mistakes - BindWeb</title>
+<meta name="description" content="What the error box tells you, how to look inside a running program, and mistakes that happen to everyone.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html" aria-current="page">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Finding mistakes</h1><p class="lead">What the error box tells you, how to look inside a running program, and mistakes that happen to everyone.</p>
+<p>Everybody makes them. Run this:</p>
+<bindweb-editor name="mistake.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> price = <span class="n">180</span>
+<span class="k">let</span> cups = <span class="n">3</span>
+display <span class="s">"Together: "</span>, prise * cups</pre></bindweb-editor>
+<p>The box says what is wrong, what to try, and where. <strong>Full message</strong> shows the compiler&#39;s own words, which help when you search the web.</p>
+<h2 id="while-the-program-runs">While the program runs<a class="at" href="#while-the-program-runs" aria-label="Link to this part">#</a></h2>
+<p>Some mistakes only show up when the code runs. The box then names the line and how the program got there:</p>
+<bindweb-editor name="runtime.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> teas = @[<span class="s">"Green"</span>, <span class="s">"Black"</span>]
+
+<span class="k">proc</span> third(): <span class="t">string</span> =
+  teas[<span class="n">2</span>]
+
+display third()</pre></bindweb-editor>
+<p>A handler that fails does not stop the rest of the page: the other buttons keep working.</p>
+<h2 id="looking-inside">Looking inside<a class="at" href="#looking-inside" aria-label="Link to this part">#</a></h2>
+<ul>
+<li><code>echo x</code> writes to the browser&#39;s console, or to the page&#39;s <a href="display.html">terminal</a>. To open the console: <kbd>F12</kbd>, or <kbd>Cmd</kbd> <kbd>Option</kbd> <kbd>I</kbd> on a Mac.</li>
+<li><code>display x</code> shows lists and objects as tables.</li>
+<li><code>echo x.repr</code> shows how a value is built inside, <code>echo typeof(x)</code> its type.</li>
+<li><code>doAssert total &gt; 0, &quot;total must be positive&quot;</code> stops with your message when something is not as you think.</li>
+</ul>
+<h2 id="mistakes-that-happen-to-everyone">Mistakes that happen to everyone<a class="at" href="#mistakes-that-happen-to-everyone" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th>What you see</th><th>What it means</th></tr></thead><tbody><tr><td><em>Nim does not know the name <code>cuont</code></em></td><td>A typing mistake, or an <code>import</code> is missing. The box suggests both.</td></tr><tr><td><em>... cannot be changed</em></td><td>It was made with <code>let</code>, or it is a plain <code>object</code> in a loop. Use <code>var</code>, or a <code>ref object</code>.</td></tr><tr><td><em>The result of ... is not used</em></td><td>The proc gives something back. Use it, or write <code>discard</code> in front.</td></tr><tr><td><em>type mismatch</em></td><td>A text where a number is needed, or the other way round: <code>parseInt(s)</code>, <code>$n</code>.</td></tr><tr><td><em><code>{{ name }}</code> is only a text here</em></td><td><code>nim-app</code> is missing on an element around it.</td></tr><tr><td><em>Nothing on the page matches &quot;#titel&quot;</em></td><td>The id is different, or the element comes later.</td></tr><tr><td><em>There is no entry 5 in the list</em></td><td>Lists start at 0. The last entry is <code>list[^1]</code>.</td></tr><tr><td><em>await only works in async code</em></td><td>Put <code>{.async.}</code> on the proc, or write <code>async:</code> in front of the block.</td></tr></tbody></table></div>
+<h2 id="without-a-browser">Without a browser<a class="at" href="#without-a-browser" aria-label="Link to this part">#</a></h2>
+<p>The command line tool checks a page or a folder and prints the same explanations:</p>
+<pre class="code" tabindex="0">node bindweb/cli.mjs check index.html
+node bindweb/cli.mjs check my-app --json    <span class="c"> # for editors and AI agents</span></pre>
+<h2 id="when-nothing-happens-at-all">When nothing happens at all<a class="at" href="#when-nothing-happens-at-all" aria-label="Link to this part">#</a></h2>
+<ul>
+<li>Is the folder <code>bindweb</code> where the script tag looks for it? The console shows a 404 if not.</li>
+<li>Does the script tag say <code>type=&quot;nim&quot;</code>?</li>
+<li>Did you open the page with a double-click, and it wants to load <code>main.nim</code>? Then use a <a href="start.html">web server</a>.</li>
+<li>Does the web site forbid it? A strict Content-Security-Policy has to allow <code>&#39;wasm-unsafe-eval&#39;</code>, and <code>worker-src blob:</code> for the compiler. <a href="publish.html">More</a>.</li>
+</ul>
+<h2 id="release-mode">Release mode<a class="at" href="#release-mode" aria-label="Link to this part">#</a></h2>
+<p>In the default mode, BindWeb adds what it needs to name lines, and that costs some speed. With <code>mode = &quot;release&quot;</code> in the <a href="settings.html">settings</a> programs are smaller, and loops full of calculations run up to 2.5 times as fast. In exchange, a mistake while running no longer says where it was.</p>
+
+<nav class="step" aria-label="Next pages"><a href="editor.html"><small>Before</small>The editor</a><a href="publish.html"><small>Next</small>Finished pages</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#while-the-program-runs">While the program runs</a><a class="l2" href="#looking-inside">Looking inside</a><a class="l2" href="#mistakes-that-happen-to-everyone">Mistakes that happen to everyone</a><a class="l2" href="#without-a-browser">Without a browser</a><a class="l2" href="#when-nothing-happens-at-all">When nothing happens at all</a><a class="l2" href="#release-mode">Release mode</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

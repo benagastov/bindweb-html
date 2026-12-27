@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library - BindWeb</title>
+<meta name="description" content="Everything that import bindweb gives you, from the comments in its source.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html" aria-current="page">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>The library, name by name</h1><p class="lead">Everything that <code>import bindweb</code> gives you, from the comments in its source.</p>
+<h2 id="dom">The page and its elements<a class="at" href="#dom">#</a></h2>
+<p>Module <code>bindweb/dom</code>. The guide: <a href="elements.html">The page and its elements</a>.</p>
+<div class="entry" id="dom-element"><h3>Element</h3><pre><span class="k">type</span> <span class="t">Element</span> = <span class="k">object</span>
+  js*: <span class="t">JsValue</span> <span class="c">## The JavaScript object behind it, for anything this module does not have:</span>
+      <span class="c">## `el.js.scrollTop = 0`.</span></pre><p>One element of the page. Copies refer to the same element.</p></div>
+<div class="entry" id="dom-page"><h3>Page</h3><pre><span class="k">type</span> <span class="t">Page</span> = <span class="k">object</span></pre><p>The type of <code>page</code>.</p></div>
+<div class="entry" id="dom-classlist"><h3>ClassList</h3><pre><span class="k">type</span> <span class="t">ClassList</span> = <span class="k">object</span></pre><p>An element's classes, see classes.</p></div>
+<div class="entry" id="dom-style"><h3>Style</h3><pre><span class="k">type</span> <span class="t">Style</span> = <span class="k">object</span></pre><p>An element's own style, see style.</p></div>
+<div class="entry" id="dom-attrs"><h3>Attrs</h3><pre><span class="k">type</span> <span class="t">Attrs</span> = <span class="k">object</span></pre><p>An element's attributes, see attrs.</p></div>
+<div class="entry" id="dom-data"><h3>Data</h3><pre><span class="k">type</span> <span class="t">Data</span> = <span class="k">object</span></pre><p>An element's <code>data-</code> attributes, see data.</p></div>
+<div class="entry" id="dom-html"><h3>Html</h3><pre><span class="k">type</span> <span class="t">Html</span> = <span class="k">distinct</span> <span class="t">string</span></pre><p>Text that is HTML code. Plain strings are always shown as they are, so nothing a visitor types can become part of the page by accident.</p></div>
+<div class="entry" id="dom-rect"><h3>Rect</h3><pre><span class="k">type</span> <span class="t">Rect</span> = <span class="k">object</span>
+  x*, y*, width*, height*: <span class="t">float</span></pre><p>Where an element is in the window, in pixels.</p></div>
+<div class="entry" id="dom-page"><h3>page</h3><pre><span class="k">const</span> page</pre><p>The page this program runs in.</p></div>
+<div class="entry" id="dom-element"><h3>element</h3><pre><span class="k">proc</span> element(v: <span class="t">JsValue</span>): <span class="t">Element</span></pre><p>A JavaScript element as an <code>Element</code>.</p></div>
+<div class="entry" id="dom-isnone"><h3>isNone</h3><pre><span class="k">proc</span> isNone(el: <span class="t">Element</span>): <span class="t">bool</span></pre><p>Whether there is no element here.</p></div>
+<div class="entry" id="dom-24"><h3>$</h3><pre><span class="k">proc</span> `$`(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> `$`(c: <span class="t">ClassList</span>): <span class="t">string</span></pre><p>The element's opening tag, for messages: <code>&lt;button id=&quot;save&quot;&gt;</code>.</p></div>
+<div class="entry" id="dom-5b5d"><h3>[]</h3><pre><span class="k">proc</span> `[]`(p: <span class="t">Page</span>; selector: <span class="t">string</span>): <span class="t">Element</span>
+<span class="k">proc</span> `[]`(el: <span class="t">Element</span>; selector: <span class="t">string</span>): <span class="t">Element</span>
+<span class="k">proc</span> `[]`(s: <span class="t">Style</span>; name: <span class="t">string</span>): <span class="t">string</span>
+<span class="k">proc</span> `[]`(a: <span class="t">Attrs</span>; name: <span class="t">string</span>): <span class="t">string</span>
+<span class="k">proc</span> `[]`(d: <span class="t">Data</span>; name: <span class="t">string</span>): <span class="t">string</span></pre><p>The first element that matches a CSS selector. A plain name is an id, or else a tag: <code>page[&quot;total&quot;]</code> is <code>page[&quot;#total&quot;]</code>, <code>page[&quot;h1&quot;]</code> the first heading. Raises <code>JsError</code> when nothing matches.</p><p>The first match inside this element.</p><p>An attribute, &quot;&quot; when it is missing.</p></div>
+<div class="entry" id="dom-find"><h3>find</h3><pre><span class="k">proc</span> find(p: <span class="t">Page</span>; selector: <span class="t">string</span>): <span class="t">seq</span>[<span class="t">Element</span>]
+<span class="k">proc</span> find(el: <span class="t">Element</span>; selector: <span class="t">string</span>): <span class="t">seq</span>[<span class="t">Element</span>]</pre><p>All elements that match a CSS selector, in the order of the page.</p><p>All matches inside this element.</p></div>
+<div class="entry" id="dom-contains"><h3>contains</h3><pre><span class="k">proc</span> contains(p: <span class="t">Page</span>; selector: <span class="t">string</span>): <span class="t">bool</span>
+<span class="k">proc</span> contains(el: <span class="t">Element</span>; selector: <span class="t">string</span>): <span class="t">bool</span>
+<span class="k">proc</span> contains(c: <span class="t">ClassList</span>; name: <span class="t">string</span>): <span class="t">bool</span>
+<span class="k">proc</span> contains(s: <span class="t">Style</span>; name: <span class="t">string</span>): <span class="t">bool</span>
+<span class="k">proc</span> contains(a: <span class="t">Attrs</span>; name: <span class="t">string</span>): <span class="t">bool</span>
+<span class="k">proc</span> contains(d: <span class="t">Data</span>; name: <span class="t">string</span>): <span class="t">bool</span></pre><p>Whether anything matches: <code>if &quot;#total&quot; in page: ...</code></p></div>
+<div class="entry" id="dom-matches"><h3>matches</h3><pre><span class="k">proc</span> matches(el: <span class="t">Element</span>; selector: <span class="t">string</span>): <span class="t">bool</span></pre><p>Whether this element itself matches a selector.</p></div>
+<div class="entry" id="dom-closest"><h3>closest</h3><pre><span class="k">proc</span> closest(el: <span class="t">Element</span>; selector: <span class="t">string</span>): <span class="t">Element</span></pre><p>This element or the nearest one around it that matches. Check <code>isNone</code>.</p></div>
+<div class="entry" id="dom-parent"><h3>parent</h3><pre><span class="k">proc</span> parent(el: <span class="t">Element</span>): <span class="t">Element</span></pre><p>The element around this one.</p></div>
+<div class="entry" id="dom-children"><h3>children</h3><pre><span class="k">proc</span> children(el: <span class="t">Element</span>): <span class="t">seq</span>[<span class="t">Element</span>]</pre><p>The elements directly inside this one.</p></div>
+<div class="entry" id="dom-next"><h3>next</h3><pre><span class="k">proc</span> next(el: <span class="t">Element</span>): <span class="t">Element</span></pre><p>The element after this one, with the same parent. Check <code>isNone</code>.</p></div>
+<div class="entry" id="dom-previous"><h3>previous</h3><pre><span class="k">proc</span> previous(el: <span class="t">Element</span>): <span class="t">Element</span></pre><p>The element before this one, with the same parent. Check <code>isNone</code>.</p></div>
+<div class="entry" id="dom-newelement"><h3>newElement</h3><pre><span class="k">proc</span> newElement(tag: <span class="t">string</span>): <span class="t">Element</span></pre><p>A new element that is not on the page yet. There is a shorter way: <code>html.h1(&quot;Hello&quot;, class = &quot;big&quot;)</code>.</p></div>
+<div class="entry" id="dom-newtext"><h3>newText</h3><pre><span class="k">proc</span> newText(text: <span class="t">string</span>): <span class="t">JsValue</span></pre><p>A piece of text as a node of the page.</p></div>
+<div class="entry" id="dom-nodeof"><h3>nodeOf</h3><pre><span class="k">proc</span> nodeOf(x: <span class="t">Element</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> nodeOf(x: <span class="t">JsValue</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> nodeOf(x: <span class="t">string</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> nodeOf(x: <span class="t">SomeNumber</span> | <span class="t">bool</span> | <span class="t">char</span> | <span class="k">enum</span> | <span class="t">set</span> | <span class="k">tuple</span> | <span class="k">object</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> nodeOf(x: <span class="t">Html</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> nodeOf[T](list: openArray[T]): <span class="t">JsValue</span></pre><p>What can be inside an element: another element, text, a number, <code>Html</code>, or a list of these. For the library's own modules.</p></div>
+<div class="entry" id="dom-append"><h3>append</h3><pre><span class="k">proc</span> append(el: <span class="t">Element</span>; children: varargs[<span class="t">JsValue</span>, nodeOf])
+<span class="k">proc</span> append(p: <span class="t">Page</span>; children: varargs[<span class="t">JsValue</span>, nodeOf])</pre><p>Put one or more things at the end of an element: elements, text, numbers, <code>Html</code> or lists of these. <code>page[&quot;#list&quot;].append(html.li(&quot;milk&quot;), &quot;or tea&quot;)</code></p><p>Put something at the end of the page.</p></div>
+<div class="entry" id="dom-add"><h3>add</h3><pre><span class="k">proc</span> add(el: <span class="t">Element</span>; children: varargs[<span class="t">JsValue</span>, nodeOf])
+<span class="k">proc</span> add(c: <span class="t">ClassList</span>; names: varargs[<span class="t">string</span>])</pre><p>The same as <code>append</code>, with the name that Nim's lists use.</p></div>
+<div class="entry" id="dom-prepend"><h3>prepend</h3><pre><span class="k">proc</span> prepend(el: <span class="t">Element</span>; child: <span class="t">Element</span> | <span class="t">string</span>)</pre><p>Put something at the start of an element.</p></div>
+<div class="entry" id="dom-before"><h3>before</h3><pre><span class="k">proc</span> before(el: <span class="t">Element</span>; other: <span class="t">Element</span> | <span class="t">string</span>)</pre><p>Put something in front of this element.</p></div>
+<div class="entry" id="dom-after"><h3>after</h3><pre><span class="k">proc</span> after(el: <span class="t">Element</span>; other: <span class="t">Element</span> | <span class="t">string</span>)</pre><p>Put something behind this element.</p></div>
+<div class="entry" id="dom-replace"><h3>replace</h3><pre><span class="k">proc</span> replace(el: <span class="t">Element</span>; other: <span class="t">Element</span> | <span class="t">string</span>)</pre><p>Put something in the place of this element.</p></div>
+<div class="entry" id="dom-remove"><h3>remove</h3><pre><span class="k">proc</span> remove(el: <span class="t">Element</span>)
+<span class="k">proc</span> remove(c: <span class="t">ClassList</span>; names: varargs[<span class="t">string</span>])
+<span class="k">proc</span> remove(all: openArray[<span class="t">Element</span>])</pre><p>Take the element off the page.</p></div>
+<div class="entry" id="dom-clear"><h3>clear</h3><pre><span class="k">proc</span> clear(el: <span class="t">Element</span>)</pre><p>Remove everything inside the element.</p></div>
+<div class="entry" id="dom-clone"><h3>clone</h3><pre><span class="k">proc</span> clone(el: <span class="t">Element</span>; deep = true): <span class="t">Element</span></pre><p>A copy of the element, with everything inside it.</p></div>
+<div class="entry" id="dom-text"><h3>text</h3><pre><span class="k">proc</span> text(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> text=(el: <span class="t">Element</span>; value: <span class="t">string</span>)
+<span class="k">proc</span> text=(el: <span class="t">Element</span>; value: <span class="t">SomeNumber</span> | <span class="t">bool</span> | <span class="t">char</span>)</pre><p>The text inside the element, without tags.</p></div>
+<div class="entry" id="dom-innerhtml"><h3>innerHtml</h3><pre><span class="k">proc</span> innerHtml(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> innerHtml=(el: <span class="t">Element</span>; code: <span class="t">string</span>)</pre><p>The HTML code inside the element.</p><p>Replace what is inside by HTML code. Never use this with text from a visitor or a server you do not trust; use <code>text</code> for that.</p></div>
+<div class="entry" id="dom-value"><h3>value</h3><pre><span class="k">proc</span> value(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> value=(el: <span class="t">Element</span>; value: <span class="t">string</span>)
+<span class="k">proc</span> value=(el: <span class="t">Element</span>; value: <span class="t">SomeNumber</span>)</pre><p>What is typed or chosen in an input, textarea or select.</p></div>
+<div class="entry" id="dom-number"><h3>number</h3><pre><span class="k">proc</span> number(el: <span class="t">Element</span>): <span class="t">float</span></pre><p>The number typed into an input, 0 when it is empty or not a number.</p></div>
+<div class="entry" id="dom-checked"><h3>checked</h3><pre><span class="k">proc</span> checked(el: <span class="t">Element</span>): <span class="t">bool</span>
+<span class="k">proc</span> checked=(el: <span class="t">Element</span>; on: <span class="t">bool</span>)</pre><p>Whether a checkbox or radio button is on.</p></div>
+<div class="entry" id="dom-id"><h3>id</h3><pre><span class="k">proc</span> id(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> id=(el: <span class="t">Element</span>; value: <span class="t">string</span>)</pre><p>The element's id.</p></div>
+<div class="entry" id="dom-title"><h3>title</h3><pre><span class="k">proc</span> title(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> title=(el: <span class="t">Element</span>; value: <span class="t">string</span>)
+<span class="k">proc</span> title(p: <span class="t">Page</span>): <span class="t">string</span>
+<span class="k">proc</span> title=(p: <span class="t">Page</span>; value: <span class="t">string</span>)</pre><p>The text that appears when the mouse rests on the element; for <code>page</code>, the title in the browser's tab.</p></div>
+<div class="entry" id="dom-href"><h3>href</h3><pre><span class="k">proc</span> href(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> href=(el: <span class="t">Element</span>; value: <span class="t">string</span>)</pre><p>Where a link goes.</p></div>
+<div class="entry" id="dom-src"><h3>src</h3><pre><span class="k">proc</span> src(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> src=(el: <span class="t">Element</span>; value: <span class="t">string</span>)</pre><p>The address of a picture, video or frame.</p></div>
+<div class="entry" id="dom-placeholder"><h3>placeholder</h3><pre><span class="k">proc</span> placeholder(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> placeholder=(el: <span class="t">Element</span>; value: <span class="t">string</span>)</pre><p>The grey text in an empty input.</p></div>
+<div class="entry" id="dom-name"><h3>name</h3><pre><span class="k">proc</span> name(el: <span class="t">Element</span>): <span class="t">string</span>
+<span class="k">proc</span> name=(el: <span class="t">Element</span>; value: <span class="t">string</span>)</pre><p>The name of an input in its form.</p></div>
+<div class="entry" id="dom-hidden"><h3>hidden</h3><pre><span class="k">proc</span> hidden(el: <span class="t">Element</span>): <span class="t">bool</span>
+<span class="k">proc</span> hidden=(el: <span class="t">Element</span>; on: <span class="t">bool</span>)</pre><p>Whether the element is hidden. See also <code>show</code> and <code>hide</code>.</p></div>
+<div class="entry" id="dom-disabled"><h3>disabled</h3><pre><span class="k">proc</span> disabled(el: <span class="t">Element</span>): <span class="t">bool</span>
+<span class="k">proc</span> disabled=(el: <span class="t">Element</span>; on: <span class="t">bool</span>)</pre><p>Whether a button or input takes no input.</p></div>
+<div class="entry" id="dom-draggable"><h3>draggable</h3><pre><span class="k">proc</span> draggable(el: <span class="t">Element</span>): <span class="t">bool</span>
+<span class="k">proc</span> draggable=(el: <span class="t">Element</span>; on: <span class="t">bool</span>)</pre><p>Whether the element can be dragged.</p></div>
+<div class="entry" id="dom-tagname"><h3>tagName</h3><pre><span class="k">proc</span> tagName(el: <span class="t">Element</span>): <span class="t">string</span></pre><p>The tag's name in small letters: &quot;div&quot;, &quot;button&quot;.</p></div>
+<div class="entry" id="dom-rect"><h3>rect</h3><pre><span class="k">proc</span> rect(el: <span class="t">Element</span>): <span class="t">Rect</span></pre><p>Position and size in the window, in pixels.</p></div>
+<div class="entry" id="dom-show"><h3>show</h3><pre><span class="k">proc</span> show(el: <span class="t">Element</span>)
+<span class="k">proc</span> show(all: openArray[<span class="t">Element</span>])</pre><p>Make a hidden element visible.</p></div>
+<div class="entry" id="dom-hide"><h3>hide</h3><pre><span class="k">proc</span> hide(el: <span class="t">Element</span>)
+<span class="k">proc</span> hide(all: openArray[<span class="t">Element</span>])</pre><p>Hide the element; it stays in the page.</p></div>
+<div class="entry" id="dom-focus"><h3>focus</h3><pre><span class="k">proc</span> focus(el: <span class="t">Element</span>)</pre><p>Put the cursor (the keyboard) in this element.</p></div>
+<div class="entry" id="dom-blur"><h3>blur</h3><pre><span class="k">proc</span> blur(el: <span class="t">Element</span>)</pre><p>Take the cursor away.</p></div>
+<div class="entry" id="dom-click"><h3>click</h3><pre><span class="k">proc</span> click(el: <span class="t">Element</span>)</pre><p>Act as if the element was clicked.</p></div>
+<div class="entry" id="dom-selecttext"><h3>selectText</h3><pre><span class="k">proc</span> selectText(el: <span class="t">Element</span>)</pre><p>Select the text in an input.</p></div>
+<div class="entry" id="dom-scrollintoview"><h3>scrollIntoView</h3><pre><span class="k">proc</span> scrollIntoView(el: <span class="t">Element</span>; smooth = true)</pre><p>Scroll the page until the element can be seen.</p></div>
+<div class="entry" id="dom-classes"><h3>classes</h3><pre><span class="k">proc</span> classes(el: <span class="t">Element</span>): <span class="t">ClassList</span>
+<span class="k">proc</span> classes=(el: <span class="t">Element</span>; names: <span class="t">string</span>)
+<span class="k">proc</span> classes=(el: <span class="t">Element</span>; names: openArray[<span class="t">string</span>])</pre><p>The element's classes. They work like a set: <code>el.classes.add &quot;big&quot;</code>, <code>if &quot;big&quot; in el.classes: ...</code>.</p></div>
+<div class="entry" id="dom-toggle"><h3>toggle</h3><pre><span class="k">proc</span> toggle(c: <span class="t">ClassList</span>; name: <span class="t">string</span>): <span class="t">bool</span> {.discardable.}
+<span class="k">proc</span> toggle(c: <span class="t">ClassList</span>; name: <span class="t">string</span>; on: <span class="t">bool</span>)</pre><p>Add the class if it is missing, remove it if it is there. Gives back whether it is there now.</p><p>Add the class when <code>on</code> is true, remove it when it is false.</p></div>
+<div class="entry" id="dom-len"><h3>len</h3><pre><span class="k">proc</span> len(c: <span class="t">ClassList</span>): <span class="t">int</span></pre><p>How many there are.</p></div>
+<div class="entry" id="dom-items"><h3>items</h3><pre><span class="k">iterator</span> items(c: <span class="t">ClassList</span>): <span class="t">string</span></pre><p>All of them, for a loop.</p></div>
+<div class="entry" id="dom-cssname"><h3>cssName</h3><pre><span class="k">proc</span> cssName(name: <span class="t">string</span>): <span class="t">string</span></pre><p><code>fontSize</code> and <code>font_size</code> are both <code>font-size</code> in CSS.</p></div>
+<div class="entry" id="dom-style"><h3>style</h3><pre><span class="k">proc</span> style(el: <span class="t">Element</span>): <span class="t">Style</span></pre><p>The element's own style: <code>el.style[&quot;color&quot;] = &quot;red&quot;</code>, or <code>el.style.color = &quot;red&quot;</code>.</p></div>
+<div class="entry" id="dom-5b5d3d"><h3>[]=</h3><pre><span class="k">proc</span> `[]=`(s: <span class="t">Style</span>; name, value: <span class="t">string</span>)
+<span class="k">proc</span> `[]=`(s: <span class="t">Style</span>; name: <span class="t">string</span>; value: <span class="t">SomeNumber</span>)
+<span class="k">proc</span> `[]=`(a: <span class="t">Attrs</span>; name, value: <span class="t">string</span>)
+<span class="k">proc</span> `[]=`(d: <span class="t">Data</span>; name, value: <span class="t">string</span>)
+<span class="k">proc</span> `[]=`(d: <span class="t">Data</span>; name: <span class="t">string</span>; value: <span class="t">SomeNumber</span> | <span class="t">bool</span>)</pre><p>Set one rule. An empty value removes it.</p></div>
+<div class="entry" id="dom-del"><h3>del</h3><pre><span class="k">proc</span> del(s: <span class="t">Style</span>; name: <span class="t">string</span>)
+<span class="k">proc</span> del(a: <span class="t">Attrs</span>; name: <span class="t">string</span>)</pre><p>Remove an entry.</p></div>
+<div class="entry" id="dom-2e"><h3>.</h3><pre><span class="k">template</span> `.`(s: <span class="t">Style</span>; name: untyped): <span class="t">string</span></pre><p>A rule of an element's own style: <code>el.style.color</code>.</p></div>
+<div class="entry" id="dom-2e3d"><h3>.=</h3><pre><span class="k">template</span> `.=`(s: <span class="t">Style</span>; name, value: untyped)</pre><p>Set a rule: <code>el.style.color = "red"</code>.</p></div>
+<div class="entry" id="dom-attrs"><h3>attrs</h3><pre><span class="k">proc</span> attrs(el: <span class="t">Element</span>): <span class="t">Attrs</span></pre><p>The attributes as they are written in HTML: <code>el.attrs[&quot;href&quot;]</code>.</p></div>
+<div class="entry" id="dom-data"><h3>data</h3><pre><span class="k">proc</span> data(el: <span class="t">Element</span>): <span class="t">Data</span></pre><p>The <code>data-</code> attributes: <code>el.data[&quot;user-id&quot;]</code> is <code>data-user-id</code>.</p></div>
+<div class="entry" id="dom-body"><h3>body</h3><pre><span class="k">proc</span> body(p: <span class="t">Page</span>): <span class="t">Element</span></pre><p>The <code>&lt;body&gt;</code> of the page.</p></div>
+<div class="entry" id="dom-head"><h3>head</h3><pre><span class="k">proc</span> head(p: <span class="t">Page</span>): <span class="t">Element</span></pre><p>The <code>&lt;head&gt;</code> of the page.</p></div>
+<div class="entry" id="dom-url"><h3>url</h3><pre><span class="k">proc</span> url(p: <span class="t">Page</span>): <span class="t">string</span></pre><p>The page's address.</p></div>
+<div class="entry" id="dom-go"><h3>go</h3><pre><span class="k">proc</span> go(p: <span class="t">Page</span>; url: <span class="t">string</span>)</pre><p>Go to another address.</p></div>
+<div class="entry" id="dom-query"><h3>query</h3><pre><span class="k">proc</span> query(p: <span class="t">Page</span>; name: <span class="t">string</span>; default = <span class="s">""</span>): <span class="t">string</span></pre><p>A value from the address: for <code>page.html?name=Ada</code>, <code>page.query(&quot;name&quot;)</code> is &quot;Ada&quot;.</p></div>
+<div class="entry" id="dom-addstyle"><h3>addStyle</h3><pre><span class="k">proc</span> addStyle(p: <span class="t">Page</span>; css: <span class="t">string</span>)</pre><p>Add CSS rules to the page.</p></div>
+<div class="entry" id="dom-addclass"><h3>addClass</h3><pre><span class="k">proc</span> addClass(all: openArray[<span class="t">Element</span>]; name: <span class="t">string</span>)</pre><p>Add a class to every element of a list.</p></div>
+<div class="entry" id="dom-removeclass"><h3>removeClass</h3><pre><span class="k">proc</span> removeClass(all: openArray[<span class="t">Element</span>]; name: <span class="t">string</span>)</pre><p>Remove a class from every element of a list.</p></div>
+<h2 id="events">Events and timers<a class="at" href="#events">#</a></h2>
+<p>Module <code>bindweb/events</code>. The guide: <a href="events.html">Events and timers</a>.</p>
+<div class="entry" id="events-event"><h3>Event</h3><pre><span class="k">type</span> <span class="t">Event</span> = <span class="k">object</span>
+  js*: <span class="t">JsValue</span></pre><p>What happened. <code>js</code> is the browser's own event object, with everything this module does not name: <code>event.js.touches</code>.</p></div>
+<div class="entry" id="events-listener"><h3>Listener</h3><pre><span class="k">type</span> <span class="t">Listener</span> = <span class="k">object</span></pre><p>A running handler, see <code>whenever</code>. <code>stop</code> ends it.</p></div>
+<div class="entry" id="events-timer"><h3>Timer</h3><pre><span class="k">type</span> <span class="t">Timer</span> = <span class="k">object</span></pre><p>A running timer, see <code>every</code>. <code>stop</code> ends it.</p></div>
+<div class="entry" id="events-name"><h3>name</h3><pre><span class="k">proc</span> name(e: <span class="t">Event</span>): <span class="t">string</span></pre><p>The kind of event: &quot;click&quot;, &quot;input&quot;, ...</p></div>
+<div class="entry" id="events-target"><h3>target</h3><pre><span class="k">proc</span> target(e: <span class="t">Event</span>): <span class="t">Element</span></pre><p>The innermost element the event came from. <code>this</code> is the element you asked for.</p></div>
+<div class="entry" id="events-value"><h3>value</h3><pre><span class="k">proc</span> value(e: <span class="t">Event</span>): <span class="t">string</span></pre><p>What is now in the input the event came from.</p></div>
+<div class="entry" id="events-key"><h3>key</h3><pre><span class="k">proc</span> key(e: <span class="t">Event</span>): <span class="t">string</span></pre><p>The key: &quot;a&quot;, &quot;Enter&quot;, &quot;Escape&quot;, &quot;ArrowLeft&quot;, ...</p></div>
+<div class="entry" id="events-x"><h3>x</h3><pre><span class="k">proc</span> x(e: <span class="t">Event</span>): <span class="t">float</span></pre><p>Horizontal position in the window, in pixels.</p></div>
+<div class="entry" id="events-y"><h3>y</h3><pre><span class="k">proc</span> y(e: <span class="t">Event</span>): <span class="t">float</span></pre><p>Vertical position in the window, in pixels.</p></div>
+<div class="entry" id="events-offsetx"><h3>offsetX</h3><pre><span class="k">proc</span> offsetX(e: <span class="t">Event</span>): <span class="t">float</span></pre><p>Horizontal position inside the element.</p></div>
+<div class="entry" id="events-offsety"><h3>offsetY</h3><pre><span class="k">proc</span> offsetY(e: <span class="t">Event</span>): <span class="t">float</span></pre><p>Vertical position inside the element.</p></div>
+<div class="entry" id="events-button"><h3>button</h3><pre><span class="k">proc</span> button(e: <span class="t">Event</span>): <span class="t">int</span></pre><p>The mouse button: 0 left, 1 middle, 2 right.</p></div>
+<div class="entry" id="events-ctrl"><h3>ctrl</h3><pre><span class="k">proc</span> ctrl(e: <span class="t">Event</span>): <span class="t">bool</span></pre><p>Whether Ctrl is held down.</p></div>
+<div class="entry" id="events-shift"><h3>shift</h3><pre><span class="k">proc</span> shift(e: <span class="t">Event</span>): <span class="t">bool</span></pre><p>Whether Shift is held down.</p></div>
+<div class="entry" id="events-alt"><h3>alt</h3><pre><span class="k">proc</span> alt(e: <span class="t">Event</span>): <span class="t">bool</span></pre><p>Whether Alt (Option) is held down.</p></div>
+<div class="entry" id="events-meta"><h3>meta</h3><pre><span class="k">proc</span> meta(e: <span class="t">Event</span>): <span class="t">bool</span></pre><p>The Command key on a Mac, the Windows key elsewhere.</p></div>
+<div class="entry" id="events-detail"><h3>detail</h3><pre><span class="k">proc</span> detail(e: <span class="t">Event</span>): <span class="t">JsValue</span></pre><p>What <code>emit</code> sent along.</p></div>
+<div class="entry" id="events-preventdefault"><h3>preventDefault</h3><pre><span class="k">proc</span> preventDefault(e: <span class="t">Event</span>)</pre><p>Do not do what the browser usually does: send the form, follow the link.</p></div>
+<div class="entry" id="events-stoppropagation"><h3>stopPropagation</h3><pre><span class="k">proc</span> stopPropagation(e: <span class="t">Event</span>)</pre><p>Do not tell the elements around this one.</p></div>
+<div class="entry" id="events-stop"><h3>stop</h3><pre><span class="k">proc</span> stop(l: <span class="t">Listener</span>)
+<span class="k">proc</span> stop(t: <span class="t">Timer</span>)</pre><p>End a handler: <code>let l = onClick(&quot;#a&quot;, save)</code>, later <code>l.stop()</code>.</p><p>End a timer: <code>let t = every(1.0, tick)</code>, later <code>t.stop()</code>.</p></div>
+<div class="entry" id="events-whenever"><h3>whenever</h3><pre><span class="k">macro</span> whenever(kind: <span class="t">string</span>; args: varargs[untyped]): untyped</pre><p>Run code when something happens. Works for every event a browser has, and for your own (see <code>emit</code>).</p>
+<p><pre class="code">
+whenever <span class="s">"dblclick"</span>, <span class="s">"#photo"</span>: zoom() <span class="c"># an element, by selector</span>
+whenever <span class="s">"scroll"</span>, panel: update() <span class="c"># an element you have</span>
+whenever <span class="s">"resize"</span>, window: draw() <span class="c"># the window</span>
+whenever <span class="s">"pointerdown"</span>: start() <span class="c"># anywhere on the page</span>
+whenever(<span class="s">"pointerup"</span>, <span class="s">"#photo"</span>, stop) <span class="c"># a proc as the handler</span>
+whenever <span class="s">"click"</span>, <span class="s">"#go"</span>, once = true: go() <span class="c"># only the first time</span></pre></p>
+<p>Options: <code>once</code>, <code>capture</code>, <code>passive</code> (as in JavaScript) and <code>wait</code>, the seconds of silence before the code runs: with <code>wait = 0.3</code> a handler for &quot;input&quot; runs when someone stops typing.</p>
+<p>As a pragma it connects a proc: <code>proc zoom() {.whenever(&quot;dblclick&quot;, &quot;#photo&quot;).} = ...</code>.</p>
+</div>
+<div class="entry" id="events-onclick"><h3>onClick</h3><pre><span class="k">macro</span> onClick(args: varargs[untyped]): untyped</pre><p>Run code when an element is clicked or tapped: <code>onClick &quot;#save&quot;: save()</code>. As a pragma: <code>proc save() {.onClick: &quot;#save&quot;.} = ...</code>. Takes the same options as <code>whenever</code>.</p></div>
+<div class="entry" id="events-oninput"><h3>onInput</h3><pre><span class="k">macro</span> onInput(args: varargs[untyped]): untyped</pre><p>Run code each time the text in an input changes: <code>onInput &quot;#name&quot;: echo event.value</code>.</p></div>
+<div class="entry" id="events-onchange"><h3>onChange</h3><pre><span class="k">macro</span> onChange(args: varargs[untyped]): untyped</pre><p>Run code when a value is chosen or finished: a select, a checkbox, a text field that is left.</p></div>
+<div class="entry" id="events-onsubmit"><h3>onSubmit</h3><pre><span class="k">macro</span> onSubmit(args: varargs[untyped]): untyped</pre><p>Run code when a form is sent. The browser does not reload the page: the code is all that happens.</p></div>
+<div class="entry" id="events-iskey"><h3>isKey</h3><pre><span class="k">proc</span> isKey(e: <span class="t">Event</span>; wanted: <span class="t">string</span>): <span class="t">bool</span></pre><p>Whether this is that key: &quot;Enter&quot;, &quot;a&quot;, &quot;ctrl+s&quot;, &quot;shift+ArrowUp&quot;. With &quot;ctrl+&quot; the Command key of a Mac counts too.</p></div>
+<div class="entry" id="events-onkey"><h3>onKey</h3><pre><span class="k">macro</span> onKey(key: <span class="t">string</span>; args: varargs[untyped]): untyped</pre><p>Run code when a key goes down: <code>onKey &quot;Enter&quot;, &quot;#new&quot;: add()</code>, or anywhere: <code>onKey &quot;ctrl+s&quot;: save()</code>. A combination with ctrl does not do what the browser would do with it.</p></div>
+<div class="entry" id="events-emit"><h3>emit</h3><pre><span class="k">proc</span> emit(name: <span class="t">string</span>)
+<span class="k">proc</span> emit[T](name: <span class="t">string</span>; detail: T)</pre><p>Send an event of your own through the page. <code>whenever &quot;saved&quot;: ...</code> receives it, with <code>detail</code> in <code>event.detail</code>.</p></div>
+<div class="entry" id="events-every"><h3>every</h3><pre><span class="k">macro</span> every(seconds: <span class="t">SomeNumber</span>; body: untyped): untyped</pre><p>Run code again and again: <code>every 0.5: blink()</code>.</p></div>
+<div class="entry" id="events-after"><h3>after</h3><pre><span class="k">macro</span> after(seconds: <span class="t">SomeNumber</span>; body: untyped): untyped</pre><p>Run code once, later: <code>after 3: message.hide</code>.</p></div>
+<div class="entry" id="events-eachframe"><h3>eachFrame</h3><pre><span class="k">macro</span> eachFrame(body: untyped): untyped</pre><p>Run code each time the screen is drawn, about 60 times a second. <code>dt</code> is the time since the last frame in seconds: <code>x += speed * dt</code>.</p></div>
+<h2 id="tags">Making elements<a class="at" href="#tags">#</a></h2>
+<p>Module <code>bindweb/tags</code>. The guide: <a href="making.html">Making elements</a>.</p>
+<div class="entry" id="tags-htmlmaker"><h3>HtmlMaker</h3><pre><span class="k">type</span> <span class="t">HtmlMaker</span> = <span class="k">object</span></pre><p>The type of <code>html</code>.</p></div>
+<div class="entry" id="tags-html"><h3>html</h3><pre><span class="k">const</span> html</pre><p>Makes elements: <code>html.p(&quot;Hello&quot;)</code>, <code>html.img(src = &quot;cat.jpg&quot;)</code>.</p></div>
+<div class="entry" id="tags-checkedorplain"><h3>checkedOrPlain</h3><pre><span class="k">proc</span> checkedOrPlain(el: <span class="t">Element</span>): <span class="t">bool</span></pre><p>A radio button only speaks for its group when it is the chosen one.</p></div>
+<div class="entry" id="tags-2e2829"><h3>.()</h3><pre><span class="k">macro</span> `.()`(maker: <span class="t">HtmlMaker</span>; tag: untyped; args: varargs[untyped]): <span class="t">Element</span></pre><p><code>html.li(&quot;milk&quot;, class = &quot;done&quot;)</code> makes an element. Any tag works, also <code>html.div</code> and tags of your own: <code>html.my_widget()</code> is <code>&lt;my-widget&gt;</code>.</p></div>
+<div class="entry" id="tags-build"><h3>build</h3><pre><span class="k">macro</span> build(parent: <span class="t">Element</span>; body: untyped): untyped</pre><p>Put the elements of a block into an element that is already there: <code>page[&quot;#menu&quot;].build: (li &quot;Tea&quot;; li &quot;Milk&quot;)</code>.</p></div>
+<h2 id="live">Live views<a class="at" href="#live">#</a></h2>
+<p>Module <code>bindweb/live</code>. The guide: <a href="ui.html">Live views in Nim</a>.</p>
+<div class="entry" id="live-ui"><h3>ui</h3><pre><span class="k">macro</span> ui(args: varargs[untyped]): untyped</pre><p>A live view. <code>ui &quot;#app&quot;: ...</code> fills an element that is on the page; <code>ui: ...</code> appears where the script is. See the module's text above and <code>html</code> for what can be in the block.</p></div>
+<div class="entry" id="live-refresh"><h3>refresh</h3><pre><span class="k">proc</span> refresh()</pre><p>Update the live views now. Only needed when JavaScript code of your own changed something behind BindWeb's back.</p></div>
+<h2 id="show">Showing and asking<a class="at" href="#show">#</a></h2>
+<p>Module <code>bindweb/show</code>. The guide: <a href="display.html">Showing and asking</a>.</p>
+<div class="entry" id="show-display"><h3>display</h3><pre><span class="k">macro</span> display(args: varargs[untyped]): untyped</pre><p>Show one or more values on the page, together in one line.</p>
+<p>Without <code>target</code> they appear where the script is. <code>append = false</code> replaces what was there before.</p>
+</div>
+<div class="entry" id="show-ask"><h3>ask</h3><pre><span class="k">proc</span> ask(prompt = <span class="s">""</span>): <span class="t">Future</span>[<span class="t">string</span>]</pre><p>Ask for a line of text in the script's terminal and wait for it. The page goes on meanwhile, which it does not with Nim's <code>readLine(stdin)</code>: that one opens the browser's own question box.</p></div>
+<h2 id="aio">Waiting<a class="at" href="#aio">#</a></h2>
+<p>Module <code>bindweb/aio</code>. The guide: <a href="waiting.html">Waiting: async and await</a>.</p>
+<div class="entry" id="aio-future"><h3>Future</h3><pre><span class="k">type</span> <span class="t">Future</span>[T] = <span class="k">ref</span> <span class="k">object</span> <span class="k">of</span> <span class="t">FutureBase</span>
+  value*: T</pre><p>An answer of type <code>T</code> that comes later. Get it with <code>await</code>.</p></div>
+<div class="entry" id="aio-newfuture"><h3>newFuture</h3><pre><span class="k">proc</span> newFuture[T](): <span class="t">Future</span>[T]</pre><p>An open future: answer it with <code>complete</code> or <code>fail</code>.</p></div>
+<div class="entry" id="aio-complete"><h3>complete</h3><pre><span class="k">proc</span> complete[T](f: <span class="t">Future</span>[T]; value: T)
+<span class="k">proc</span> complete(f: <span class="t">Future</span>[<span class="t">void</span>])</pre><p>Give the answer. Everyone who awaits it goes on.</p></div>
+<div class="entry" id="aio-fail"><h3>fail</h3><pre><span class="k">proc</span> fail(f: <span class="t">FutureBase</span>; e: <span class="k">ref</span> <span class="t">Exception</span>)</pre><p>Answer with an error: <code>await</code> raises it. An error that nobody waits for is shown on the page, so it cannot get lost.</p></div>
+<div class="entry" id="aio-read"><h3>read</h3><pre><span class="k">proc</span> read[T](f: <span class="t">Future</span>[T]): T</pre><p>The value of a finished future; raises its error.</p></div>
+<div class="entry" id="aio-tofuture"><h3>toFuture</h3><pre><span class="k">proc</span> toFuture(promise: <span class="t">JsValue</span>): <span class="t">Future</span>[<span class="t">JsValue</span>]</pre><p>A JavaScript promise as a future. <code>await</code> does this by itself.</p></div>
+<div class="entry" id="aio-canyield"><h3>canYield</h3><pre><span class="k">template</span> canYield(): untyped</pre><p>For <code>await</code>: this only compiles inside async code.</p></div>
+<div class="entry" id="aio-await"><h3>await</h3><pre><span class="k">template</span> await[T](f: <span class="t">Future</span>[T]): untyped
+<span class="k">template</span> await(promise: <span class="t">JsValue</span>): untyped</pre><p>Wait for the answer. The page goes on meanwhile.</p><p>Wait for a JavaScript promise: <code>let camera = await devices.getUserMedia(...)</code>.</p></div>
+<div class="entry" id="aio-awaitonly"><h3>awaitOnly</h3><pre><span class="k">template</span> awaitOnly[T](f: <span class="t">Future</span>[T])
+<span class="k">template</span> awaitOnly(promise: <span class="t">JsValue</span>)</pre><p><code>await</code> on a line of its own: nobody needs the answer. For the async macro.</p></div>
+<div class="entry" id="aio-async"><h3>async</h3><pre><span class="k">macro</span> async(code: untyped): untyped</pre><p>Let a proc wait. Write it after the proc's head: <code>proc load() {.async.} =</code>. The proc then gives back a <code>Future</code>, which you <code>await</code> or simply leave. <code>async:</code> in front of a block runs that block right away.</p></div>
+<div class="entry" id="aio-jsimport"><h3>jsImport</h3><pre><span class="k">proc</span> jsImport(url: <span class="t">string</span>): <span class="t">Future</span>[<span class="t">JsValue</span>]</pre><p>Load a JavaScript module while the program runs: <code>let confetti = await jsImport(&quot;https://esm.run/canvas-confetti&quot;)</code>.</p></div>
+<div class="entry" id="aio-sleep"><h3>sleep</h3><pre><span class="k">proc</span> sleep(seconds: <span class="t">float</span>): <span class="t">Future</span>[<span class="t">void</span>]
+<span class="k">proc</span> sleep(seconds: <span class="t">int</span>): <span class="t">Future</span>[<span class="t">void</span>]</pre><p>Wait for some seconds: <code>await sleep(0.5)</code>.</p></div>
+<div class="entry" id="aio-nextframe"><h3>nextFrame</h3><pre><span class="k">proc</span> nextFrame(): <span class="t">Future</span>[<span class="t">void</span>]</pre><p>Wait until the browser is about to draw again.</p></div>
+<div class="entry" id="aio-gather"><h3>gather</h3><pre><span class="k">proc</span> gather[T](list: <span class="t">seq</span>[<span class="t">Future</span>[T]]): <span class="t">Future</span>[<span class="t">seq</span>[T]]
+<span class="k">proc</span> gather(list: <span class="t">seq</span>[<span class="t">Future</span>[<span class="t">void</span>]]): <span class="t">Future</span>[<span class="t">void</span>]</pre><p>Wait for several futures at once: <code>let (all) = await gather(jobs)</code>. The answers come in the order of the list.</p></div>
+<div class="entry" id="aio-tojs"><h3>toJs</h3><pre><span class="k">proc</span> toJs[T](f: <span class="t">Future</span>[T]): <span class="t">JsValue</span></pre><p>A future as a JavaScript promise.</p></div>
+<h2 id="net">Servers<a class="at" href="#net">#</a></h2>
+<p>Module <code>bindweb/net</code>. The guide: <a href="servers.html">Talking to servers</a>.</p>
+<div class="entry" id="net-response"><h3>Response</h3><pre><span class="k">type</span> <span class="t">Response</span> = <span class="k">object</span>
+  js*: <span class="t">JsValue</span></pre><p>What a server answered.</p></div>
+<div class="entry" id="net-httperror"><h3>HttpError</h3><pre><span class="k">type</span> <span class="t">HttpError</span> = <span class="k">object</span> <span class="k">of</span> <span class="t">CatchableError</span>
+  status*: <span class="t">int</span>
+      <span class="c">## The number of the error.</span></pre><p>The server answered with an error, for example 404 (not found).</p></div>
+<div class="entry" id="net-socket"><h3>Socket</h3><pre><span class="k">type</span> <span class="t">Socket</span> = <span class="k">ref</span> <span class="k">object</span>
+  js*: <span class="t">JsValue</span>
+  onOpen*: <span class="k">proc</span> ()
+  onMessage*: <span class="k">proc</span> (message: <span class="t">string</span>)
+  onClose*: <span class="k">proc</span> ()</pre><p>An open line to a server, see <code>connect</code>.</p></div>
+<div class="entry" id="net-status"><h3>status</h3><pre><span class="k">proc</span> status(r: <span class="t">Response</span>): <span class="t">int</span></pre><p>200 when all is well, 404 when there is nothing at this address, ...</p></div>
+<div class="entry" id="net-ok"><h3>ok</h3><pre><span class="k">proc</span> ok(r: <span class="t">Response</span>): <span class="t">bool</span></pre><p>Whether the server did what it was asked.</p></div>
+<div class="entry" id="net-header"><h3>header</h3><pre><span class="k">proc</span> header(r: <span class="t">Response</span>; name: <span class="t">string</span>): <span class="t">string</span></pre><p>One line of the answer's head: <code>r.header(&quot;content-type&quot;)</code>.</p></div>
+<div class="entry" id="net-text"><h3>text</h3><pre><span class="k">proc</span> text(r: <span class="t">Response</span>): <span class="t">Future</span>[<span class="t">string</span>]
+<span class="k">proc</span> text(f: <span class="t">Future</span>[<span class="t">Response</span>]): <span class="t">Future</span>[<span class="t">string</span>]</pre><p>The answer as text.</p><p><code>await fetch(url).text()</code>: the text, or an <code>HttpError</code>.</p></div>
+<div class="entry" id="net-json"><h3>json</h3><pre><span class="k">proc</span> json(r: <span class="t">Response</span>): <span class="t">Future</span>[<span class="t">JsValue</span>]
+<span class="k">proc</span> json[T](r: <span class="t">Response</span>; t: typedesc[T]): <span class="t">Future</span>[T]
+<span class="k">proc</span> json(f: <span class="t">Future</span>[<span class="t">Response</span>]): <span class="t">Future</span>[<span class="t">JsValue</span>]
+<span class="k">proc</span> json[T](f: <span class="t">Future</span>[<span class="t">Response</span>]; t: typedesc[T]): <span class="t">Future</span>[T]</pre><p>The answer as data: <code>data[&quot;name&quot;]</code>, <code>data.items[0].price.to(float)</code>.</p><p>The answer as a type of your own.</p><p><code>await fetch(url).json()</code>: the data, or an <code>HttpError</code>.</p><p><code>await fetch(url).json(seq[City])</code>: the data in a type of your own.</p></div>
+<div class="entry" id="net-bytes"><h3>bytes</h3><pre><span class="k">proc</span> bytes(r: <span class="t">Response</span>): <span class="t">Future</span>[<span class="t">string</span>]
+<span class="k">proc</span> bytes(f: <span class="t">Future</span>[<span class="t">Response</span>]): <span class="t">Future</span>[<span class="t">string</span>]</pre><p>The answer as raw bytes.</p></div>
+<div class="entry" id="net-fetch"><h3>fetch</h3><pre><span class="k">proc</span> fetch(url: <span class="t">string</span>; verb = <span class="s">""</span>; headers: openArray[(<span class="t">string</span>, <span class="t">string</span>)] = []): <span class="t">Future</span>[ <span class="t">Response</span>]
+<span class="k">proc</span> fetch[T](url: <span class="t">string</span>; body: T; verb = <span class="s">""</span>; headers: openArray[(<span class="t">string</span>, <span class="t">string</span>)] = []): <span class="t">Future</span>[<span class="t">Response</span>]</pre><p>Ask a server for something. <code>await</code> gives a <code>Response</code>; or go straight to what you want: <code>await fetch(url).text()</code>, <code>.json()</code>, <code>.json(MyType)</code>.</p><p>Send something to a server. Text and <code>Bytes</code> are sent as they are, anything else as JSON. The verb is POST unless you name another one: <code>fetch(&quot;/api/notes/3&quot;, verb = &quot;PUT&quot;, body = note)</code>.</p></div>
+<div class="entry" id="net-connect"><h3>connect</h3><pre><span class="k">proc</span> connect(url: <span class="t">string</span>): <span class="t">Socket</span></pre><p>Open a WebSocket, a line on which both sides can talk at any time.</p>
+<p><pre class="code">
+<span class="k">let</span> line = connect(<span class="s">"wss://example.com/chat"</span>)
+line.onMessage = <span class="k">proc</span> (message: <span class="t">string</span>) = display message
+line.onOpen = <span class="k">proc</span> () = line.send(<span class="s">"hello"</span>)</pre></p>
+</div>
+<div class="entry" id="net-send"><h3>send</h3><pre><span class="k">proc</span> send(s: <span class="t">Socket</span>; message: <span class="t">string</span>)</pre><p>Say something. Wait for <code>onOpen</code> first.</p></div>
+<div class="entry" id="net-close"><h3>close</h3><pre><span class="k">proc</span> close(s: <span class="t">Socket</span>)</pre><p>Hang up.</p></div>
+<h2 id="store">Keeping data<a class="at" href="#store">#</a></h2>
+<p>Module <code>bindweb/store</code>. The guide: <a href="data.html">Keeping data</a>.</p>
+<div class="entry" id="store-storage"><h3>Storage</h3><pre><span class="k">type</span> <span class="t">Storage</span> = <span class="k">object</span></pre><p>The type of <code>storage</code>.</p></div>
+<div class="entry" id="store-pickedfile"><h3>PickedFile</h3><pre><span class="k">type</span> <span class="t">PickedFile</span> = <span class="k">object</span>
+  name*: <span class="t">string</span>
+      <span class="c">## Its name, "" when nothing was chosen.</span>
+  content*: <span class="t">string</span>
+      <span class="c">## Its bytes; for a text file, its text.</span></pre><p>A file someone chose, see <code>openFile</code>.</p></div>
+<div class="entry" id="store-storage"><h3>storage</h3><pre><span class="k">const</span> storage</pre><p>Text and data that stay in this browser. Every web site has its own.</p></div>
+<div class="entry" id="store-contains"><h3>contains</h3><pre><span class="k">proc</span> contains(s: <span class="t">Storage</span>; key: <span class="t">string</span>): <span class="t">bool</span></pre><p>Whether something is kept under this name.</p></div>
+<div class="entry" id="store-get"><h3>get</h3><pre><span class="k">proc</span> get(s: <span class="t">Storage</span>; key: <span class="t">string</span>; default = <span class="s">""</span>): <span class="t">string</span></pre><p>The text kept under a name.</p></div>
+<div class="entry" id="store-5b5d"><h3>[]</h3><pre><span class="k">proc</span> `[]`(s: <span class="t">Storage</span>; key: <span class="t">string</span>): <span class="t">string</span></pre><p>The value kept under a name.</p></div>
+<div class="entry" id="store-5b5d3d"><h3>[]=</h3><pre><span class="k">proc</span> `[]=`(s: <span class="t">Storage</span>; key, value: <span class="t">string</span>)</pre><p>Keep or set a value under a name.</p></div>
+<div class="entry" id="store-del"><h3>del</h3><pre><span class="k">proc</span> del(s: <span class="t">Storage</span>; key: <span class="t">string</span>)</pre><p>Forget one name.</p></div>
+<div class="entry" id="store-clear"><h3>clear</h3><pre><span class="k">proc</span> clear(s: <span class="t">Storage</span>)</pre><p>Forget everything this web site kept.</p></div>
+<div class="entry" id="store-packed"><h3>packed</h3><pre><span class="k">proc</span> packed[T](value: T): <span class="t">string</span></pre><p>Any value as JSON text.</p></div>
+<div class="entry" id="store-save"><h3>save</h3><pre><span class="k">proc</span> save[T](s: <span class="t">Storage</span>; key: <span class="t">string</span>; value: T)</pre><p>Keep any value: numbers, lists, your own objects.</p></div>
+<div class="entry" id="store-load"><h3>load</h3><pre><span class="k">proc</span> load[T](s: <span class="t">Storage</span>; key: <span class="t">string</span>; default: T): T</pre><p>Get back what <code>save</code> kept, or <code>default</code> when there is nothing (or when it does not fit the type any more).</p></div>
+<div class="entry" id="store-remember"><h3>remember</h3><pre><span class="k">template</span> remember(variable: untyped; key = <span class="s">""</span>)</pre><p>Keep a variable for the next visit. It gets its old value right here, when there is one, and after every event a changed value is kept.</p>
+<p>The variable's own name is the name in <code>storage</code>. Pages of the same web site share their storage, so give a <code>key</code> when two of them use the same name: <code>remember(tasks, &quot;shopping&quot;)</code>.</p>
+</div>
+<div class="entry" id="store-openfile"><h3>openFile</h3><pre><span class="k">proc</span> openFile(accept = <span class="s">""</span>): <span class="t">Future</span>[<span class="t">PickedFile</span>]</pre><p>Let the visitor choose a file: <code>let f = await openFile(&quot;.csv&quot;)</code>. Browsers only allow this right after a click.</p></div>
+<div class="entry" id="store-savefile"><h3>saveFile</h3><pre><span class="k">proc</span> saveFile(name, content: <span class="t">string</span>; kind = <span class="s">"text/plain"</span>)</pre><p>Give the visitor a file to keep: <code>saveFile(&quot;notes.txt&quot;, text)</code>.</p></div>
+<h2 id="js">JavaScript values<a class="at" href="#js">#</a></h2>
+<p>Module <code>bindweb/js</code>. The guide: <a href="javascript.html">JavaScript from Nim, and Nim from JavaScript</a>.</p>
+<div class="entry" id="js-jsvalue"><h3>JsValue</h3><pre><span class="k">type</span> <span class="t">JsValue</span> = <span class="k">object</span></pre><p>Any JavaScript value: an object, a function, a number, <code>undefined</code>...</p></div>
+<div class="entry" id="js-jsargs"><h3>JsArgs</h3><pre><span class="k">type</span> <span class="t">JsArgs</span> = <span class="k">object</span>
+  len*: <span class="t">int</span></pre><p>What JavaScript passed to a Nim function: <code>args[0]</code>, <code>args.len</code>.</p></div>
+<div class="entry" id="js-jskind"><h3>JsKind</h3><pre><span class="k">type</span> <span class="t">JsKind</span> = <span class="k">enum</span>
+  jsUndefined, jsNull, jsBool, jsNumber, jsString, jsObject, jsFunction, jsArray</pre><p>What a <code>JsValue</code> is, see kind.</p></div>
+<div class="entry" id="js-jserror"><h3>JsError</h3><pre><span class="k">type</span> <span class="t">JsError</span> = <span class="k">object</span> <span class="k">of</span> <span class="t">CatchableError</span>
+  value*: <span class="t">JsValue</span></pre><p>A JavaScript error, raised in Nim. <code>value</code> is the error object itself.</p></div>
+<div class="entry" id="js-bytes"><h3>Bytes</h3><pre><span class="k">type</span> <span class="t">Bytes</span> = <span class="k">distinct</span> <span class="t">string</span></pre><p>Raw bytes. Passed to JavaScript as a <code>Uint8Array</code> instead of a string.</p></div>
+<div class="entry" id="js-undefined"><h3>undefined</h3><pre><span class="k">template</span> undefined(): <span class="t">JsValue</span></pre><p>JavaScript's <code>undefined</code>.</p></div>
+<div class="entry" id="js-null"><h3>null</h3><pre><span class="k">template</span> null(): <span class="t">JsValue</span></pre><p>JavaScript's <code>null</code>.</p></div>
+<div class="entry" id="js-window"><h3>window</h3><pre><span class="k">template</span> window(): <span class="t">JsValue</span></pre><p>The browser window, where every global JavaScript name lives.</p></div>
+<div class="entry" id="js-document"><h3>document</h3><pre><span class="k">template</span> document(): <span class="t">JsValue</span></pre><p>The page itself, as JavaScript sees it. See <code>page</code> for the Nim way.</p></div>
+<div class="entry" id="js-tojs"><h3>toJs</h3><pre><span class="k">proc</span> toJs(x: <span class="t">JsArg</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs[T: <span class="k">tuple</span> | <span class="k">object</span>](x: T): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs[T](xs: openArray[T]): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs[T](x: <span class="k">ref</span> T): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs(x: <span class="t">JsValue</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs(x: <span class="t">bool</span> | <span class="t">SomeNumber</span> | <span class="t">string</span> | <span class="t">Bytes</span> | <span class="t">char</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs(x: cstring): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs(x: <span class="k">enum</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> toJs(f: <span class="k">proc</span>): <span class="t">JsValue</span></pre><p>Any argument as a value of its own.</p><p>Convert a Nim value to a JavaScript value. Numbers, strings, booleans, sequences, tuples, objects, options, tables and procs all work. You rarely need to call it: arguments and assignments convert by themselves.</p></div>
+<div class="entry" id="js-to"><h3>to</h3><pre><span class="k">proc</span> to[T](v: <span class="t">JsValue</span>; t: typedesc[T]): T</pre><p>The value as a Nim type: <code>v.to(int)</code>, <code>v.to(string)</code>, <code>v.to(seq[float])</code>, <code>v.to(MyType)</code>. Objects and tuples are filled field by field. Raises <code>JsError</code> when a number is needed and there is none.</p></div>
+<div class="entry" id="js-5b5d"><h3>[]</h3><pre><span class="k">proc</span> `[]`(a: <span class="t">JsArgs</span>; i: <span class="t">int</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> `[]`(v: <span class="t">JsValue</span>; i: <span class="t">int</span>): <span class="t">JsValue</span>
+<span class="k">proc</span> `[]`(v: <span class="t">JsValue</span>; name: <span class="t">string</span>): <span class="t">JsValue</span></pre><p>The argument at position <code>i</code>, <code>undefined</code> when there are fewer.</p><p>The entry at position <code>i</code>.</p></div>
+<div class="entry" id="js-jsfunction"><h3>jsFunction</h3><pre><span class="k">proc</span> jsFunction(h: <span class="t">Handler</span>): <span class="t">JsValue</span></pre><p>A JavaScript function that calls <code>h</code> with all its arguments.</p></div>
+<div class="entry" id="js-newobject"><h3>newObject</h3><pre><span class="k">proc</span> newObject(): <span class="t">JsValue</span></pre><p>An empty JavaScript object, <code>{}</code>.</p></div>
+<div class="entry" id="js-newarray"><h3>newArray</h3><pre><span class="k">proc</span> newArray(): <span class="t">JsValue</span></pre><p>An empty JavaScript array, <code>[]</code>.</p></div>
+<div class="entry" id="js-kind"><h3>kind</h3><pre><span class="k">proc</span> kind(v: <span class="t">JsValue</span>): <span class="t">JsKind</span></pre><p>What this value is.</p></div>
+<div class="entry" id="js-isundefined"><h3>isUndefined</h3><pre><span class="k">proc</span> isUndefined(v: <span class="t">JsValue</span>): <span class="t">bool</span></pre><p>Whether the value is <code>undefined</code>.</p></div>
+<div class="entry" id="js-isnull"><h3>isNull</h3><pre><span class="k">proc</span> isNull(v: <span class="t">JsValue</span>): <span class="t">bool</span></pre><p>Whether the value is <code>null</code>.</p></div>
+<div class="entry" id="js-isnone"><h3>isNone</h3><pre><span class="k">proc</span> isNone(v: <span class="t">JsValue</span>): <span class="t">bool</span></pre><p><code>undefined</code> or <code>null</code>: there is nothing here.</p></div>
+<div class="entry" id="js-truthy"><h3>truthy</h3><pre><span class="k">proc</span> truthy(v: <span class="t">JsValue</span>): <span class="t">bool</span></pre><p>Whether JavaScript's <code>if (v)</code> would be true.</p></div>
+<div class="entry" id="js-24"><h3>$</h3><pre><span class="k">proc</span> `$`(v: <span class="t">JsValue</span>): <span class="t">string</span></pre><p>The value as text. Objects and arrays are shown as JSON.</p></div>
+<div class="entry" id="js-bytes"><h3>bytes</h3><pre><span class="k">proc</span> bytes(v: <span class="t">JsValue</span>): <span class="t">string</span></pre><p>The bytes of a <code>Uint8Array</code> or <code>ArrayBuffer</code>.</p></div>
+<div class="entry" id="js-len"><h3>len</h3><pre><span class="k">proc</span> len(v: <span class="t">JsValue</span>): <span class="t">int</span></pre><p>How many entries an array (or a list of elements) has.</p></div>
+<div class="entry" id="js-5b5d3d"><h3>[]=</h3><pre><span class="k">proc</span> `[]=`[T](v: <span class="t">JsValue</span>; name: <span class="t">string</span>; x: T)
+<span class="k">proc</span> `[]=`[T](v: <span class="t">JsValue</span>; i: <span class="t">int</span>; x: T)</pre><p>Keep or set a value under a name.</p></div>
+<div class="entry" id="js-keys"><h3>keys</h3><pre><span class="k">proc</span> keys(v: <span class="t">JsValue</span>): <span class="t">seq</span>[<span class="t">string</span>]</pre><p>The names of an object's own properties.</p></div>
+<div class="entry" id="js-contains"><h3>contains</h3><pre><span class="k">proc</span> contains(v: <span class="t">JsValue</span>; name: <span class="t">string</span>): <span class="t">bool</span></pre><p><code>&quot;name&quot; in v</code>: whether the object has that property.</p></div>
+<div class="entry" id="js-items"><h3>items</h3><pre><span class="k">iterator</span> items(v: <span class="t">JsValue</span>): <span class="t">JsValue</span></pre><p>Every entry of an array, a list of elements, a <code>Set</code>, ...</p></div>
+<div class="entry" id="js-pairs"><h3>pairs</h3><pre><span class="k">iterator</span> pairs(v: <span class="t">JsValue</span>): (<span class="t">string</span>, <span class="t">JsValue</span>)</pre><p>Every property of an object, with its name.</p></div>
+<div class="entry" id="js-2e"><h3>.</h3><pre><span class="k">template</span> `.`(o: <span class="t">JsValue</span>; field: untyped): <span class="t">JsValue</span></pre><p><code>window.location</code> reads a property.</p></div>
+<div class="entry" id="js-2e3d"><h3>.=</h3><pre><span class="k">template</span> `.=`(o: <span class="t">JsValue</span>; field, x: untyped)</pre><p><code>el.scrollTop = 0</code> sets a property.</p></div>
+<div class="entry" id="js-2e2829"><h3>.()</h3><pre><span class="k">macro</span> `.()`(o: <span class="t">JsValue</span>; field: untyped; args: varargs[untyped]): untyped</pre><p><code>console.log(&quot;a&quot;, 1)</code> calls a function. <code>window.Date.new()</code> makes a new object, like <code>new Date()</code> in JavaScript.</p></div>
+<div class="entry" id="js-2829"><h3>()</h3><pre><span class="k">macro</span> `()`(f: <span class="t">JsValue</span>; args: varargs[untyped]): untyped</pre><p>Call a value that is itself a function: <code>let greet = window.greet</code>, then <code>greet(&quot;Ada&quot;)</code>.</p></div>
+<div class="entry" id="js-console"><h3>console</h3><pre><span class="k">template</span> console(): <span class="t">JsValue</span></pre><p>The browser's console: <code>console.log(&quot;hi&quot;)</code>.</p></div>
+<div class="entry" id="js-jseval"><h3>jsEval</h3><pre><span class="k">proc</span> jsEval(code: <span class="t">string</span>): <span class="t">JsValue</span> {.discardable.}</pre><p>Run a piece of JavaScript and give back its value.</p></div>
+<div class="entry" id="js-jsmodule"><h3>jsModule</h3><pre><span class="k">proc</span> jsModule(name: <span class="t">string</span>): <span class="t">JsValue</span></pre><p>A JavaScript module that the page's settings load under this name, see <code>js_modules</code> in the guide: <code>let confetti = jsModule(&quot;confetti&quot;)</code>.</p></div>
+<div class="entry" id="js-jsobject"><h3>jsObject</h3><pre><span class="k">proc</span> jsObject(fields: varargs[(<span class="t">string</span>, <span class="t">JsValue</span>)]): <span class="t">JsValue</span></pre><p>A JavaScript object from name and value pairs: <code>jsObject({&quot;passive&quot;: toJs(true)})</code>. A tuple is often shorter: <code>toJs((passive: true))</code>.</p></div>
+<div class="entry" id="js-onsettled"><h3>onSettled</h3><pre><span class="k">proc</span> onSettled(promise: <span class="t">JsValue</span>; done: <span class="k">proc</span> (ok: <span class="t">bool</span>; value: <span class="t">JsValue</span>))</pre><p>Call <code>done</code> when a JavaScript promise has an answer.</p></div>
+<nav class="step" aria-label="Next pages"><a href="attributes.html"><small>Before</small>HTML attributes</a><a href="script.html"><small>Next</small>Scripts and <code>bindweb.js</code></a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#dom">The page and its elements</a><a class="l2" href="#events">Events and timers</a><a class="l2" href="#tags">Making elements</a><a class="l2" href="#live">Live views</a><a class="l2" href="#show">Showing and asking</a><a class="l2" href="#aio">Waiting</a><a class="l2" href="#net">Servers</a><a class="l2" href="#store">Keeping data</a><a class="l2" href="#js">JavaScript values</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

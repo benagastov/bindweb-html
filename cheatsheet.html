@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat sheet - BindWeb</title>
+<meta name="description" content="The things you look up most often, on one page.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html" aria-current="page">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Cheat sheet</h1><p class="lead">The things you look up most often, on one page.</p>
+<h2 id="the-page">The page<a class="at" href="#the-page" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0"><span class="k">&lt;script</span> <span class="t">src</span>=<span class="s">"https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"</span><span class="k">&gt;</span><span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">src</span>=<span class="s">"bindweb/bindweb.js"</span><span class="k">&gt;</span><span class="k">&lt;/script</span><span class="k">&gt;</span>      <span class="c">&lt;!-- or your own copy --&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span> ... <span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span> <span class="t">src</span>=<span class="s">"main.nim"</span><span class="k">&gt;</span><span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span> <span class="t">terminal</span><span class="k">&gt;</span> ... <span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span> <span class="t">target</span>=<span class="s">"out"</span><span class="k">&gt;</span> ... <span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim-config"</span><span class="k">&gt;</span> packages = [] <span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim-editor"</span><span class="k">&gt;</span> ... <span class="k">&lt;/script</span><span class="k">&gt;</span></pre>
+<h2 id="live-html">Live HTML<a class="at" href="#live-html" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0"><span class="k">&lt;main</span> <span class="t">nim-app</span><span class="k">&gt;</span>
+  <span class="k">{{</span> value <span class="k">}}</span>
+  <span class="k">&lt;p</span> <span class="t">nim-if</span>=<span class="s">"</span>n &gt; <span class="n">5</span><span class="s">"</span><span class="k">&gt;</span>many<span class="k">&lt;/p</span><span class="k">&gt;</span> <span class="k">&lt;p</span> <span class="t">nim-elif</span>=<span class="s">"</span>n &gt; <span class="n">0</span><span class="s">"</span><span class="k">&gt;</span>some<span class="k">&lt;/p</span><span class="k">&gt;</span> <span class="k">&lt;p</span> <span class="t">nim-else</span><span class="k">&gt;</span>none<span class="k">&lt;/p</span><span class="k">&gt;</span>
+  <span class="k">&lt;li</span> <span class="t">nim-for</span>=<span class="s">"</span>t <span class="k">in</span> todos<span class="s">"</span><span class="k">&gt;</span><span class="k">{{</span> t.text <span class="k">}}</span><span class="k">&lt;/li</span><span class="k">&gt;</span>
+  <span class="k">&lt;li</span> <span class="t">nim-for</span>=<span class="s">"</span>i, t <span class="k">in</span> todos<span class="s">"</span> <span class="t">nim-key</span>=<span class="s">"</span>t.id<span class="s">"</span><span class="k">&gt;</span>
+  <span class="k">&lt;input</span> <span class="t">nim-model</span>=<span class="s">"</span>name<span class="s">"</span><span class="k">&gt;</span>
+  <span class="k">&lt;a</span> <span class="t">nim-href</span>=<span class="s">"</span>link<span class="s">"</span> <span class="t">nim-class</span>=<span class="s">"</span>on: open, big: n &gt; <span class="n">9</span><span class="s">"</span> <span class="t">nim-style</span>=<span class="s">"</span>color: tint<span class="s">"</span><span class="k">&gt;</span>
+  <span class="k">&lt;button</span> <span class="t">nim-click</span>=<span class="s">"</span>n += <span class="n">1</span><span class="s">"</span> <span class="t">nim-disabled</span>=<span class="s">"</span>busy<span class="s">"</span><span class="k">&gt;</span>
+  <span class="k">&lt;form</span> <span class="t">nim-submit</span>=<span class="s">"</span>save<span class="s">"</span><span class="k">&gt;</span> <span class="k">&lt;input</span> <span class="t">nim-keydown.enter</span>=<span class="s">"</span>add<span class="s">"</span><span class="k">&gt;</span>
+<span class="k">&lt;/main</span><span class="k">&gt;</span></pre>
+<h2 id="elements">Elements<a class="at" href="#elements" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">page[<span class="s">"#id"</span>]   page[<span class="s">".class"</span>]   page.find(<span class="s">"li"</span>)   <span class="s">"#id"</span> <span class="k">in</span> page
+el.text = <span class="s">"x"</span>   el.value   el.number   el.checked   el.innerHtml
+el.classes.add <span class="s">"a"</span>   el.classes.toggle <span class="s">"a"</span>   <span class="s">"a"</span> <span class="k">in</span> el.classes
+el.style.color = <span class="s">"red"</span>   el.attrs[<span class="s">"href"</span>]   el.data[<span class="s">"user-id"</span>]
+el.show   el.hide   el.focus   el.remove   el.clear
+el.add x, y   el.prepend x   el.before x   el.after x   el.replace x
+el.parent   el.children   el.next   el.previous   el.closest(<span class="s">"form"</span>)</pre>
+<h2 id="making-elements">Making elements<a class="at" href="#making-elements" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">html.p(<span class="s">"text"</span>, class = <span class="s">"big"</span>, on_click = go())
+html.<span class="k">div</span>(id = <span class="s">"card"</span>):
+  h2 <span class="s">"Title"</span>
+  <span class="k">if</span> ok: p <span class="s">"yes"</span>
+page[<span class="s">"#menu"</span>].build:
+  <span class="k">for</span> m <span class="k">in</span> menu: li m</pre>
+<h2 id="live-view-in-nim">Live view in Nim<a class="at" href="#live-view-in-nim" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">ui <span class="s">"#app"</span>:
+  h2 <span class="s">"Count "</span>, count
+  input(model = name)
+  button(<span class="s">"+"</span>, on_click = count += <span class="n">1</span>)</pre>
+<h2 id="events-and-time">Events and time<a class="at" href="#events-and-time" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">onClick <span class="s">"#a"</span>: ...          onInput <span class="s">"#a"</span>: ...        onChange <span class="s">"#a"</span>: ...
+onSubmit <span class="s">"#f"</span>: ...         onKey <span class="s">"Enter"</span>, <span class="s">"#a"</span>: ... onKey <span class="s">"ctrl+s"</span>: ...
+whenever <span class="s">"pointermove"</span>, <span class="s">"#a"</span>: ...                   whenever <span class="s">"resize"</span>, window: ...
+event.key  event.value  event.x  event.preventDefault()  this
+every <span class="n">0.5</span>: ...    after <span class="n">3</span>: ...    eachFrame: x += speed * dt
+<span class="k">let</span> t = every(<span class="n">1</span>): ...      t.stop()
+emit <span class="s">"saved"</span>, data         whenever <span class="s">"saved"</span>: event.detail</pre>
+<h2 id="waiting-and-servers">Waiting and servers<a class="at" href="#waiting-and-servers" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0"><span class="k">proc</span> load() {.async.} =
+  await sleep(<span class="n">0.5</span>)
+  <span class="k">let</span> user = await fetch(<span class="s">"/api/me"</span>).json(<span class="t">User</span>)
+  <span class="k">let</span> saved = await fetch(<span class="s">"/api/notes"</span>, body = note)
+async: await load()
+<span class="k">let</span> all = await gather(@[a(), b()])</pre>
+<h2 id="showing-asking-keeping">Showing, asking, keeping<a class="at" href="#showing-asking-keeping" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">display x          display x, target = <span class="s">"#out"</span>, append = false
+echo x             <span class="k">let</span> name = await ask(<span class="s">"Name? "</span>)
+remember todos     storage[<span class="s">"a"</span>] = <span class="s">"b"</span>     storage.get(<span class="s">"a"</span>, <span class="s">""</span>)
+<span class="k">let</span> f = await openFile(<span class="s">".csv"</span>)            saveFile <span class="s">"a.txt"</span>, text</pre>
+<h2 id="javascript">JavaScript<a class="at" href="#javascript" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">window.alert <span class="s">"hi"</span>             window.<span class="t">Date</span>.new()
+v.to(<span class="t">int</span>)  v.to(<span class="t">string</span>)       v.to(<span class="t">MyType</span>)      toJs(x)
+f(<span class="n">1</span>, (width: <span class="n">3</span>))              list.map(<span class="k">proc</span> (x: <span class="t">int</span>): <span class="t">int</span> = x * <span class="n">2</span>)
+jsModule(<span class="s">"chart"</span>)             await jsImport(<span class="s">"https://..."</span>)      jsEval(<span class="s">"1 + 1"</span>)</pre>
+<h2 id="command-line">Command line<a class="at" href="#command-line" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">node bindweb/cli.mjs new my-app
+node bindweb/cli.mjs serve my-app
+node bindweb/cli.mjs check my-app
+node bindweb/cli.mjs build my-app --single</pre>
+
+<nav class="step" aria-label="Next pages"><a href="faq.html"><small>Before</small>Questions</a><a href="attributes.html"><small>Next</small>HTML attributes</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#the-page">The page</a><a class="l2" href="#live-html">Live HTML</a><a class="l2" href="#elements">Elements</a><a class="l2" href="#making-elements">Making elements</a><a class="l2" href="#live-view-in-nim">Live view in Nim</a><a class="l2" href="#events-and-time">Events and time</a><a class="l2" href="#waiting-and-servers">Waiting and servers</a><a class="l2" href="#showing-asking-keeping">Showing, asking, keeping</a><a class="l2" href="#javascript">JavaScript</a><a class="l2" href="#command-line">Command line</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

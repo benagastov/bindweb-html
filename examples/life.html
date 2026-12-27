@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game of Life</title>
+  <meta name="description" content="A cellular automaton: click to set cells, then let them live.">
+  <script src="../bindweb/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    canvas { width: 100%; border: 1px solid var(--line); border-radius: .4em; background: var(--soft); touch-action: manipulation; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Life</h1>
+    <p>
+      <button nim-click="running = not running">{{ if running: "Stop" else: "Start" }}</button>
+      <button nim-click="step">One step</button>
+      <button nim-click="mix">Mix</button>
+      <button nim-click="cells = default(typeof(cells))">Clear</button>
+      Generation {{ generation }}
+    </p>
+  </main>
+  <canvas id="world" width="640" height="400"></canvas>
+
+  <script type="nim">
+    import bindweb
+    import std/random
+
+    const (columns, rows) = (64, 40)
+    var cells: array[rows, array[columns, bool]]
+    var running = false
+    var generation = 0
+    let pen = page["#world"].js.getContext("2d")
+
+    proc draw() =
+      pen.clearRect(0, 0, 640, 400)
+      pen.fillStyle = "#1f8a70"
+      for y in 0 ..< rows:
+        for x in 0 ..< columns:
+          if cells[y][x]: pen.fillRect(x * 10, y * 10, 9, 9)
+
+    proc neighbours(x, y: int): int =
+      for dy in -1 .. 1:
+        for dx in -1 .. 1:
+          if (dx, dy) != (0, 0) and cells[(y + dy + rows) mod rows][(x + dx + columns) mod columns]: inc result
+
+    proc step() =
+      var next = cells
+      for y in 0 ..< rows:
+        for x in 0 ..< columns:
+          let n = neighbours(x, y)
+          next[y][x] = n == 3 or (n == 2 and cells[y][x])
+      cells = next
+      inc generation
+
+    proc mix() =
+      for row in cells.mitems:
+        for cell in row.mitems: cell = rand(4) == 0
+      generation = 0
+
+    whenever "pointerdown", "#world":
+      let size = this.rect.width / columns.float
+      let (x, y) = (int(event.offsetX / size), int(event.offsetY / size))
+      if x in 0 ..< columns and y in 0 ..< rows: cells[y][x] = not cells[y][x]
+
+    mix()
+    every 0.1:
+      if running: step()
+    eachFrame: draw()
+  </script>
+</body>
+</html>

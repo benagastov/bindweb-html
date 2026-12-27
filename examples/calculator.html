@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculator</title>
+  <meta name="description" content="A small language: numbers, brackets and four kinds of sums.">
+  <script src="../bindweb/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    input { width: 100%; box-sizing: border-box; font-size: 1.5rem; }
+    output { display: block; margin: 1rem 0; font-size: 1.8rem; }
+    .bad { font-size: 1.1rem; opacity: .7; }
+    p button { margin: .2rem; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Calculator</h1>
+    <input nim-model="sum" aria-label="Sum" autocomplete="off" spellcheck="false">
+    <output nim-class="bad: problem != &quot;&quot;">{{ answer() }}</output>
+    <p>Try <button nim-for="s in tries" nim-click="sum = s">{{ s }}</button></p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[math, strutils]
+
+    const tries = ["1 + 2 * 3", "(1 + 2) * 3", "2 ^ 10", "sqrt(2) * pi", "1 / 0"]
+    var sum = "2 * (3 + 4) ^ 2"
+    var problem = ""
+
+    # A parser: every proc reads one kind of thing from position `at` on.
+    var at = 0
+    proc peek(): char =
+      while at < sum.len and sum[at] == ' ': inc at
+      if at < sum.len: sum[at] else: '\0'
+    proc take(c: char): bool =
+      result = peek() == c
+      if result: inc at
+
+    proc expression(): float
+    proc factor(): float =
+      if take('-'): return -factor()
+      if take('('):
+        result = expression()
+        if not take(')'): raise newException(ValueError, "a ) is missing")
+      elif peek() in Digits + {'.'}:
+        let start = at
+        while at < sum.len and sum[at] in Digits + {'.'}: inc at
+        result = parseFloat(sum[start ..< at])
+      else:
+        let start = at
+        while at < sum.len and sum[at] in Letters: inc at
+        case sum[start ..< at]
+        of "pi": result = PI
+        of "sqrt": result = sqrt(factor())
+        of "sin": result = sin(factor())
+        of "cos": result = cos(factor())
+        of "": raise newException(ValueError, "a number is missing")
+        else: raise newException(ValueError, "I do not know " & sum[start ..< at])
+      if take('^'): result = pow(result, factor())
+    proc term(): float =
+      result = factor()
+      while true:
+        if take('*'): result *= factor()
+        elif take('/'): result /= factor()
+        else: break
+    proc expression(): float =
+      result = term()
+      while true:
+        if take('+'): result += term()
+        elif take('-'): result -= term()
+        else: break
+
+    proc answer(): string =
+      at = 0
+      problem = ""
+      try:
+        let value = expression()
+        if peek() != '\0': raise newException(ValueError, "I do not understand " & sum[at .. ^1])
+        result = "= " & formatFloat(value, ffDecimal, 6).strip(leading = false, chars = {'0'}).strip(leading = false, chars = {'.'})
+      except ValueError as e:
+        problem = e.msg
+        result = problem
+  </script>
+</body>
+</html>

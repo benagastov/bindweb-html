@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nim in ten minutes - BindWeb</title>
+<meta name="description" content="Enough Nim to write pages. If you know Python or JavaScript, most of it will look familiar.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html" aria-current="page">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Nim in ten minutes</h1><p class="lead">Enough Nim to write pages. If you know Python or JavaScript, most of it will look familiar.</p>
+<p>Nim uses indentation instead of brackets, like Python. It checks types before the program runs, like TypeScript. And it is compiled, so it is fast. Every example here can be changed and run.</p>
+<h2 id="values">Values<a class="at" href="#values" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="values.nim"><pre><span class="k">let</span> name = <span class="s">"Ada"</span>          <span class="c"># never changes</span>
+<span class="k">var</span> age = <span class="n">36</span>              <span class="c"># may change</span>
+<span class="k">const</span> pi2 = <span class="n">6.283</span>         <span class="c"># known before the program runs</span>
+
+age += <span class="n">1</span>
+echo name, <span class="s">" is "</span>, age, <span class="s">" and "</span>, age / <span class="n">10</span>, <span class="s">" decades old"</span>
+echo <span class="s">"Twice pi: "</span>, pi2</pre></bindweb-editor>
+<p><code>echo</code> prints. You rarely write types, because Nim sees that <code>age</code> is an <code>int</code>. Once a variable has a type, it keeps it.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>Type</th><th>Examples</th><th></th></tr></thead><tbody><tr><td><code>int</code></td><td><code>42</code>, <code>1_000_000</code></td><td>whole numbers, up to about 2 billion</td></tr><tr><td><code>float</code></td><td><code>3.14</code>, <code>1e6</code></td><td>numbers with a point</td></tr><tr><td><code>string</code></td><td><code>&quot;text&quot;</code></td><td>text</td></tr><tr><td><code>bool</code></td><td><code>true</code>, <code>false</code></td><td>yes or no</td></tr><tr><td><code>char</code></td><td><code>&#39;a&#39;</code></td><td>one byte of a text</td></tr></tbody></table></div>
+<p>Numbers of different kinds do not mix by themselves: <code>float(age) * 1.5</code> turns one into the other. <code>$age</code> makes a text from any value, and <code>parseInt(&quot;42&quot;)</code> from <code>std/strutils</code> goes back.</p>
+<h2 id="text">Text<a class="at" href="#text" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="text.nim"><pre><span class="k">import</span> std/[strutils, strformat]
+
+<span class="k">let</span> word = <span class="s">"tea"</span>
+echo <span class="s">"Green "</span> &amp; word                  <span class="c"># joins texts</span>
+echo <span class="s">fmt"{word} has {word.len} letters, {3.14159:.2f}"</span>
+echo word.toUpperAscii, <span class="s">" "</span>, word.repeat(<span class="n">2</span>), <span class="s">" "</span>, <span class="s">"a,b,c"</span>.split(<span class="s">","</span>)
+echo word[<span class="n">0</span>], <span class="s">" "</span>, word[<span class="n">0</span> .. <span class="n">1</span>], <span class="s">" "</span>, word[^<span class="n">1</span>]      <span class="c"># ^1 is the last one</span>
+echo <span class="s">"""Several
+lines"""</span></pre></bindweb-editor>
+<h2 id="decisions-and-loops">Decisions and loops<a class="at" href="#decisions-and-loops" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="loops.nim"><pre><span class="k">let</span> hour = <span class="n">15</span>
+<span class="k">if</span> hour &lt; <span class="n">12</span>: echo <span class="s">"Good morning"</span>
+<span class="k">elif</span> hour &lt; <span class="n">18</span>: echo <span class="s">"Good afternoon"</span>
+<span class="k">else</span>: echo <span class="s">"Good evening"</span>
+
+<span class="k">for</span> i <span class="k">in</span> <span class="n">1</span> .. <span class="n">3</span>: echo i               <span class="c"># 1, 2, 3</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="n">0</span> ..&lt; <span class="n">3</span>: stdout.write i, <span class="s">" "</span> <span class="c"># 0 1 2: ..&lt; leaves out the end</span>
+echo <span class="s">""</span>
+
+<span class="k">var</span> n = <span class="n">10</span>
+<span class="k">while</span> n &gt; <span class="n">0</span>:
+  n -= <span class="n">4</span>
+  <span class="k">if</span> n == <span class="n">2</span>: <span class="k">continue</span>
+  echo <span class="s">"n is "</span>, n
+
+<span class="k">case</span> hour
+<span class="k">of</span> <span class="n">0</span> .. <span class="n">5</span>: echo <span class="s">"night"</span>
+<span class="k">of</span> <span class="n">6</span>, <span class="n">7</span>, <span class="n">8</span>: echo <span class="s">"breakfast"</span>
+<span class="k">else</span>: echo <span class="s">"day"</span></pre></bindweb-editor>
+<p><code>if</code> can also give a value: <code>let word = if n == 1: &quot;cup&quot; else: &quot;cups&quot;</code>.</p>
+<h2 id="lists-and-tables">Lists and tables<a class="at" href="#lists-and-tables" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="lists.nim"><pre><span class="k">import</span> std/[sequtils, algorithm, tables]
+
+<span class="k">var</span> cities = @[<span class="s">"Kyoto"</span>, <span class="s">"Nara"</span>]       <span class="c"># a list, its type is seq[string]</span>
+cities.add <span class="s">"Osaka"</span>
+echo cities, <span class="s">" "</span>, cities.len, <span class="s">" "</span>, cities[<span class="n">0</span>], <span class="s">" "</span>, <span class="s">"Nara"</span> <span class="k">in</span> cities
+
+<span class="k">for</span> i, city <span class="k">in</span> cities: echo i, <span class="s">": "</span>, city
+
+<span class="k">let</span> numbers = @[<span class="n">5</span>, <span class="n">3</span>, <span class="n">8</span>]
+echo numbers.sorted, <span class="s">" "</span>, numbers.max, <span class="s">" "</span>, numbers.mapIt(it * <span class="n">2</span>), <span class="s">" "</span>, numbers.filterIt(it &gt; <span class="n">3</span>)
+
+<span class="k">var</span> people = {<span class="s">"Kyoto"</span>: <span class="n">1_440_000</span>, <span class="s">"Nara"</span>: <span class="n">350_000</span>}.toTable
+people[<span class="s">"Osaka"</span>] = <span class="n">2_750_000</span>
+echo people[<span class="s">"Osaka"</span>], <span class="s">" "</span>, people.getOrDefault(<span class="s">"Tokyo"</span>, <span class="n">0</span>)</pre></bindweb-editor>
+<p>In <code>mapIt</code> and <code>filterIt</code>, the word <code>it</code> stands for each item.</p>
+<h2 id="procs">Procs<a class="at" href="#procs" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="procs.nim"><pre><span class="k">proc</span> area(width, height: <span class="t">float</span>): <span class="t">float</span> =
+  width * height                      <span class="c"># the last value is the result</span>
+
+<span class="k">proc</span> greet(name: <span class="t">string</span>, greeting = <span class="s">"Hello"</span>) =
+  echo greeting, <span class="s">", "</span>, name
+
+echo area(<span class="n">3</span>, <span class="n">4</span>)
+greet <span class="s">"Ada"</span>                           <span class="c"># brackets are optional here</span>
+greet(<span class="s">"Alan"</span>, greeting = <span class="s">"Hi"</span>)
+echo <span class="n">2.5</span>.area(<span class="n">2</span>)                      <span class="c"># the same as area(2.5, 2)</span></pre></bindweb-editor>
+<p>The last line shows a rule that is used everywhere: <code>a.f(b)</code> means <code>f(a, b)</code>. So your own procs look like methods.</p>
+<p>In a longer proc you can fill <code>result</code>, which exists from the start:</p>
+<bindweb-editor name="result.nim"><pre><span class="k">proc</span> evens(limit: <span class="t">int</span>): <span class="t">seq</span>[<span class="t">int</span>] =
+  <span class="k">for</span> i <span class="k">in</span> <span class="n">1</span> .. limit:
+    <span class="k">if</span> i <span class="k">mod</span> <span class="n">2</span> == <span class="n">0</span>: result.add i
+
+echo evens(<span class="n">10</span>)</pre></bindweb-editor>
+<h2 id="your-own-types">Your own types<a class="at" href="#your-own-types" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="types.nim"><pre><span class="k">type</span>
+  <span class="t">Color</span> = <span class="k">enum</span> red, green, blue
+  <span class="t">Point</span> = <span class="k">object</span>
+    x, y: <span class="t">int</span>
+    color: <span class="t">Color</span>
+
+<span class="k">proc</span> `$`(p: <span class="t">Point</span>): <span class="t">string</span> = <span class="s">"("</span> &amp; $p.x &amp; <span class="s">", "</span> &amp; $p.y &amp; <span class="s">")"</span>
+
+<span class="k">var</span> p = <span class="t">Point</span>(x: <span class="n">1</span>, y: <span class="n">2</span>, color: green)
+p.x = <span class="n">10</span>
+echo p, <span class="s">" "</span>, p.color</pre></bindweb-editor>
+<p>An <code>object</code> is a value: <code>var q = p</code> makes a copy, and changing <code>q</code> does not touch <code>p</code>. When several places should see the <em>same</em> thing, make it a <code>ref object</code>. Lists of things that a page can change, like the tasks of a to-do list, are usually <code>ref object</code>.</p>
+<bindweb-editor name="refs.nim"><pre><span class="k">type</span> <span class="t">Task</span> = <span class="k">ref</span> <span class="k">object</span>
+  text: <span class="t">string</span>
+  done: <span class="t">bool</span>
+
+<span class="k">let</span> a = <span class="t">Task</span>(text: <span class="s">"Water the plants"</span>)
+<span class="k">let</span> b = a                             <span class="c"># the same task, not a copy</span>
+b.done = true
+echo a.done</pre></bindweb-editor>
+<h2 id="when-something-goes-wrong">When something goes wrong<a class="at" href="#when-something-goes-wrong" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="errors.nim"><pre><span class="k">import</span> std/strutils
+
+<span class="k">proc</span> read(s: <span class="t">string</span>): <span class="t">int</span> =
+  <span class="k">try</span>: parseInt(s)
+  <span class="k">except</span> <span class="t">ValueError</span>:
+    echo <span class="s">"\""</span>, s, <span class="s">"\" is not a number"</span>
+    <span class="n">0</span>
+
+echo read(<span class="s">"42"</span>) + read(<span class="s">"tea"</span>)</pre></bindweb-editor>
+<h2 id="coming-from-python">Coming from Python<a class="at" href="#coming-from-python" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th>Python</th><th>Nim</th></tr></thead><tbody><tr><td><code>x = 5</code></td><td><code>var x = 5</code>, later <code>x = 6</code></td></tr><tr><td><code>print(&quot;a&quot;, b)</code></td><td><code>echo &quot;a&quot;, b</code></td></tr><tr><td><code>def f(a: int) -&gt; int:</code></td><td><code>proc f(a: int): int =</code></td></tr><tr><td><code>f&quot;{x:.2f}&quot;</code></td><td><code>fmt&quot;{x:.2f}&quot;</code> with <code>import std/strformat</code></td></tr><tr><td><code>[1, 2, 3]</code>, <code>len(xs)</code>, <code>xs.append(4)</code></td><td><code>@[1, 2, 3]</code>, <code>xs.len</code>, <code>xs.add 4</code></td></tr><tr><td><code>[x * 2 for x in xs if x &gt; 1]</code></td><td><code>xs.filterIt(it &gt; 1).mapIt(it * 2)</code> with <code>std/sequtils</code></td></tr><tr><td><code>{&quot;a&quot;: 1}</code></td><td><code>{&quot;a&quot;: 1}.toTable</code> with <code>std/tables</code></td></tr><tr><td><code>range(10)</code>, <code>range(1, 11)</code></td><td><code>0 ..&lt; 10</code>, <code>1 .. 10</code></td></tr><tr><td><code>None</code>, <code>is None</code></td><td><code>nil</code>, <code>isNil</code>, or an <code>Option</code> from <code>std/options</code></td></tr><tr><td><code>str(x)</code>, <code>int(&quot;5&quot;)</code></td><td><code>$x</code>, <code>parseInt(&quot;5&quot;)</code></td></tr><tr><td><code>class Dog:</code></td><td><code>type Dog = ref object</code>, and procs that take a <code>Dog</code></td></tr><tr><td><code>and</code>, <code>or</code>, <code>not</code>, <code>in</code></td><td>the same</td></tr><tr><td><code>//</code>, <code>%</code>, <code>**</code></td><td><code>div</code>, <code>mod</code>, <code>^</code> with <code>std/math</code></td></tr><tr><td><code>lambda x: x + 1</code></td><td><code>proc (x: int): int = x + 1</code></td></tr><tr><td><code>with open(f) as h: s = h.read()</code></td><td><code>let s = readFile(f)</code></td></tr></tbody></table></div>
+<p>Names are friendly in one more way: Nim does not care about underscores and capital letters after the first letter, so <code>onClick</code> and <code>on_click</code> are the same name. Use the style you like.</p>
+<h2 id="learn-more">Learn more<a class="at" href="#learn-more" aria-label="Link to this part">#</a></h2>
+<p>The <a href="https://nim-lang.org/docs/manual.html">Nim manual</a> and the <a href="https://nim-lang.org/docs/lib.html">standard library</a> are complete and searchable. Almost everything there works in a page; <a href="modules.html">Modules</a> lists what does.</p>
+
+<nav class="step" aria-label="Next pages"><a href="tutorial.html"><small>Before</small>Tutorial: a tea timer</a><a href="elements.html"><small>Next</small>Elements</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#values">Values</a><a class="l2" href="#text">Text</a><a class="l2" href="#decisions-and-loops">Decisions and loops</a><a class="l2" href="#lists-and-tables">Lists and tables</a><a class="l2" href="#procs">Procs</a><a class="l2" href="#your-own-types">Your own types</a><a class="l2" href="#when-something-goes-wrong">When something goes wrong</a><a class="l2" href="#coming-from-python">Coming from Python</a><a class="l2" href="#learn-more">Learn more</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

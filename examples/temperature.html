@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Temperature</title>
+  <meta name="description" content="Three inputs that follow each other.">
+  <script src="../bindweb/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    label { display: flex; justify-content: space-between; align-items: center; margin: .6rem 0; }
+    input { width: 9rem; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Temperature</h1>
+    <label>Celsius    <input type="number" nim-value="round(c, 1)" nim-input="c = this.number"></label>
+    <label>Fahrenheit <input type="number" nim-value="round(c * 9 / 5 + 32, 1)" nim-input="c = (this.number - 32) * 5 / 9"></label>
+    <label>Kelvin     <input type="number" nim-value="round(c + 273.15, 1)" nim-input="c = this.number - 273.15"></label>
+    <p>{{ feeling() }}</p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/math
+
+    var c = 21.0
+
+    proc feeling(): string =
+      if c <= 0: "Water freezes."
+      elif c < 15: "Take a jacket."
+      elif c < 28: "Nice."
+      elif c < 45: "Drink something."
+      else: "Nobody can stay here."
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servers - BindWeb</title>
+<meta name="description" content="await fetch(url) gets data. JSON goes straight into your own types.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html" aria-current="page">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Talking to servers</h1><p class="lead"><code>await fetch(url)</code> gets data. JSON goes straight into your own types.</p>
+<bindweb-editor name="fetch.nim"><pre><span class="k">import</span> bindweb
+<span class="k">import</span> std/strformat
+
+<span class="k">type</span>
+  <span class="t">Current</span> = <span class="k">object</span>
+    temperature_2m, wind_speed_10m: <span class="t">float</span>
+  <span class="t">Weather</span> = <span class="k">object</span>
+    current: <span class="t">Current</span>
+
+async:
+  <span class="k">let</span> url = <span class="s">"https://api.open-meteo.com/v1/forecast?latitude=35.68&amp;longitude=139.69&amp;current=temperature_2m,wind_speed_10m"</span>
+  <span class="k">let</span> w = await fetch(url).json(<span class="t">Weather</span>)
+  display <span class="s">fmt"Tokyo has {w.current.temperature_2m} degrees and wind of {w.current.wind_speed_10m} km/h."</span></pre></bindweb-editor>
+<p>The type says what you want from the answer. BindWeb fills it field by field, by name. What the answer has beyond that is ignored, what is missing stays empty.</p>
+<h2 id="getting">Getting<a class="at" href="#getting" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>await fetch(url).text()</code></td><td>the answer as text</td></tr><tr><td><code>await fetch(url).json(MyType)</code></td><td>as a type of your own, also <code>seq[MyType]</code></td></tr><tr><td><code>await fetch(url).json()</code></td><td>as a JavaScript value: <code>data.items[0].name.to(string)</code></td></tr><tr><td><code>await fetch(url).bytes()</code></td><td>as bytes, in a string</td></tr></tbody></table></div>
+<p>All of these raise an error when the server answers with one, for example 404. To look yourself, wait for the answer first:</p>
+<pre class="code" tabindex="0"><span class="k">let</span> answer = await fetch(<span class="s">"/api/me"</span>)
+<span class="k">if</span> answer.ok: greet await answer.json(<span class="t">User</span>)
+<span class="k">elif</span> answer.status == <span class="n">401</span>: page.go <span class="s">"/login"</span></pre>
+<h2 id="sending">Sending<a class="at" href="#sending" aria-label="Link to this part">#</a></h2>
+<p>A <code>body</code> makes it a POST. Texts are sent as they are, everything else as JSON.</p>
+<pre class="code" tabindex="0"><span class="k">type</span> <span class="t">Note</span> = <span class="k">object</span>
+  title, text: <span class="t">string</span>
+
+<span class="k">let</span> saved = await fetch(<span class="s">"/api/notes"</span>, body = <span class="t">Note</span>(title: <span class="s">"Tea"</span>, text: <span class="s">"Buy some"</span>))
+echo saved.status
+
+<span class="k">discard</span> await fetch(<span class="s">"/api/notes/3"</span>, verb = <span class="s">"DELETE"</span>)
+<span class="k">let</span> mine = await fetch(<span class="s">"/api/notes"</span>, headers = {<span class="s">"Authorization"</span>: <span class="s">"Bearer "</span> &amp; token}).json(<span class="t">seq</span>[<span class="t">Note</span>])</pre>
+<h2 id="errors">Errors<a class="at" href="#errors" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="fetch-errors.nim"><pre><span class="k">import</span> bindweb
+
+async:
+  <span class="k">try</span>:
+    echo await fetch(<span class="s">"no-such-file.txt"</span>).text()
+  <span class="k">except</span> <span class="t">HttpError</span> <span class="k">as</span> e:
+    echo <span class="s">"The server says "</span>, e.status
+  <span class="k">except</span> <span class="t">CatchableError</span> <span class="k">as</span> e:
+    echo <span class="s">"No answer: "</span>, e.msg</pre></bindweb-editor>
+<p><code>HttpError</code> means the server answered, but not with what you asked for. Any other error means that there was no answer: no network, a wrong address, or a server that does not allow it.</p>
+<h2 id="not-allowed">&quot;Not allowed&quot;<a class="at" href="#not-allowed" aria-label="Link to this part">#</a></h2>
+<p>Browsers only let a page read from <em>other</em> web sites when these agree. If a request fails with a message about CORS, the other server has not agreed, and no code in your page can change that. Public services for use in web pages allow it. Otherwise your own server has to pass the data on.</p>
+<h2 id="a-line-that-stays-open">A line that stays open<a class="at" href="#a-line-that-stays-open" aria-label="Link to this part">#</a></h2>
+<p>With a WebSocket both sides can talk at any time, for chats, games and live data:</p>
+<pre class="code" tabindex="0"><span class="k">let</span> line = connect(<span class="s">"wss://example.com/chat"</span>)
+line.onOpen = <span class="k">proc</span> () = line.send <span class="s">"hello"</span>
+line.onMessage = <span class="k">proc</span> (message: <span class="t">string</span>) = display message
+line.onClose = <span class="k">proc</span> () = display <span class="s">"The line is closed."</span></pre>
+
+<nav class="step" aria-label="Next pages"><a href="waiting.html"><small>Before</small>Waiting</a><a href="data.html"><small>Next</small>Keeping data</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#getting">Getting</a><a class="l2" href="#sending">Sending</a><a class="l2" href="#errors">Errors</a><a class="l2" href="#not-allowed">&quot;Not allowed&quot;</a><a class="l2" href="#a-line-that-stays-open">A line that stays open</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

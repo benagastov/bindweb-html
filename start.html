@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First steps - BindWeb</title>
+<meta name="description" content="Three ways to begin: right here, with one file, or with a folder for a real project.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html" aria-current="page">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>First steps</h1><p class="lead">Three ways to begin: right here, with one file, or with a folder for a real project.</p>
+<h2 id="try-it-right-here">Try it right here<a class="at" href="#try-it-right-here" aria-label="Link to this part">#</a></h2>
+<p>This is an editor. The program in it draws a button on this page. Press <strong>Run</strong>.</p>
+<bindweb-editor name="first.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> button = html.button(<span class="s">"Click me"</span>)
+display button
+
+<span class="k">var</span> clicks = <span class="n">0</span>
+button.onClick:
+  clicks += <span class="n">1</span>
+  button.text = <span class="s">"Clicked "</span> &amp; $clicks &amp; <span class="s">" times"</span></pre></bindweb-editor>
+<p>The first time, your browser gets the Nim compiler: about 2 MB, once. After that a change takes a fraction of a second.</p>
+<p>For more room there is the <a href="playground.html">playground</a>. It keeps your page in this browser, makes a link for other people, and lets you download the result.</p>
+<h2 id="make-a-page">Make a page<a class="at" href="#make-a-page" aria-label="Link to this part">#</a></h2>
+<p>You need a text editor and one file, <code>index.html</code>:</p>
+<pre class="code" tabindex="0"><span class="k">&lt;!doctype</span> <span class="t">html</span><span class="k">&gt;</span>
+<span class="k">&lt;html</span> <span class="t">lang</span>=<span class="s">"en"</span><span class="k">&gt;</span>
+<span class="k">&lt;head</span><span class="k">&gt;</span>
+  <span class="k">&lt;meta</span> <span class="t">charset</span>=<span class="s">"utf-8"</span><span class="k">&gt;</span>
+  <span class="k">&lt;meta</span> <span class="t">name</span>=<span class="s">"viewport"</span> <span class="t">content</span>=<span class="s">"width=device-width, initial-scale=1"</span><span class="k">&gt;</span>
+  <span class="k">&lt;title</span><span class="k">&gt;</span>Dice<span class="k">&lt;/title</span><span class="k">&gt;</span>
+  <span class="k">&lt;script</span> <span class="t">src</span>=<span class="s">"https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"</span><span class="k">&gt;</span><span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;/head</span><span class="k">&gt;</span>
+<span class="k">&lt;body</span><span class="k">&gt;</span>
+  <span class="k">&lt;main</span> <span class="t">nim-app</span><span class="k">&gt;</span>
+    <span class="k">&lt;h1</span><span class="k">&gt;</span><span class="k">{{</span> number <span class="k">}}</span><span class="k">&lt;/h1</span><span class="k">&gt;</span>
+    <span class="k">&lt;button</span> <span class="t">nim-click</span>=<span class="s">"</span>roll<span class="s">"</span><span class="k">&gt;</span>Roll<span class="k">&lt;/button</span><span class="k">&gt;</span>
+  <span class="k">&lt;/main</span><span class="k">&gt;</span>
+
+  <span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+    <span class="k">import</span> std/random
+    randomize()
+    <span class="k">var</span> number = rand(<span class="n">1</span> .. <span class="n">6</span>)
+
+    <span class="k">proc</span> roll() =
+      number = rand(<span class="n">1</span> .. <span class="n">6</span>)
+  <span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;/body</span><span class="k">&gt;</span>
+<span class="k">&lt;/html</span><span class="k">&gt;</span></pre>
+<p>Open <code>index.html</code> with a double-click. That is all: there is no project to set up and no server to start. The line with <code>script src</code> gets BindWeb from the internet. You can paste the same page into <a href="playgrounds.html">CodePen, JSFiddle or another playground</a>.</p>
+<p>To work without the internet, <a href="bindweb.zip">download BindWeb</a>, put the folder <code>bindweb</code> next to your page, and write <code>src=&quot;bindweb/bindweb.js&quot;</code> instead.</p>
+<blockquote>
+<p>When your page loads other files, for example Nim code from <code>main.nim</code>, it needs a small web server, because browsers do not let a page from the disk read its neighbours. The command line tool has one, see below. Python has one too: <code>python3 -m http.server</code>.</p>
+</blockquote>
+<h2 id="a-folder-for-a-real-project">A folder for a real project<a class="at" href="#a-folder-for-a-real-project" aria-label="Link to this part">#</a></h2>
+<p>With <a href="https://nodejs.org">Node</a> 18 or newer you can use the command line tool. It is one file inside the <code>bindweb</code> folder of the <a href="bindweb.zip">download</a>.</p>
+<pre class="code" tabindex="0">node bindweb/cli.mjs new my-app      <span class="c"> # makes a small to-do app</span>
+node bindweb/cli.mjs serve my-app    <span class="c"> # shows it, reloads after every change</span></pre>
+<p>The new folder holds <code>index.html</code>, <code>main.nim</code>, <code>style.css</code> and its own copy of <code>bindweb</code>, so you can move it anywhere. <a href="tool.html">The command line tool</a> lists everything it can do.</p>
+<h2 id="what-happens-when-the-page-opens">What happens when the page opens<a class="at" href="#what-happens-when-the-page-opens" aria-label="Link to this part">#</a></h2>
+<ol>
+<li><code>bindweb.js</code> looks for <code>&lt;script type=&quot;nim&quot;&gt;</code> in the page and puts all of them together into one program.</li>
+<li>If the browser has compiled exactly this program before, it starts at once.</li>
+<li>If not, the browser loads the compiler and compiles the page. That takes a few seconds the first time and well below one second later.</li>
+<li>The program runs. The parts with <code>nim-app</code> show their values, buttons work.</li>
+</ol>
+<p>While you write a page this is all you need. For visitors you can <a href="publish.html">build a finished page</a> that starts right away.</p>
+<h2 id="where-the-pieces-go">Where the pieces go<a class="at" href="#where-the-pieces-go" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th>In the HTML</th><th>What it does</th></tr></thead><tbody><tr><td><code>&lt;script type=&quot;nim&quot;&gt;</code></td><td>Nim code. Several scripts on a page share their variables.</td></tr><tr><td><code>&lt;script type=&quot;nim&quot; src=&quot;main.nim&quot;&gt;</code></td><td>Nim code from a file.</td></tr><tr><td><code>&lt;main nim-app&gt;</code></td><td>A part of the page that shows live values: <code>{{ count }}</code>.</td></tr><tr><td><code>nim-click=&quot;count += 1&quot;</code></td><td>Nim code that runs on a click, anywhere on the page.</td></tr><tr><td><code>&lt;script type=&quot;nim-config&quot;&gt;</code></td><td><a href="settings.html">Settings</a>: files, packages, JavaScript modules.</td></tr></tbody></table></div>
+<p>Next: build something with the <a href="tutorial.html">tutorial</a>.</p>
+
+<nav class="step" aria-label="Next pages"><a href="./"><small>Before</small>What BindWeb is</a><a href="playgrounds.html"><small>Next</small>CodePen and others</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#try-it-right-here">Try it right here</a><a class="l2" href="#make-a-page">Make a page</a><a class="l2" href="#a-folder-for-a-real-project">A folder for a real project</a><a class="l2" href="#what-happens-when-the-page-opens">What happens when the page opens</a><a class="l2" href="#where-the-pieces-go">Where the pieces go</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: a tea timer - BindWeb</title>
+<meta name="description" content="Six small steps from an empty page to an app with buttons, a countdown and a sound. Every step runs on this page.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html" aria-current="page">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Your first app: a tea timer</h1><p class="lead">Six small steps from an empty page to an app with buttons, a countdown and a sound. Every step runs on this page.</p>
+<p>You need no experience with Nim. Type along or change the examples, they are yours.</p>
+<h2 id="1-show-a-number">1. Show a number<a class="at" href="#1-show-a-number" aria-label="Link to this part">#</a></h2>
+<p>A live part of a page is an element with <code>nim-app</code>. Inside it, <code>{{ }}</code> shows a value from the program.</p>
+<bindweb-editor name="step1.html"><pre><span class="k">&lt;main</span> <span class="t">nim-app</span><span class="k">&gt;</span>
+  <span class="k">&lt;h1</span><span class="k">&gt;</span><span class="k">{{</span> left <span class="k">}}</span><span class="k">&lt;/h1</span><span class="k">&gt;</span>
+<span class="k">&lt;/main</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">var</span> left = <span class="n">120</span>
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p><code>var</code> makes a variable. This one holds the seconds that are left.</p>
+<h2 id="2-make-it-look-like-a-clock">2. Make it look like a clock<a class="at" href="#2-make-it-look-like-a-clock" aria-label="Link to this part">#</a></h2>
+<p>120 should be 2:00. A <strong>proc</strong> is a piece of code with a name. It takes values in and gives one back.</p>
+<bindweb-editor name="step2.html"><pre><span class="k">&lt;main</span> <span class="t">nim-app</span><span class="k">&gt;</span>
+  <span class="k">&lt;h1</span><span class="k">&gt;</span><span class="k">{{</span> clock(left) <span class="k">}}</span><span class="k">&lt;/h1</span><span class="k">&gt;</span>
+<span class="k">&lt;/main</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> std/strformat
+
+  <span class="k">var</span> left = <span class="n">120</span>
+
+  <span class="k">proc</span> clock(seconds: <span class="t">int</span>): <span class="t">string</span> =
+    <span class="s">fmt"{seconds div 60}:{seconds mod 60:02}"</span>
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<ul>
+<li><code>seconds: int</code> says what comes in, a whole number. <code>: string</code> says what comes out, a text.</li>
+<li><code>div</code> divides without a rest, and <code>mod</code> gives the rest.</li>
+<li><code>fmt&quot;...&quot;</code> is a text with values in it. <code>:02</code> fills up with a zero, so 5 becomes <code>05</code>.</li>
+<li><code>import std/strformat</code> brings <code>fmt</code> from the standard library.</li>
+</ul>
+<h2 id="3-let-it-run">3. Let it run<a class="at" href="#3-let-it-run" aria-label="Link to this part">#</a></h2>
+<p><code>every 1:</code> runs its block once a second.</p>
+<bindweb-editor name="step3.html"><pre><span class="k">&lt;main</span> <span class="t">nim-app</span><span class="k">&gt;</span>
+  <span class="k">&lt;h1</span><span class="k">&gt;</span><span class="k">{{</span> clock(left) <span class="k">}}</span><span class="k">&lt;/h1</span><span class="k">&gt;</span>
+  <span class="k">&lt;button</span> <span class="t">nim-click</span>=<span class="s">"</span>running = <span class="k">not</span> running<span class="s">"</span><span class="k">&gt;</span><span class="k">{{</span> <span class="k">if</span> running: <span class="s">"Pause"</span> <span class="k">else</span>: <span class="s">"Start"</span> <span class="k">}}</span><span class="k">&lt;/button</span><span class="k">&gt;</span>
+<span class="k">&lt;/main</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+  <span class="k">import</span> std/strformat
+
+  <span class="k">var</span> left = <span class="n">120</span>
+  <span class="k">var</span> running = false
+
+  <span class="k">proc</span> clock(seconds: <span class="t">int</span>): <span class="t">string</span> =
+    <span class="s">fmt"{seconds div 60}:{seconds mod 60:02}"</span>
+
+  every <span class="n">1</span>:
+    <span class="k">if</span> running <span class="k">and</span> left &gt; <span class="n">0</span>:
+      left -= <span class="n">1</span>
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p>Two things are new. <code>nim-click</code> holds the code for a click. And <code>import bindweb</code> brings everything for web pages: <code>every</code> comes from there.</p>
+<p>Nothing tells the page to change. After every event and every tick BindWeb compares what the page should show with what it does show, and updates the difference.</p>
+<h2 id="4-several-kinds-of-tea">4. Several kinds of tea<a class="at" href="#4-several-kinds-of-tea" aria-label="Link to this part">#</a></h2>
+<p>An <strong>object</strong> keeps values that belong together. <code>@[ ]</code> is a list, and <code>nim-for</code> repeats an element for each thing in it.</p>
+<bindweb-editor name="step4.html"><pre><span class="k">&lt;main</span> <span class="t">nim-app</span><span class="k">&gt;</span>
+  <span class="k">&lt;h1</span><span class="k">&gt;</span><span class="k">{{</span> clock(left) <span class="k">}}</span><span class="k">&lt;/h1</span><span class="k">&gt;</span>
+  <span class="k">&lt;p</span><span class="k">&gt;</span>
+    <span class="k">&lt;button</span> <span class="t">nim-for</span>=<span class="s">"</span>t <span class="k">in</span> teas<span class="s">"</span> <span class="t">nim-click</span>=<span class="s">"</span>start t<span class="s">"</span><span class="k">&gt;</span><span class="k">{{</span> t.name <span class="k">}}</span><span class="k">&lt;/button</span><span class="k">&gt;</span>
+  <span class="k">&lt;/p</span><span class="k">&gt;</span>
+  <span class="k">&lt;p</span> <span class="t">nim-if</span>=<span class="s">"</span>left == <span class="n">0</span><span class="s">"</span><span class="k">&gt;</span>Your <span class="k">{{</span> tea.name <span class="k">}}</span> is ready.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;/main</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+  <span class="k">import</span> std/strformat
+
+  <span class="k">type</span> <span class="t">Tea</span> = <span class="k">object</span>
+    name: <span class="t">string</span>
+    seconds: <span class="t">int</span>
+
+  <span class="k">let</span> teas = @[
+    <span class="t">Tea</span>(name: <span class="s">"Green tea"</span>, seconds: <span class="n">120</span>),
+    <span class="t">Tea</span>(name: <span class="s">"Black tea"</span>, seconds: <span class="n">240</span>),
+    <span class="t">Tea</span>(name: <span class="s">"Quick test"</span>, seconds: <span class="n">3</span>)]
+
+  <span class="k">var</span> tea = teas[<span class="n">0</span>]
+  <span class="k">var</span> left = tea.seconds
+  <span class="k">var</span> running = false
+
+  <span class="k">proc</span> clock(seconds: <span class="t">int</span>): <span class="t">string</span> =
+    <span class="s">fmt"{seconds div 60}:{seconds mod 60:02}"</span>
+
+  <span class="k">proc</span> start(t: <span class="t">Tea</span>) =
+    tea = t
+    left = t.seconds
+    running = true
+
+  every <span class="n">1</span>:
+    <span class="k">if</span> running <span class="k">and</span> left &gt; <span class="n">0</span>:
+      left -= <span class="n">1</span>
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p><code>let</code> is like <code>var</code>, but the value never changes. <code>nim-if</code> shows an element only when something is true.</p>
+<h2 id="5-ring">5. Ring<a class="at" href="#5-ring" aria-label="Link to this part">#</a></h2>
+<p>The browser can make sounds, but only JavaScript has names for it. In Nim you use the same names, starting from <code>window</code>:</p>
+<bindweb-editor name="ring.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">proc</span> ring() =
+  <span class="k">let</span> audio = window.<span class="t">AudioContext</span>.new()
+  <span class="k">let</span> tone = audio.createOscillator()
+  tone.frequency.value = <span class="n">660</span>
+  tone.connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime.to(<span class="t">float</span>) + <span class="n">0.4</span>)
+
+<span class="k">let</span> button = html.button(<span class="s">"Ring"</span>)
+display button
+button.onClick: ring()</pre></bindweb-editor>
+<p><code>window.AudioContext.new()</code> is <code>new AudioContext()</code> in JavaScript. <code>.to(float)</code> turns a JavaScript value into a Nim number, so that Nim can count with it.</p>
+<h2 id="6-all-together">6. All together<a class="at" href="#6-all-together" aria-label="Link to this part">#</a></h2>
+<p>The finished timer adds a progress bar, some style, and the time in the title of the browser tab. <a href="examples/timer.html">Open it</a>, or read it in the <a href="playground.html#example=timer">playground</a>.</p>
+<p>You have seen the main ideas now:</p>
+<ul>
+<li>variables hold the state, the page shows it</li>
+<li>procs give names to actions</li>
+<li><code>nim-click</code>, <code>nim-if</code> and <code>nim-for</code> connect the two</li>
+<li><code>window</code> opens the door to everything a browser can do</li>
+</ul>
+<h2 id="what-next">What next<a class="at" href="#what-next" aria-label="Link to this part">#</a></h2>
+<ul>
+<li><a href="live.html">Live views in HTML</a> has all the <code>nim-</code> attributes.</li>
+<li><a href="nim.html">Nim in ten minutes</a> shows more of the language.</li>
+<li><a href="data.html">Keeping data</a>: with <code>remember teas</code> a list survives a reload.</li>
+</ul>
+
+<nav class="step" aria-label="Next pages"><a href="playgrounds.html"><small>Before</small>CodePen and others</a><a href="nim.html"><small>Next</small>Nim in ten minutes</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#1-show-a-number">1. Show a number</a><a class="l2" href="#2-make-it-look-like-a-clock">2. Make it look like a clock</a><a class="l2" href="#3-let-it-run">3. Let it run</a><a class="l2" href="#4-several-kinds-of-tea">4. Several kinds of tea</a><a class="l2" href="#5-ring">5. Ring</a><a class="l2" href="#6-all-together">6. All together</a><a class="l2" href="#what-next">What next</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

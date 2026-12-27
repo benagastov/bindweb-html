@@ -1,0 +1,72 @@
+# BindWeb for HTML
+
+> Write web apps in Nim inside an HTML page. A script tag loads the compiler, which runs in the browser. No installation, no build step, no server. Optional: build a finished page that needs no compiler.
+
+## Rules for writing a BindWeb page
+
+- Load BindWeb with `<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>` (or an own copy, `bindweb/bindweb.js`), then put Nim 2 code in `<script type="nim">`. Write `import bindweb` for everything that touches the page. This is Nim, not Python or JavaScript.
+- For anything that changes, prefer live HTML: an element with `nim-app`, and inside it `{{ expression }}`, `nim-if`, `nim-elif`, `nim-else`, `nim-for="i, x in xs"`, `nim-model="variable"`, `nim-click="code"`, `nim-class="name: condition"`, `nim-disabled="condition"`. Changing a variable is enough, never update such a part by hand.
+- Variables used in the HTML are top-level `var`s of the script. Items of a list that are edited in place must be `ref object`.
+- In an attribute with double quotes, a Nim string needs `&quot;` or single quotes around the attribute. Better: call a proc.
+- The same as Nim code: `ui "#app":` with tags as calls (`h2 "Hi ", name`, `button("+", on_click = n += 1)`, `input(model = name)`).
+- Elements: `page["#id"].text = "x"`, `page.find("li")`, `html.p("text", class = "a")`, `el.add child`.
+- Events: `onClick "#id": code`, `onKey "Enter", "#id": code`, `whenever "input", "#id": code`; `event` and `this` exist inside. Timers: `every 1: code`, `after 3: code`, `eachFrame: code` with `dt`.
+- Waiting: `await` works in event blocks and in procs marked `{.async.}`; at top level use `async:`. `await sleep(0.5)`. No asyncdispatch, no httpclient, no threads.
+- Servers: `await fetch(url).json(MyType)`, `await fetch(url, body = value)`.
+- Data: `remember variable` keeps it for the next visit. `storage["k"] = "v"`. `await openFile(".csv")`, `saveFile name, text`.
+- JavaScript: `window.anything`, `window.Date.new()`, convert with `.to(int)`, `.to(string)`, `.to(MyType)`; objects are tuples `(width: 100)`; procs become callbacks by themselves.
+- `int` has 32 bits. `$x` makes text. `fmt"{x:.2f}"` needs `import std/strformat`. `@[...]` is a list, `{...}.toTable` needs `import std/tables`.
+- Check with `node bindweb/cli.mjs check page.html --json`. Build with `node bindweb/cli.mjs build page.html --single`.
+
+## The smallest page
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Counter</title>
+<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<main nim-app>
+  <h1>{{ count }}</h1>
+  <button nim-click="count += 1">+</button>
+</main>
+<script type="nim">
+  var count = 0
+</script>
+</html>
+```
+
+
+## Pages
+
+- [Web apps in Nim, right in your HTML](index.html): Put a Nim program between two script tags and open the page. The compiler runs in the browser, so there is nothing to install and nothing to build.
+- [First steps](start.html): Three ways to begin: right here, with one file, or with a folder for a real project.
+- [CodePen, JSFiddle and other playgrounds](playgrounds.html): One line makes Nim work wherever you can write HTML.
+- [Your first app: a tea timer](tutorial.html): Six small steps from an empty page to an app with buttons, a countdown and a sound. Every step runs on this page.
+- [Nim in ten minutes](nim.html): Enough Nim to write pages. If you know Python or JavaScript, most of it will look familiar.
+- [The page and its elements](elements.html): Find elements with `page["#id"]`, read them, change them, and put new ones in.
+- [Events and timers](events.html): Run code when someone clicks, types or presses a key, and when time passes.
+- [Making elements](making.html): `html.p("Hello")` makes an element. A block after it says what goes inside.
+- [Live views in HTML](live.html): Write `{{ count }}` into the page and it stays up to date. No code needed to change the page.
+- [Live views in Nim](ui.html): `ui` describes a part of the page in Nim. It is drawn again whenever something happened.
+- [Showing and asking](display.html): `display` puts any value on the page, `echo` prints it, and `ask` asks the visitor.
+- [Waiting: async and await](waiting.html): Some things take time. `await` waits for them while the page goes on working.
+- [Talking to servers](servers.html): `await fetch(url)` gets data. JSON goes straight into your own types.
+- [Keeping data](data.html): Variables that survive a reload, files from and to the visitor's device, and files inside the program.
+- [JavaScript from Nim, and Nim from JavaScript](javascript.html): Everything a browser offers has a JavaScript name. In Nim you write the same name.
+- [Settings of a page](settings.html): Files, packages, JavaScript modules and compiler options, in a `nim-config` script.
+- [Modules and packages](modules.html): Split your code into files, use Nim's standard library, and add packages.
+- [An editor for your page](editor.html): Let visitors change and run code, as on this page. Good for lessons, documentation and blogs.
+- [Finding mistakes](mistakes.html): What the error box tells you, how to look inside a running program, and mistakes that happen to everyone.
+- [Finished pages](publish.html): One command turns your page into one that needs no compiler. It starts right away and works on any web server.
+- [Offline, from a disk, on your own server](portable.html): BindWeb is a folder. Use it from a CDN, or copy it wherever you need it.
+- [How it works](how.html): What happens between a Nim script in a page and a program that runs, and why it is quick enough to use.
+- [What is different in a page](limits.html): Where Nim in a page is not the same as Nim on a computer, and what to do about it.
+- [Coming from PyScript](pyscript.html): The idea is the same: a language you like, in a script tag. This page puts both side by side.
+- [Questions and answers](faq.html): Short answers to what people ask first.
+- [Cheat sheet](cheatsheet.html): The things you look up most often, on one page.
+- [HTML attributes](attributes.html): Every `nim-` attribute, and exactly what it does.
+- [The library, name by name](api.html): Everything that `import bindweb` gives you, from the comments in its source.
+- [Scripts and the JavaScript side](script.html): The attributes of the script tags, the events of a starting page, and what `window.bindweb` offers to JavaScript.
+- [The command line tool](tool.html): `new`, `serve`, `check` and `build`, in one file that needs only Node.
+- [Everything in one text](llms-full.txt)

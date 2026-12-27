@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command line - BindWeb</title>
+<meta name="description" content="new, serve, check and build, in one file that needs only Node.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html" aria-current="page">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>The command line tool</h1><p class="lead"><code>new</code>, <code>serve</code>, <code>check</code> and <code>build</code>, in one file that needs only Node.</p>
+<p><code>cli.mjs</code> is part of the <code>bindweb</code> folder. It needs <a href="https://nodejs.org">Node</a> 18 or newer, and neither Nim nor a C compiler.</p>
+<pre class="code" tabindex="0">node bindweb/cli.mjs help</pre>
+<p>To save typing, make a short name for it: <code>alias bindweb=&quot;node ~/bindweb/cli.mjs&quot;</code>.</p>
+<h2 id="new">new<a class="at" href="#new" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">bindweb new my-app</pre>
+<p>Makes a folder with a small to-do app: <code>index.html</code>, <code>main.nim</code>, <code>style.css</code>, and a copy of what a page needs of BindWeb.</p>
+<h2 id="serve">serve<a class="at" href="#serve" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">bindweb serve my-app
+bindweb serve my-app --port 9000 --host 0.0.0.0</pre>
+<p>A web server for your own computer. Pages reload when you save a file. With <code>--host 0.0.0.0</code>, phones and tablets in the same network can open the page too; the tool prints the address.</p>
+<h2 id="check">check<a class="at" href="#check" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">bindweb check               <span class="c"> # every page in this folder</span>
+bindweb check index.html
+bindweb check helpers.nim
+bindweb check my-app --json</pre>
+<p>Compiles without writing anything and explains mistakes. The exit code is 1 when there are any, so it fits into scripts. With <code>--json</code> the answer is data:</p>
+<pre class="code" tabindex="0">{
+  "ok": false,
+  "checked": 1,
+  "problems": [
+    { "file": "index.html", "line": 14, "column": 6,
+      "title": "Nim does not know the name `cuont`.", "hint": "Did you mean `count`?" }
+  ]
+}</pre>
+<h2 id="build">build<a class="at" href="#build" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">bindweb build my-app              <span class="c"> # to the folder build</span>
+bindweb build my-app -o public
+bindweb build index.html --single <span class="c"> # one HTML file with everything inside</span></pre>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>-o</code>, <code>--out</code></td><td>the folder for the result</td></tr><tr><td><code>--single</code></td><td>one file per page</td></tr><tr><td><code>--debug</code></td><td>keeps line numbers for error messages</td></tr><tr><td><code>--wasm-opt</code></td><td>makes programs smaller with Binaryen&#39;s <code>wasm-opt</code>, if you have it</td></tr></tbody></table></div>
+<p>A folder is taken over whole: pages with Nim are built, everything else is copied, Nim source files stay behind. More in <a href="publish.html">Finished pages</a>.</p>
+
+<nav class="step" aria-label="Next pages"><a href="script.html"><small>Before</small>Scripts and <code>bindweb.js</code></a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#new">new</a><a class="l2" href="#serve">serve</a><a class="l2" href="#check">check</a><a class="l2" href="#build">build</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BindWeb for HTML: web apps in Nim</title>
+<meta name="description" content="Put a Nim program between two script tags and open the page. The compiler runs in the browser, so there is nothing to install and nothing to build.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body class="front">
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<main class="body"><article id="text"><h1>Web apps in Nim, right in your HTML</h1><p class="lead">Put a Nim program between two script tags and open the page. The compiler runs in the browser, so there is nothing to install and nothing to build.</p>
+<div class="go"><a href="start.html">First steps</a><a href="playground.html">Open the playground</a><a href="examples.html">Examples</a></div>
+
+<div class="pair">
+
+<bindweb-editor name="hello.html" run side><pre><span class="k">&lt;main</span> <span class="t">nim-app</span><span class="k">&gt;</span>
+  <span class="k">&lt;h2</span><span class="k">&gt;</span>Hello <span class="k">{{</span> name <span class="k">}}</span>!<span class="k">&lt;/h2</span><span class="k">&gt;</span>
+  <span class="k">&lt;input</span> <span class="t">nim-model</span>=<span class="s">"</span>name<span class="s">"</span> <span class="t">aria-label</span>=<span class="s">"Your name"</span><span class="k">&gt;</span>
+  <span class="k">&lt;button</span> <span class="t">nim-click</span>=<span class="s">"</span>cups += <span class="n">1</span><span class="s">"</span><span class="k">&gt;</span>Drink a cup of tea<span class="k">&lt;/button</span><span class="k">&gt;</span>
+  <span class="k">&lt;p</span> <span class="t">nim-if</span>=<span class="s">"</span>cups &gt; <span class="n">0</span><span class="s">"</span><span class="k">&gt;</span><span class="k">{{</span> name <span class="k">}}</span> had <span class="k">{{</span> cups <span class="k">}}</span> <span class="k">{{</span> <span class="k">if</span> cups == <span class="n">1</span>: <span class="s">"cup"</span> <span class="k">else</span>: <span class="s">"cups"</span> <span class="k">}}</span>.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;/main</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">var</span> name = <span class="s">"World"</span>
+  <span class="k">var</span> cups = <span class="n">0</span>
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+</div>
+
+<p>This is the whole program, and it runs here. Change something and press <strong>Run</strong>.</p>
+<h2 id="what-you-get">What you get<a class="at" href="#what-you-get" aria-label="Link to this part">#</a></h2>
+<div class="points">
+<div><h3>A page is a program</h3><p>Write <code>{{ name }}</code> where a value belongs. When the value changes, the page follows.</p></div>
+<div><h3>Real Nim</h3><p>Types, lists, tables, dates, JSON and more than 100 modules of the standard library, compiled to WebAssembly.</p></div>
+<div><h3>The whole browser</h3><p>Everything JavaScript can use, Nim can use, with the same names: <code>window.navigator.clipboard</code>.</p></div>
+<div><h3>Mistakes explained</h3><p>A box on the page shows the line and says in plain words what is wrong and what to try.</p></div>
+<div><h3>Take it anywhere</h3><p>One line from a CDN, or one folder of your own. It works on any web server, in CodePen, without the internet, and from a USB stick.</p></div>
+<div><h3>Finished pages are small</h3><p>One command turns your page into one that needs no compiler. The examples here then take 35 to 75 KB, all in.</p></div>
+</div>
+
+<h2 id="a-page-of-your-own">A page of your own<a class="at" href="#a-page-of-your-own" aria-label="Link to this part">#</a></h2>
+<p>Save this as a file and open it with a double-click:</p>
+<pre class="code" tabindex="0"><span class="k">&lt;!doctype</span> <span class="t">html</span><span class="k">&gt;</span>
+<span class="k">&lt;html</span> <span class="t">lang</span>=<span class="s">"en"</span><span class="k">&gt;</span>
+<span class="k">&lt;head</span><span class="k">&gt;</span>
+  <span class="k">&lt;meta</span> <span class="t">charset</span>=<span class="s">"utf-8"</span><span class="k">&gt;</span>
+  <span class="k">&lt;title</span><span class="k">&gt;</span>My page<span class="k">&lt;/title</span><span class="k">&gt;</span>
+  <span class="k">&lt;script</span> <span class="t">src</span>=<span class="s">"https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"</span><span class="k">&gt;</span><span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;/head</span><span class="k">&gt;</span>
+<span class="k">&lt;body</span><span class="k">&gt;</span>
+  <span class="k">&lt;p</span> <span class="t">id</span>=<span class="s">"out"</span><span class="k">&gt;</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+
+  <span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+    <span class="k">import</span> bindweb
+    page[<span class="s">"#out"</span>].text = <span class="s">"Nim is here."</span>
+  <span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;/body</span><span class="k">&gt;</span>
+<span class="k">&lt;/html</span><span class="k">&gt;</span></pre>
+<p>The one line with <code>script src</code> is all there is to install. It also works in <a href="playgrounds.html">CodePen, JSFiddle and other playgrounds</a>, and there is a <a href="portable.html">folder to download</a> for work without the internet.</p>
+<p>Next, read <a href="start.html">First steps</a>, or build a small app in the <a href="tutorial.html">tutorial</a>. If you do not know Nim yet, <a href="nim.html">Nim in ten minutes</a> shows enough to begin.</p>
+
+<nav class="step" aria-label="Next pages"><a href="start.html"><small>Next</small>First steps</a></nav></article></main>
+<script src="assets/site.js"></script>
+</body>
+</html>

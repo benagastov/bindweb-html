@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events and timers - BindWeb</title>
+<meta name="description" content="Run code when someone clicks, types or presses a key, and when time passes.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html" aria-current="page">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Events and timers</h1><p class="lead">Run code when someone clicks, types or presses a key, and when time passes.</p>
+<bindweb-editor name="events.html"><pre><span class="k">&lt;button</span> <span class="t">id</span>=<span class="s">"hello"</span><span class="k">&gt;</span>Say hello<span class="k">&lt;/button</span><span class="k">&gt;</span>
+<span class="k">&lt;input</span> <span class="t">id</span>=<span class="s">"word"</span> <span class="t">placeholder</span>=<span class="s">"Type here"</span><span class="k">&gt;</span>
+<span class="k">&lt;p</span> <span class="t">id</span>=<span class="s">"out"</span><span class="k">&gt;</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+
+  onClick <span class="s">"#hello"</span>:
+    page[<span class="s">"#out"</span>].text = <span class="s">"Hello!"</span>
+
+  onInput <span class="s">"#word"</span>:
+    page[<span class="s">"#out"</span>].text = this.value &amp; <span class="s">" has "</span> &amp; $this.value.len &amp; <span class="s">" letters"</span>
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p>Inside the block, <code>this</code> is the element you asked for, and <code>event</code> is what happened.</p>
+<h2 id="three-ways-to-write-it">Three ways to write it<a class="at" href="#three-ways-to-write-it" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">onClick <span class="s">"#save"</span>:                      <span class="c"># a block</span>
+  save()
+
+onClick(<span class="s">"#save"</span>, save)                <span class="c"># a proc that exists</span>
+
+<span class="k">proc</span> save() {.onClick: <span class="s">"#save"</span>.} =    <span class="c"># a proc that says it itself</span>
+  echo <span class="s">"saved"</span></pre>
+<p>A proc used as a handler takes nothing, or the event, or the event and the element: <code>proc save(event: Event; this: Element)</code>.</p>
+<p>In HTML you can write the code into the element. This works anywhere on the page:</p>
+<bindweb-editor name="nim-click.html"><pre><span class="k">&lt;button</span> <span class="t">nim-click</span>=<span class="s">"</span>greet()<span class="s">"</span><span class="k">&gt;</span>Greet<span class="k">&lt;/button</span><span class="k">&gt;</span>
+<span class="k">&lt;input</span> <span class="t">nim-keydown.enter</span>=<span class="s">"</span>greet()<span class="s">"</span> <span class="t">placeholder</span>=<span class="s">"or press Enter"</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+  <span class="k">var</span> times = <span class="n">0</span>
+  <span class="k">proc</span> greet() =
+    times += <span class="n">1</span>
+    display <span class="s">"Hello number "</span>, times
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<h2 id="which-events">Which events<a class="at" href="#which-events" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>onClick &quot;#a&quot;:</code></td><td>a click, a tap, or Enter on a button</td></tr><tr><td><code>onInput &quot;#a&quot;:</code></td><td>every change while someone types</td></tr><tr><td><code>onChange &quot;#a&quot;:</code></td><td>a finished change: a choice, a tick, a field that is left</td></tr><tr><td><code>onSubmit &quot;#form&quot;:</code></td><td>a form is sent. The page does not reload.</td></tr><tr><td><code>onKey &quot;Enter&quot;, &quot;#a&quot;:</code></td><td>a key, in this element</td></tr><tr><td><code>onKey &quot;ctrl+s&quot;:</code></td><td>a key, anywhere. On a Mac the Command key counts as ctrl.</td></tr><tr><td><code>whenever &quot;dblclick&quot;, &quot;#a&quot;:</code></td><td>any event the browser has, by <a href="https://developer.mozilla.org/docs/Web/Events">its name</a></td></tr><tr><td><code>whenever &quot;resize&quot;, window:</code></td><td>events of the window</td></tr></tbody></table></div>
+<p><code>onClick</code> without a selector means the whole page. A selector also covers elements that come later: a handler for <code>&quot;.row button&quot;</code> works for rows that you add tomorrow.</p>
+<h2 id="what-happened">What happened<a class="at" href="#what-happened" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>event.value</code></td><td>what is now in the input</td></tr><tr><td><code>event.key</code></td><td>the key: <code>&quot;a&quot;</code>, <code>&quot;Enter&quot;</code>, <code>&quot;ArrowLeft&quot;</code></td></tr><tr><td><code>event.x</code>, <code>event.y</code></td><td>where, in the window</td></tr><tr><td><code>event.offsetX</code>, <code>event.offsetY</code></td><td>where, inside the element</td></tr><tr><td><code>event.shift</code>, <code>.ctrl</code>, <code>.alt</code>, <code>.meta</code></td><td>keys held down</td></tr><tr><td><code>event.target</code></td><td>the innermost element, for example a picture inside your button</td></tr><tr><td><code>event.preventDefault()</code></td><td>do not do what the browser would do</td></tr><tr><td><code>event.stopPropagation()</code></td><td>do not tell the elements around</td></tr><tr><td><code>event.js</code></td><td>everything else: <code>event.js.pressure</code></td></tr></tbody></table></div>
+<h2 id="options">Options<a class="at" href="#options" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">onClick <span class="s">"#start"</span>, once = true: begin()           <span class="c"># only the first time</span>
+onInput <span class="s">"#search"</span>, wait = <span class="n">0.3</span>: search(this.value) <span class="c"># when typing stops for 0.3 seconds</span>
+<span class="k">let</span> l = onClick(<span class="s">"#a"</span>, count)                     <span class="c"># keep it ...</span>
+l.stop()                                         <span class="c"># ... to end it</span></pre>
+<h2 id="a-handler-for-each-item-of-a-loop">A handler for each item of a loop<a class="at" href="#a-handler-for-each-item-of-a-loop" aria-label="Link to this part">#</a></h2>
+<p>Every turn of a loop has its own variables, so this does what it looks like:</p>
+<bindweb-editor name="loop-buttons.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">for</span> color <span class="k">in</span> [<span class="s">"tomato"</span>, <span class="s">"gold"</span>, <span class="s">"skyblue"</span>]:
+  <span class="k">let</span> button = html.button(color)
+  display button
+  button.onClick:
+    button.style.background = color</pre></bindweb-editor>
+<h2 id="time">Time<a class="at" href="#time" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="timers.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> clock = html.b()
+display <span class="s">"Seconds: "</span>, clock
+
+<span class="k">var</span> seconds = <span class="n">0</span>
+<span class="k">let</span> ticking = every(<span class="n">1</span>):
+  seconds += <span class="n">1</span>
+  clock.text = seconds
+
+after <span class="n">5</span>:
+  ticking.stop()
+  display <span class="s">"That is enough."</span></pre></bindweb-editor>
+<ul>
+<li><code>every 0.5:</code> again and again, <code>after 3:</code> once.</li>
+<li><code>eachFrame:</code> runs each time the screen is drawn, about 60 times a second. <code>dt</code> is the time since the last one: <code>x += speed * dt</code>.</li>
+<li>Inside code that waits there is also <code>await sleep(0.5)</code>, see <a href="waiting.html">Waiting</a>.</li>
+</ul>
+<h2 id="events-of-your-own">Events of your own<a class="at" href="#events-of-your-own" aria-label="Link to this part">#</a></h2>
+<p>Parts of a page that do not know each other can talk with events:</p>
+<bindweb-editor name="own-events.nim"><pre><span class="k">import</span> bindweb
+
+whenever <span class="s">"saved"</span>:
+  display <span class="s">"Saved: "</span>, event.detail.name.to(<span class="t">string</span>), <span class="s">", "</span>, event.detail.size.to(<span class="t">int</span>), <span class="s">" bytes"</span>
+
+emit <span class="s">"saved"</span>, (name: <span class="s">"notes.txt"</span>, size: <span class="n">420</span>)</pre></bindweb-editor>
+<p>JavaScript on the same page receives them as well: <code>document.addEventListener(&quot;saved&quot;, ...)</code>.</p>
+
+<nav class="step" aria-label="Next pages"><a href="elements.html"><small>Before</small>Elements</a><a href="making.html"><small>Next</small>Making elements</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#three-ways-to-write-it">Three ways to write it</a><a class="l2" href="#which-events">Which events</a><a class="l2" href="#what-happened">What happened</a><a class="l2" href="#options">Options</a><a class="l2" href="#a-handler-for-each-item-of-a-loop">A handler for each item of a loop</a><a class="l2" href="#time">Time</a><a class="l2" href="#events-of-your-own">Events of your own</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

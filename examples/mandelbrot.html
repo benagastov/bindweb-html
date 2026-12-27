@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mandelbrot set</title>
+  <meta name="description" content="345,600 points at a time: this is where compiled code pays off.">
+  <script src="../bindweb/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    canvas { width: 100%; border-radius: .4em; cursor: zoom-in; }
+  </style>
+</head>
+<body>
+  <h1>Mandelbrot</h1>
+  <canvas id="picture" width="720" height="480"></canvas>
+  <p><button id="out">Zoom out</button> <span id="info"></span></p>
+  <p>Click into the picture to zoom in.</p>
+
+  <script type="nim">
+    import bindweb
+    import std/[math, monotimes, strformat, times]
+
+    const (w, h) = (720, 480)
+    let pen = page["#picture"].js.getContext("2d")
+    var centre = (x: -0.6, y: 0.0)
+    var width = 3.2                           # of the part we see
+
+    proc steps(cx, cy: float; most: int): int =
+      ## How long the point stays near zero.
+      var x, y = 0.0
+      while result < most and x * x + y * y < 4:
+        (x, y) = (x * x - y * y + cx, 2 * x * y + cy)
+        inc result
+
+    proc draw() =
+      let start = getMonoTime()
+      let most = 80 + int(40 * log10(3.2 / width))
+      var pixels = newString(w * h * 4)       # red, green, blue, opacity
+      var i = 0
+      for py in 0 ..< h:
+        for px in 0 ..< w:
+          let n = steps(centre.x + (px / w - 0.5) * width, centre.y + (py - h div 2) / w * width, most)
+          let t = if n == most: 0.0 else: sqrt(n / most)
+          pixels[i] = chr(int(255 * min(1.0, t * 1.6)))
+          pixels[i + 1] = chr(int(255 * t * t * 0.9))
+          pixels[i + 2] = chr(int(255 * (0.18 + 0.6 * t * (1 - t)) * (if n == most: 0 else: 1)))
+          pixels[i + 3] = '\xff'
+          i += 4
+      let data = window.Uint8ClampedArray.new(Bytes(pixels))
+      pen.putImageData(window.ImageData.new(data, w, h), 0, 0)
+      let ms = (getMonoTime() - start).inMilliseconds
+      page["#info"].text = fmt"{int(round(3.2 / width))} times larger, {ms} ms"
+
+    onClick "#picture":
+      let r = this.rect
+      centre.x += (event.offsetX / r.width - 0.5) * width
+      centre.y += (event.offsetY - r.height / 2) / r.width * width
+      width /= 3
+      draw()
+    onClick "#out":
+      width = min(3.2, width * 3)
+      draw()
+    draw()
+  </script>
+</body>
+</html>

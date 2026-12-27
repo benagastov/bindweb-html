@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finished pages - BindWeb</title>
+<meta name="description" content="One command turns your page into one that needs no compiler. It starts right away and works on any web server.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html" aria-current="page">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Finished pages</h1><p class="lead">One command turns your page into one that needs no compiler. It starts right away and works on any web server.</p>
+<pre class="code" tabindex="0">node bindweb/cli.mjs build my-app</pre>
+<p>makes a folder <code>build</code>:</p>
+<pre class="code" tabindex="0">build/
+  index.html             your page
+  index.4xk2p9ab.wasm    your program
+  bindweb-app.js         runs it (26 KB, or 11 KB compressed)
+  style.css ...          everything else from your folder</pre>
+<p>Copy the folder to any web server. Nothing in it has to run there: no Node, no Nim, no special settings.</p>
+<h2 id="one-single-file">One single file<a class="at" href="#one-single-file" aria-label="Link to this part">#</a></h2>
+<pre class="code" tabindex="0">node bindweb/cli.mjs build my-app --single</pre>
+<p>puts everything into one HTML file: the program, styles, pictures. You can open it with a double-click, send it by mail, or keep it on a USB stick. The to-do list from the examples is 65 KB this way.</p>
+<p>The <a href="playground.html">playground</a> can do this too, with the button <strong>Download finished page</strong>. So you can make finished pages without installing anything.</p>
+<h2 id="what-visitors-get">What visitors get<a class="at" href="#what-visitors-get" aria-label="Link to this part">#</a></h2>
+<div class="wide" tabindex="0"><table><thead><tr><th></th><th>Page with compiler</th><th>Finished page</th></tr></thead><tbody><tr><td>First visit</td><td>about 2.1 MB, then a few seconds of compiling</td><td>35 to 75 KB for the examples here</td></tr><tr><td>Later visits</td><td>starts at once</td><td>starts at once</td></tr><tr><td>Someone can read the Nim code</td><td>yes</td><td>no</td></tr><tr><td>You can change the page</td><td>with any text editor</td><td>build it again</td></tr></tbody></table></div>
+<p>Both are fine for the web. For lessons, tools for yourself and quick ideas, keep the compiler. For visitors, build.</p>
+<p>The programs of the examples have 70 to 220 KB, and about a third of that when your web server compresses them, as most do. <a href="https://github.com/WebAssembly/binaryen">Binaryen</a> can make it 40% smaller: if you have it, add <code>--wasm-opt</code>.</p>
+<h2 id="where-to-put-it">Where to put it<a class="at" href="#where-to-put-it" aria-label="Link to this part">#</a></h2>
+<p>Any place for static files works: your own server, GitHub Pages, GitLab Pages, Cloudflare Pages, Netlify, Firebase Hosting, or a folder of your university&#39;s web space. For most of them you upload the folder <code>build</code> or name it as the <em>publish directory</em>.</p>
+<h2 id="strict-web-sites">Strict web sites<a class="at" href="#strict-web-sites" aria-label="Link to this part">#</a></h2>
+<p>A finished page needs no <code>eval</code> and no scripts inside the HTML. This Content-Security-Policy is enough:</p>
+<pre class="code" tabindex="0">default-src 'self'; script-src 'self' 'wasm-unsafe-eval'</pre>
+<p>Pages that compile in the browser also need <code>worker-src blob:</code>.</p>
+<h2 id="search-engines-and-first-sight">Search engines and first sight<a class="at" href="#search-engines-and-first-sight" aria-label="Link to this part">#</a></h2>
+<p>The parts of your page outside <code>nim-app</code> are normal HTML, visible at once. Of the live parts, the builder keeps everything that does not depend on the program: headings, labels, empty forms. So a page does not start blank.</p>
+
+<nav class="step" aria-label="Next pages"><a href="mistakes.html"><small>Before</small>Finding mistakes</a><a href="portable.html"><small>Next</small>Offline and portable</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#one-single-file">One single file</a><a class="l2" href="#what-visitors-get">What visitors get</a><a class="l2" href="#where-to-put-it">Where to put it</a><a class="l2" href="#strict-web-sites">Strict web sites</a><a class="l2" href="#search-engines-and-first-sight">Search engines and first sight</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

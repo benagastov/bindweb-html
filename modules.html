@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules - BindWeb</title>
+<meta name="description" content="Split your code into files, use Nim's standard library, and add packages.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html" aria-current="page">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>Modules and packages</h1><p class="lead">Split your code into files, use Nim's standard library, and add packages.</p>
+<h2 id="your-own-files">Your own files<a class="at" href="#your-own-files" aria-label="Link to this part">#</a></h2>
+<p>Put the code into <code>main.nim</code> next to the page and name it in the script tag:</p>
+<pre class="code" tabindex="0"><span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span> <span class="t">src</span>=<span class="s">"main.nim"</span><span class="k">&gt;</span><span class="k">&lt;/script</span><span class="k">&gt;</span></pre>
+<p>From there on it is normal Nim. <code>import helpers</code> looks for <code>helpers.nim</code> in the same folder, <code>import parts/card</code> for <code>parts/card.nim</code>.</p>
+<pre class="code" tabindex="0"><span class="c"># helpers.nim</span>
+<span class="k">import</span> std/strformat
+
+<span class="k">proc</span> money*(cents: <span class="t">int</span>): <span class="t">string</span> =      <span class="c"># the * makes it visible outside</span>
+  <span class="s">fmt"{cents div 100}.{cents mod 100:02} euro"</span></pre>
+<pre class="code" tabindex="0"><span class="c"># main.nim</span>
+<span class="k">import</span> bindweb, helpers
+
+display money(<span class="n">1995</span>)</pre>
+<p>This needs a web server, because browsers do not let a page from the disk read other files. <code>bindweb serve</code> is one. A <a href="publish.html">finished page</a> does not need it.</p>
+<h2 id="the-standard-library">The standard library<a class="at" href="#the-standard-library" aria-label="Link to this part">#</a></h2>
+<p>These modules work in a page:</p>
+<ul class="modules"><li><code>std/algorithm</code></li><li><code>std/appdirs</code></li><li><code>std/assertions</code></li><li><code>std/base64</code></li><li><code>std/bitops</code></li><li><code>std/chains</code></li><li><code>std/cmdline</code></li><li><code>std/colors</code></li><li><code>std/compilesettings</code></li><li><code>std/complex</code></li><li><code>std/cookies</code></li><li><code>std/critbits</code></li><li><code>std/cstrutils</code></li><li><code>std/decls</code></li><li><code>std/deques</code></li><li><code>std/dirs</code></li><li><code>std/editdistance</code></li><li><code>std/effecttraits</code></li><li><code>std/encodings</code></li><li><code>std/endians</code></li><li><code>std/enumerate</code></li><li><code>std/enumutils</code></li><li><code>std/envvars</code></li><li><code>std/exitprocs</code></li><li><code>std/fenv</code></li><li><code>std/files</code></li><li><code>std/formatfloat</code></li><li><code>std/genasts</code></li><li><code>std/hashes</code></li><li><code>std/heapqueue</code></li><li><code>std/hotcodereloading</code></li><li><code>std/htmlgen</code></li><li><code>std/htmlparser</code></li><li><code>std/httpcore</code></li><li><code>std/importutils</code></li><li><code>std/intsets</code></li><li><code>std/isolation</code></li><li><code>std/json</code></li><li><code>std/jsonutils</code></li><li><code>std/lenientops</code></li><li><code>std/lexbase</code></li><li><code>std/lists</code></li><li><code>std/locks</code></li><li><code>std/logging</code></li><li><code>std/logic</code></li><li><code>std/macrocache</code></li><li><code>std/macros</code></li><li><code>std/marshal</code></li><li><code>std/math</code></li><li><code>std/md5</code></li><li><code>std/mimetypes</code></li><li><code>std/monotimes</code></li><li><code>std/objectdollar</code></li><li><code>std/oids</code></li><li><code>std/options</code></li><li><code>std/os</code></li><li><code>std/oserrors</code></li><li><code>std/outparams</code></li><li><code>std/packedsets</code></li><li><code>std/parsecfg</code></li><li><code>std/parsecsv</code></li><li><code>std/parsejson</code></li><li><code>std/parseopt</code></li><li><code>std/parsesql</code></li><li><code>std/parseutils</code></li><li><code>std/parsexml</code></li><li><code>std/pathnorm</code></li><li><code>std/paths</code></li><li><code>std/pegs</code></li><li><code>std/prelude</code></li><li><code>std/random</code></li><li><code>std/rationals</code></li><li><code>std/rlocks</code></li><li><code>std/ropes</code></li><li><code>std/rtarrays</code></li><li><code>std/sequtils</code></li><li><code>std/sets</code></li><li><code>std/setutils</code></li><li><code>std/sha1</code></li><li><code>std/sharedlist</code></li><li><code>std/sharedtables</code></li><li><code>std/stackframes</code></li><li><code>std/stats</code></li><li><code>std/strbasics</code></li><li><code>std/streams</code></li><li><code>std/streamwrapper</code></li><li><code>std/strformat</code></li><li><code>std/strmisc</code></li><li><code>std/strscans</code></li><li><code>std/strtabs</code></li><li><code>std/strutils</code></li><li><code>std/sugar</code></li><li><code>std/symlinks</code></li><li><code>std/syncio</code></li><li><code>std/sysatomics</code></li><li><code>std/sysrand</code></li><li><code>std/tables</code></li><li><code>std/tasks</code></li><li><code>std/terminal</code></li><li><code>std/time_t</code></li><li><code>std/times</code></li><li><code>std/typeinfo</code></li><li><code>std/typetraits</code></li><li><code>std/unicode</code></li><li><code>std/unittest</code></li><li><code>std/uri</code></li><li><code>std/varints</code></li><li><code>std/vmutils</code></li><li><code>std/widestrs</code></li><li><code>std/with</code></li><li><code>std/wordwrap</code></li><li><code>std/wrapnils</code></li><li><code>std/xmlparser</code></li><li><code>std/xmltree</code></li></ul>
+
+<p>Write them with <code>std/</code> in front: <code>import std/strutils</code>, or several at once: <code>import std/[strutils, tables, json]</code>. Their documentation is on <a href="https://nim-lang.org/docs/lib.html">nim-lang.org</a>.</p>
+<p>A few notes:</p>
+<ul>
+<li><strong>times</strong> knows the visitor&#39;s time zone. <code>now()</code> is their time.</li>
+<li><strong>random</strong> works, call <code>randomize()</code> first.</li>
+<li><strong>json</strong> works. For data from servers, <code>fetch(url).json(MyType)</code> is shorter.</li>
+<li><strong>os</strong> and files work on the program&#39;s own <a href="data.html">files in memory</a>.</li>
+<li><strong>asyncdispatch</strong>, <strong>httpclient</strong> and <strong>net</strong> cannot work, a page has no sockets. Use <a href="servers.html"><code>fetch</code> and <code>await</code></a> from BindWeb instead. The error box says so when you try.</li>
+</ul>
+<h2 id="packages">Packages<a class="at" href="#packages" aria-label="Link to this part">#</a></h2>
+<p>Add a package from GitHub in the <a href="settings.html">settings</a>:</p>
+<bindweb-editor name="package.html"><pre><span class="k">&lt;p</span> <span class="t">id</span>=<span class="s">"out"</span><span class="k">&gt;</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim-config"</span><span class="k">&gt;</span>
+  packages = ["treeform/chroma@0.2.7"]
+<span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb, chroma
+  <span class="k">let</span> green = parseHtmlColor(<span class="s">"#0b6e5a"</span>)
+  page[<span class="s">"#out"</span>].text = <span class="s">"Lighter: "</span> &amp; green.lighten(<span class="n">0.3</span>).toHtmlHex
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p><a href="https://nimble.directory">Nim packages</a> that are pure Nim usually work. Those that need C libraries, threads or sockets do not.</p>
+<h2 id="several-scripts-on-a-page">Several scripts on a page<a class="at" href="#several-scripts-on-a-page" aria-label="Link to this part">#</a></h2>
+<p>All <code>&lt;script type=&quot;nim&quot;&gt;</code> of a page are one program, in the order of the page. What the first one defines, the second one can use:</p>
+<bindweb-editor name="two-scripts.html"><pre><span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+  <span class="k">proc</span> twice(x: <span class="t">int</span>): <span class="t">int</span> = <span class="n">2</span> * x
+<span class="k">&lt;/script</span><span class="k">&gt;</span>
+
+<span class="k">&lt;p</span><span class="k">&gt;</span>Some text between them.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  display twice(<span class="n">21</span>)
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p>To keep programs apart, give them different <code>env</code> attributes: <code>&lt;script type=&quot;nim&quot; env=&quot;demo&quot;&gt;</code>. The live parts of the page belong to the first program.</p>
+
+<nav class="step" aria-label="Next pages"><a href="settings.html"><small>Before</small>Settings</a><a href="editor.html"><small>Next</small>The editor</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#your-own-files">Your own files</a><a class="l2" href="#the-standard-library">The standard library</a><a class="l2" href="#packages">Packages</a><a class="l2" href="#several-scripts-on-a-page">Several scripts on a page</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

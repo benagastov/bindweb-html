@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript - BindWeb</title>
+<meta name="description" content="Everything a browser offers has a JavaScript name. In Nim you write the same name.">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script src="bindweb/bindweb.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#text">To the text</a>
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b6e5a"/><path d="M6 12.5 10.5 16 16 9l5.500 7L26 12.500 24 23H8Z" fill="#ffd84d"/></svg> BindWeb</a>
+<div class="search" role="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results"></ul></div>
+<nav><a href="start.html">Guide</a><a href="examples.html">Examples</a><a href="playground.html">Playground</a><a href="api.html">Reference</a></nav>
+<details class="menu"><summary>Menu</summary><div class="side"><ul><li><a href="examples.html">Examples</a></li><li><a href="playground.html">Playground</a></li></ul><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></div></details></header>
+<div class="frame"><nav class="side" aria-label="All pages"><h2>Start</h2><ul><li><a href="./">What BindWeb is</a></li><li><a href="start.html">First steps</a></li><li><a href="playgrounds.html">CodePen and others</a></li><li><a href="tutorial.html">Tutorial: a tea timer</a></li><li><a href="nim.html">Nim in ten minutes</a></li></ul><h2>Building pages</h2><ul><li><a href="elements.html">Elements</a></li><li><a href="events.html">Events and timers</a></li><li><a href="making.html">Making elements</a></li><li><a href="live.html">Live views in HTML</a></li><li><a href="ui.html">Live views in Nim</a></li><li><a href="display.html">Showing values</a></li><li><a href="waiting.html">Waiting</a></li><li><a href="servers.html">Servers</a></li><li><a href="data.html">Keeping data</a></li></ul><h2>Going further</h2><ul><li><a href="javascript.html" aria-current="page">JavaScript</a></li><li><a href="settings.html">Settings</a></li><li><a href="modules.html">Modules</a></li><li><a href="editor.html">The editor</a></li><li><a href="mistakes.html">Finding mistakes</a></li></ul><h2>Publishing</h2><ul><li><a href="publish.html">Finished pages</a></li><li><a href="portable.html">Offline and portable</a></li></ul><h2>Background</h2><ul><li><a href="how.html">How it works</a></li><li><a href="limits.html">Limits</a></li><li><a href="pyscript.html">Coming from PyScript</a></li><li><a href="faq.html">Questions</a></li></ul><h2>Reference</h2><ul><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="attributes.html">HTML attributes</a></li><li><a href="api.html">Library</a></li><li><a href="script.html">Scripts and <code>bindweb.js</code></a></li><li><a href="tool.html">Command line</a></li></ul></nav><main class="body"><article id="text"><h1>JavaScript from Nim, and Nim from JavaScript</h1><p class="lead">Everything a browser offers has a JavaScript name. In Nim you write the same name.</p>
+<bindweb-editor name="js.nim"><pre><span class="k">import</span> bindweb
+
+echo window.navigator.language
+echo window.<span class="t">Math</span>.max(<span class="n">3</span>, <span class="n">9</span>, <span class="n">4</span>)
+console.log(<span class="s">"This goes to the browser's console"</span>, <span class="n">42</span>)
+
+<span class="k">let</span> today = window.<span class="t">Date</span>.new()
+echo today.toLocaleDateString(<span class="s">"en-GB"</span>, (weekday: <span class="s">"long"</span>, month: <span class="s">"long"</span>, day: <span class="s">"numeric"</span>))</pre></bindweb-editor>
+<p><code>window</code> is the start of everything. <code>document</code> and <code>console</code> are there as well.</p>
+<div class="wide" tabindex="0"><table><thead><tr><th>In JavaScript</th><th>In Nim</th></tr></thead><tbody><tr><td><code>navigator.language</code></td><td><code>window.navigator.language</code></td></tr><tr><td><code>el.scrollTop = 0</code></td><td><code>el.scrollTop = 0</code></td></tr><tr><td><code>list[0]</code>, <code>obj[&quot;my-key&quot;]</code></td><td>the same</td></tr><tr><td><code>new Date(2026, 0, 1)</code></td><td><code>window.Date.new(2026, 0, 1)</code></td></tr><tr><td><code>f(1, 2)</code>, when <code>f</code> is a value</td><td>the same</td></tr><tr><td><code>{ width: 100, label: &quot;x&quot; }</code></td><td><code>(width: 100, label: &quot;x&quot;)</code>, a tuple</td></tr><tr><td><code>[1, 2, 3]</code></td><td><code>@[1, 2, 3]</code></td></tr><tr><td><code>x =&gt; x * 2</code></td><td><code>proc (x: float): float = x * 2</code></td></tr><tr><td><code>await promise</code></td><td><code>await promise</code></td></tr></tbody></table></div>
+<p>The compiler does not check names after a dot here. They are looked up when the program runs, like in JavaScript. A mistake becomes a <code>JsError</code>, which you can catch.</p>
+<h2 id="values">Values<a class="at" href="#values" aria-label="Link to this part">#</a></h2>
+<p>What comes from JavaScript is a <code>JsValue</code>. Turn it into a Nim value before you calculate with it:</p>
+<bindweb-editor name="values.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> data = window.JSON.parse(<span class="s">"""{"name": "Kyoto", "people": 1440000, "tags": ["old", "big"]}"""</span>)
+
+<span class="k">let</span> people = data.people.to(<span class="t">int</span>)
+echo people * <span class="n">2</span>, <span class="s">" "</span>, data.name.to(<span class="t">string</span>).len, <span class="s">" "</span>, data.tags.to(<span class="t">seq</span>[<span class="t">string</span>])
+
+<span class="k">type</span> <span class="t">City</span> = <span class="k">object</span>
+  name: <span class="t">string</span>
+  people: <span class="t">int</span>
+echo data.to(<span class="t">City</span>)
+
+<span class="k">for</span> key, value <span class="k">in</span> data: echo key, <span class="s">" = "</span>, value
+echo <span class="s">"area"</span> <span class="k">in</span> data, <span class="s">" "</span>, data.area.isUndefined</pre></bindweb-editor>
+<p>The other way needs no help. Numbers, texts, lists, tuples, objects, tables, options and procs turn into JavaScript values by themselves, as arguments and when you set something.</p>
+<h2 id="procs-as-callbacks">Procs as callbacks<a class="at" href="#procs-as-callbacks" aria-label="Link to this part">#</a></h2>
+<bindweb-editor name="callbacks.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> numbers = toJs(@[<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>])
+<span class="k">let</span> doubled = numbers.map(<span class="k">proc</span> (x: <span class="t">int</span>): <span class="t">int</span> = x * <span class="n">2</span>)
+echo doubled
+
+<span class="k">let</span> later = <span class="k">proc</span> () = echo <span class="s">"a moment later"</span>
+<span class="k">discard</span> window.setTimeout(later, <span class="n">100</span>)</pre></bindweb-editor>
+<p>BindWeb looks at the proc and hands it exactly the arguments it asks for, in their types.</p>
+<h2 id="drawing-sound-camera">Drawing, sound, camera ...<a class="at" href="#drawing-sound-camera" aria-label="Link to this part">#</a></h2>
+<p>The <a href="examples.html">examples</a> use the canvas, the sound system and the camera this way. A canvas for a start:</p>
+<bindweb-editor name="canvas.nim"><pre><span class="k">import</span> bindweb
+
+<span class="k">let</span> canvas = html.canvas(width = <span class="n">300</span>, height = <span class="n">120</span>)
+display canvas
+<span class="k">let</span> pen = canvas.js.getContext(<span class="s">"2d"</span>)
+
+<span class="k">for</span> i <span class="k">in</span> <span class="n">0</span> ..&lt; <span class="n">12</span>:
+  pen.fillStyle = <span class="s">"hsl("</span> &amp; $(i * <span class="n">30</span>) &amp; <span class="s">" 70% 50%)"</span>
+  pen.fillRect(i * <span class="n">25</span>, <span class="n">20</span> + i * <span class="n">6</span>, <span class="n">22</span>, <span class="n">60</span>)</pre></bindweb-editor>
+<p>Calls to JavaScript cost a little. For pictures with thousands of points, fill a string with bytes and hand it over once: <code>Bytes(pixels)</code> arrives as a <code>Uint8Array</code>. The <a href="examples/mandelbrot.html">Mandelbrot example</a> does that.</p>
+<h2 id="libraries">Libraries<a class="at" href="#libraries" aria-label="Link to this part">#</a></h2>
+<p>Name the modules you need in the <a href="settings.html">settings</a>. They are loaded before your program starts:</p>
+<bindweb-editor name="library.html"><pre><span class="k">&lt;button</span> <span class="t">id</span>=<span class="s">"go"</span><span class="k">&gt;</span>Party<span class="k">&lt;/button</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim-config"</span><span class="k">&gt;</span>
+  [js_modules]
+  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/+esm" = "confetti"
+<span class="k">&lt;/script</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+  <span class="k">let</span> confetti = jsModule(<span class="s">"confetti"</span>)
+
+  onClick <span class="s">"#go"</span>:
+    confetti((particleCount: <span class="n">120</span>, spread: <span class="n">70</span>, origin: (y: <span class="n">1.0</span>)))
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p>Your own modules work the same way: <code>&quot;./chart.js&quot; = &quot;chart&quot;</code>. To load one only when it is needed: <code>let lib = await jsImport(&quot;https://...&quot;)</code>. Libraries that come with a normal <code>&lt;script src=&quot;...&quot;&gt;</code> are simply there: <code>window.Chart</code>.</p>
+<p>For a short piece of JavaScript there is <code>jsEval</code>:</p>
+<pre class="code" tabindex="0"><span class="k">let</span> twice = jsEval(<span class="s">"(x) =&gt; x * 2"</span>)
+echo twice(<span class="n">21</span>)</pre>
+<h2 id="nim-from-javascript">Nim from JavaScript<a class="at" href="#nim-from-javascript" aria-label="Link to this part">#</a></h2>
+<p>Give JavaScript a proc by putting it into <code>window</code>:</p>
+<bindweb-editor name="from-js.html"><pre><span class="k">&lt;button</span> <span class="t">onclick</span>=<span class="s">"document.getElementById('sum').textContent = add(2, 3)"</span><span class="k">&gt;</span>Ask Nim<span class="k">&lt;/button</span><span class="k">&gt;</span>
+<span class="k">&lt;b</span> <span class="t">id</span>=<span class="s">"sum"</span><span class="k">&gt;</span><span class="k">&lt;/b</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+  window.add = <span class="k">proc</span> (a, b: <span class="t">int</span>): <span class="t">int</span> = a + b
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p><code>bindweb.js</code> itself can be used from JavaScript too:</p>
+<pre class="code" tabindex="0">await bindweb.ready;                                  // the page's scripts have started
+const program = await bindweb.run('echo 1 + 1', {     // compile and run some Nim
+  target: 'out',                                      // where display() shows things
+  terminal: true,                                     // give echo a terminal there
+});
+program.stop();                                       // end it: handlers, timers, views
+const { html } = await bindweb.build(pageAsText);     // one finished page, no compiler needed</pre>
+<p>The page tells what happens with events on <code>document</code>: <code>bindweb:progress</code>, <code>bindweb:ready</code> and <code>bindweb:error</code>. More under <a href="script.html">Scripts and the JavaScript side</a>.</p>
+
+<nav class="step" aria-label="Next pages"><a href="data.html"><small>Before</small>Keeping data</a><a href="settings.html"><small>Next</small>Settings</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#values">Values</a><a class="l2" href="#procs-as-callbacks">Procs as callbacks</a><a class="l2" href="#drawing-sound-camera">Drawing, sound, camera ...</a><a class="l2" href="#libraries">Libraries</a><a class="l2" href="#nim-from-javascript">Nim from JavaScript</a></aside></main></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

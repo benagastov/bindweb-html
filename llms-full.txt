@@ -1,0 +1,3293 @@
+# BindWeb for HTML
+
+> Write web apps in Nim inside an HTML page. A script tag loads the compiler, which runs in the browser. No installation, no build step, no server. Optional: build a finished page that needs no compiler.
+
+## Rules for writing a BindWeb page
+
+- Load BindWeb with `<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>` (or an own copy, `bindweb/bindweb.js`), then put Nim 2 code in `<script type="nim">`. Write `import bindweb` for everything that touches the page. This is Nim, not Python or JavaScript.
+- For anything that changes, prefer live HTML: an element with `nim-app`, and inside it `{{ expression }}`, `nim-if`, `nim-elif`, `nim-else`, `nim-for="i, x in xs"`, `nim-model="variable"`, `nim-click="code"`, `nim-class="name: condition"`, `nim-disabled="condition"`. Changing a variable is enough, never update such a part by hand.
+- Variables used in the HTML are top-level `var`s of the script. Items of a list that are edited in place must be `ref object`.
+- In an attribute with double quotes, a Nim string needs `&quot;` or single quotes around the attribute. Better: call a proc.
+- The same as Nim code: `ui "#app":` with tags as calls (`h2 "Hi ", name`, `button("+", on_click = n += 1)`, `input(model = name)`).
+- Elements: `page["#id"].text = "x"`, `page.find("li")`, `html.p("text", class = "a")`, `el.add child`.
+- Events: `onClick "#id": code`, `onKey "Enter", "#id": code`, `whenever "input", "#id": code`; `event` and `this` exist inside. Timers: `every 1: code`, `after 3: code`, `eachFrame: code` with `dt`.
+- Waiting: `await` works in event blocks and in procs marked `{.async.}`; at top level use `async:`. `await sleep(0.5)`. No asyncdispatch, no httpclient, no threads.
+- Servers: `await fetch(url).json(MyType)`, `await fetch(url, body = value)`.
+- Data: `remember variable` keeps it for the next visit. `storage["k"] = "v"`. `await openFile(".csv")`, `saveFile name, text`.
+- JavaScript: `window.anything`, `window.Date.new()`, convert with `.to(int)`, `.to(string)`, `.to(MyType)`; objects are tuples `(width: 100)`; procs become callbacks by themselves.
+- `int` has 32 bits. `$x` makes text. `fmt"{x:.2f}"` needs `import std/strformat`. `@[...]` is a list, `{...}.toTable` needs `import std/tables`.
+- Check with `node bindweb/cli.mjs check page.html --json`. Build with `node bindweb/cli.mjs build page.html --single`.
+
+## The smallest page
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Counter</title>
+<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<main nim-app>
+  <h1>{{ count }}</h1>
+  <button nim-click="count += 1">+</button>
+</main>
+<script type="nim">
+  var count = 0
+</script>
+</html>
+```
+
+
+# First steps
+
+Three ways to begin: right here, with one file, or with a folder for a real project.
+
+## Try it right here
+
+This is an editor. The program in it draws a button on this page. Press **Run**.
+
+```nim
+import bindweb
+
+let button = html.button("Click me")
+display button
+
+var clicks = 0
+button.onClick:
+  clicks += 1
+  button.text = "Clicked " & $clicks & " times"
+```
+
+The first time, your browser gets the Nim compiler: about 2 MB, once. After that a change takes a fraction of a second.
+
+For more room there is the [playground](playground.html). It keeps your page in this browser, makes a link for other people, and lets you download the result.
+
+## Make a page
+
+You need a text editor and one file, `index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dice</title>
+  <script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+</head>
+<body>
+  <main nim-app>
+    <h1>{{ number }}</h1>
+    <button nim-click="roll">Roll</button>
+  </main>
+
+  <script type="nim">
+    import std/random
+    randomize()
+    var number = rand(1 .. 6)
+
+    proc roll() =
+      number = rand(1 .. 6)
+  </script>
+</body>
+</html>
+```
+
+Open `index.html` with a double-click. That is all: there is no project to set up and no server to start. The line with `script src` gets BindWeb from the internet. You can paste the same page into [CodePen, JSFiddle or another playground](docs: playgrounds).
+
+To work without the internet, [download BindWeb](bindweb.zip), put the folder `bindweb` next to your page, and write `src="bindweb/bindweb.js"` instead.
+
+> When your page loads other files, for example Nim code from `main.nim`, it needs a small web server, because browsers do not let a page from the disk read its neighbours. The command line tool has one, see below. Python has one too: `python3 -m http.server`.
+
+## A folder for a real project
+
+With [Node](https://nodejs.org) 18 or newer you can use the command line tool. It is one file inside the `bindweb` folder of the [download](bindweb.zip).
+
+```sh
+node bindweb/cli.mjs new my-app       # makes a small to-do app
+node bindweb/cli.mjs serve my-app     # shows it, reloads after every change
+```
+
+The new folder holds `index.html`, `main.nim`, `style.css` and its own copy of `bindweb`, so you can move it anywhere. [The command line tool](docs: tool) lists everything it can do.
+
+## What happens when the page opens
+
+1. `bindweb.js` looks for `<script type="nim">` in the page and puts all of them together into one program.
+2. If the browser has compiled exactly this program before, it starts at once.
+3. If not, the browser loads the compiler and compiles the page. That takes a few seconds the first time and well below one second later.
+4. The program runs. The parts with `nim-app` show their values, buttons work.
+
+While you write a page this is all you need. For visitors you can [build a finished page](docs: publish) that starts right away.
+
+## Where the pieces go
+
+| In the HTML | What it does |
+|---|---|
+| `<script type="nim">` | Nim code. Several scripts on a page share their variables. |
+| `<script type="nim" src="main.nim">` | Nim code from a file. |
+| `<main nim-app>` | A part of the page that shows live values: `{{ count }}`. |
+| `nim-click="count += 1"` | Nim code that runs on a click, anywhere on the page. |
+| `<script type="nim-config">` | [Settings](docs: settings): files, packages, JavaScript modules. |
+
+Next: build something with the [tutorial](docs: tutorial).
+
+---
+
+# CodePen, JSFiddle and other playgrounds
+
+One line makes Nim work wherever you can write HTML.
+
+Paste this into the HTML field of any playground:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+
+<main nim-app>
+  <h1>{{ count }}</h1>
+  <button nim-click="count += 1">+</button>
+</main>
+
+<script type="nim">
+  var count = 0
+</script>
+```
+
+That is a complete program. There is nothing to choose in the settings of the playground: no preprocessor, no framework, no build step. The first run takes a few seconds, because the browser gets the compiler (2.1 MB). It is kept for the next time.
+
+## From this playground to theirs
+
+In [our playground](playground.html), **Take it along** has buttons that open your page in CodePen or JSFiddle, with HTML and CSS in the right fields. The examples can go the same way: open one, for example the [to-do list](playground.html#example=todo), and take it along.
+
+## Where it works
+
+| | |
+|---|---|
+| [CodePen](https://codepen.io/pen/) | Everything goes into the HTML field. CSS may go into the CSS field. |
+| [JSFiddle](https://jsfiddle.net) | The same. JSFiddle warns about script tags in the HTML field, but runs them. |
+| [JS Bin](https://jsbin.com), [LiveWeave](https://liveweave.com), W3Schools | Paste the whole page. |
+| Tools that show HTML from an AI assistant | They work when the tool allows scripts from `cdn.jsdelivr.net` and WebAssembly. Some do not. |
+| A blog or a course page | They work when you may add script tags. To let readers change the code, use [the editor](docs: editor). |
+
+The JavaScript field stays empty. If you do want JavaScript next to your Nim code, both see the same page, and [each can call the other](docs: javascript).
+
+## When it does not run
+
+- **Nothing happens, and `{{ count }}` stays as it is.** The playground blocks scripts from other servers. The browser's console says so.
+- **"The compiler did not start".** The playground forbids workers or WebAssembly. Build a [finished page](docs: publish) and paste that: it needs WebAssembly, but no compiler.
+- **Saved data is gone.** Some playgrounds run pages without storage. `remember` works there, but only until the page is closed.
+
+## Make a playground of your own
+
+The compiler, the editor with its preview, and the error messages are all part of `bindweb.js`:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+
+<bindweb-editor name="hello.html" side style="height: 24rem"><pre>
+&lt;main nim-app>
+  &lt;button nim-click="n += 1">{{ n }}&lt;/button>
+&lt;/main>
+&lt;script type="nim">var n = 0&lt;/script>
+</pre></bindweb-editor>
+```
+
+`side` puts the result beside the code. [The editor](docs: editor) lists all options. If you have an editor already, use the compiler alone:
+
+```js
+const { ok, report } = await bindweb.compile('echo "hi', { name: 'main' });
+if (!ok) console.log(report.title, report.hint, report.place);
+
+const program = await bindweb.run('echo 1 + 1', { target: 'out', terminal: true });
+program.stop();
+```
+
+More under [Scripts and the JavaScript side](docs: script). The playground on this site is a page like any other, and [written in Nim](https://github.com/benagastov/bindweb-html/blob/main/docs/theme/playground.html).
+
+---
+
+# Your first app: a tea timer
+
+Six small steps from an empty page to an app with buttons, a countdown and a sound. Every step runs on this page.
+
+You need no experience with Nim. Type along or change the examples, they are yours.
+
+## 1. Show a number
+
+A live part of a page is an element with `nim-app`. Inside it, `{{ }}` shows a value from the program.
+
+```html
+<main nim-app>
+  <h1>{{ left }}</h1>
+</main>
+
+<script type="nim">
+  var left = 120
+</script>
+```
+
+`var` makes a variable. This one holds the seconds that are left.
+
+## 2. Make it look like a clock
+
+120 should be 2:00. A **proc** is a piece of code with a name. It takes values in and gives one back.
+
+```html
+<main nim-app>
+  <h1>{{ clock(left) }}</h1>
+</main>
+
+<script type="nim">
+  import std/strformat
+
+  var left = 120
+
+  proc clock(seconds: int): string =
+    fmt"{seconds div 60}:{seconds mod 60:02}"
+</script>
+```
+
+- `seconds: int` says what comes in, a whole number. `: string` says what comes out, a text.
+- `div` divides without a rest, and `mod` gives the rest.
+- `fmt"..."` is a text with values in it. `:02` fills up with a zero, so 5 becomes `05`.
+- `import std/strformat` brings `fmt` from the standard library.
+
+## 3. Let it run
+
+`every 1:` runs its block once a second.
+
+```html
+<main nim-app>
+  <h1>{{ clock(left) }}</h1>
+  <button nim-click="running = not running">{{ if running: "Pause" else: "Start" }}</button>
+</main>
+
+<script type="nim">
+  import bindweb
+  import std/strformat
+
+  var left = 120
+  var running = false
+
+  proc clock(seconds: int): string =
+    fmt"{seconds div 60}:{seconds mod 60:02}"
+
+  every 1:
+    if running and left > 0:
+      left -= 1
+</script>
+```
+
+Two things are new. `nim-click` holds the code for a click. And `import bindweb` brings everything for web pages: `every` comes from there.
+
+Nothing tells the page to change. After every event and every tick BindWeb compares what the page should show with what it does show, and updates the difference.
+
+## 4. Several kinds of tea
+
+An **object** keeps values that belong together. `@[ ]` is a list, and `nim-for` repeats an element for each thing in it.
+
+```html
+<main nim-app>
+  <h1>{{ clock(left) }}</h1>
+  <p>
+    <button nim-for="t in teas" nim-click="start t">{{ t.name }}</button>
+  </p>
+  <p nim-if="left == 0">Your {{ tea.name }} is ready.</p>
+</main>
+
+<script type="nim">
+  import bindweb
+  import std/strformat
+
+  type Tea = object
+    name: string
+    seconds: int
+
+  let teas = @[
+    Tea(name: "Green tea", seconds: 120),
+    Tea(name: "Black tea", seconds: 240),
+    Tea(name: "Quick test", seconds: 3)]
+
+  var tea = teas[0]
+  var left = tea.seconds
+  var running = false
+
+  proc clock(seconds: int): string =
+    fmt"{seconds div 60}:{seconds mod 60:02}"
+
+  proc start(t: Tea) =
+    tea = t
+    left = t.seconds
+    running = true
+
+  every 1:
+    if running and left > 0:
+      left -= 1
+</script>
+```
+
+`let` is like `var`, but the value never changes. `nim-if` shows an element only when something is true.
+
+## 5. Ring
+
+The browser can make sounds, but only JavaScript has names for it. In Nim you use the same names, starting from `window`:
+
+```nim
+import bindweb
+
+proc ring() =
+  let audio = window.AudioContext.new()
+  let tone = audio.createOscillator()
+  tone.frequency.value = 660
+  tone.connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime.to(float) + 0.4)
+
+let button = html.button("Ring")
+display button
+button.onClick: ring()
+```
+
+`window.AudioContext.new()` is `new AudioContext()` in JavaScript. `.to(float)` turns a JavaScript value into a Nim number, so that Nim can count with it.
+
+## 6. All together
+
+The finished timer adds a progress bar, some style, and the time in the title of the browser tab. [Open it](examples/timer.html), or read it in the [playground](playground.html#example=timer).
+
+You have seen the main ideas now:
+
+- variables hold the state, the page shows it
+- procs give names to actions
+- `nim-click`, `nim-if` and `nim-for` connect the two
+- `window` opens the door to everything a browser can do
+
+## What next
+
+- [Live views in HTML](docs: live) has all the `nim-` attributes.
+- [Nim in ten minutes](docs: nim) shows more of the language.
+- [Keeping data](docs: data): with `remember teas` a list survives a reload.
+
+---
+
+# Nim in ten minutes
+
+Enough Nim to write pages. If you know Python or JavaScript, most of it will look familiar.
+
+Nim uses indentation instead of brackets, like Python. It checks types before the program runs, like TypeScript. And it is compiled, so it is fast. Every example here can be changed and run.
+
+## Values
+
+```nim
+let name = "Ada"          # never changes
+var age = 36              # may change
+const pi2 = 6.283         # known before the program runs
+
+age += 1
+echo name, " is ", age, " and ", age / 10, " decades old"
+echo "Twice pi: ", pi2
+```
+
+`echo` prints. You rarely write types, because Nim sees that `age` is an `int`. Once a variable has a type, it keeps it.
+
+| Type | Examples | |
+|---|---|---|
+| `int` | `42`, `1_000_000` | whole numbers, up to about 2 billion |
+| `float` | `3.14`, `1e6` | numbers with a point |
+| `string` | `"text"` | text |
+| `bool` | `true`, `false` | yes or no |
+| `char` | `'a'` | one byte of a text |
+
+Numbers of different kinds do not mix by themselves: `float(age) * 1.5` turns one into the other. `$age` makes a text from any value, and `parseInt("42")` from `std/strutils` goes back.
+
+## Text
+
+```nim
+import std/[strutils, strformat]
+
+let word = "tea"
+echo "Green " & word                  # joins texts
+echo fmt"{word} has {word.len} letters, {3.14159:.2f}"
+echo word.toUpperAscii, " ", word.repeat(2), " ", "a,b,c".split(",")
+echo word[0], " ", word[0 .. 1], " ", word[^1]      # ^1 is the last one
+echo """Several
+lines"""
+```
+
+## Decisions and loops
+
+```nim
+let hour = 15
+if hour < 12: echo "Good morning"
+elif hour < 18: echo "Good afternoon"
+else: echo "Good evening"
+
+for i in 1 .. 3: echo i               # 1, 2, 3
+for i in 0 ..< 3: stdout.write i, " " # 0 1 2: ..< leaves out the end
+echo ""
+
+var n = 10
+while n > 0:
+  n -= 4
+  if n == 2: continue
+  echo "n is ", n
+
+case hour
+of 0 .. 5: echo "night"
+of 6, 7, 8: echo "breakfast"
+else: echo "day"
+```
+
+`if` can also give a value: `let word = if n == 1: "cup" else: "cups"`.
+
+## Lists and tables
+
+```nim
+import std/[sequtils, algorithm, tables]
+
+var cities = @["Kyoto", "Nara"]       # a list, its type is seq[string]
+cities.add "Osaka"
+echo cities, " ", cities.len, " ", cities[0], " ", "Nara" in cities
+
+for i, city in cities: echo i, ": ", city
+
+let numbers = @[5, 3, 8]
+echo numbers.sorted, " ", numbers.max, " ", numbers.mapIt(it * 2), " ", numbers.filterIt(it > 3)
+
+var people = {"Kyoto": 1_440_000, "Nara": 350_000}.toTable
+people["Osaka"] = 2_750_000
+echo people["Osaka"], " ", people.getOrDefault("Tokyo", 0)
+```
+
+In `mapIt` and `filterIt`, the word `it` stands for each item.
+
+## Procs
+
+```nim
+proc area(width, height: float): float =
+  width * height                      # the last value is the result
+
+proc greet(name: string, greeting = "Hello") =
+  echo greeting, ", ", name
+
+echo area(3, 4)
+greet "Ada"                           # brackets are optional here
+greet("Alan", greeting = "Hi")
+echo 2.5.area(2)                      # the same as area(2.5, 2)
+```
+
+The last line shows a rule that is used everywhere: `a.f(b)` means `f(a, b)`. So your own procs look like methods.
+
+In a longer proc you can fill `result`, which exists from the start:
+
+```nim
+proc evens(limit: int): seq[int] =
+  for i in 1 .. limit:
+    if i mod 2 == 0: result.add i
+
+echo evens(10)
+```
+
+## Your own types
+
+```nim
+type
+  Color = enum red, green, blue
+  Point = object
+    x, y: int
+    color: Color
+
+proc `$`(p: Point): string = "(" & $p.x & ", " & $p.y & ")"
+
+var p = Point(x: 1, y: 2, color: green)
+p.x = 10
+echo p, " ", p.color
+```
+
+An `object` is a value: `var q = p` makes a copy, and changing `q` does not touch `p`. When several places should see the *same* thing, make it a `ref object`. Lists of things that a page can change, like the tasks of a to-do list, are usually `ref object`.
+
+```nim
+type Task = ref object
+  text: string
+  done: bool
+
+let a = Task(text: "Water the plants")
+let b = a                             # the same task, not a copy
+b.done = true
+echo a.done
+```
+
+## When something goes wrong
+
+```nim
+import std/strutils
+
+proc read(s: string): int =
+  try: parseInt(s)
+  except ValueError:
+    echo "\"", s, "\" is not a number"
+    0
+
+echo read("42") + read("tea")
+```
+
+## Coming from Python
+
+| Python | Nim |
+|---|---|
+| `x = 5` | `var x = 5`, later `x = 6` |
+| `print("a", b)` | `echo "a", b` |
+| `def f(a: int) -> int:` | `proc f(a: int): int =` |
+| `f"{x:.2f}"` | `fmt"{x:.2f}"` with `import std/strformat` |
+| `[1, 2, 3]`, `len(xs)`, `xs.append(4)` | `@[1, 2, 3]`, `xs.len`, `xs.add 4` |
+| `[x * 2 for x in xs if x > 1]` | `xs.filterIt(it > 1).mapIt(it * 2)` with `std/sequtils` |
+| `{"a": 1}` | `{"a": 1}.toTable` with `std/tables` |
+| `range(10)`, `range(1, 11)` | `0 ..< 10`, `1 .. 10` |
+| `None`, `is None` | `nil`, `isNil`, or an `Option` from `std/options` |
+| `str(x)`, `int("5")` | `$x`, `parseInt("5")` |
+| `class Dog:` | `type Dog = ref object`, and procs that take a `Dog` |
+| `and`, `or`, `not`, `in` | the same |
+| `//`, `%`, `**` | `div`, `mod`, `^` with `std/math` |
+| `lambda x: x + 1` | `proc (x: int): int = x + 1` |
+| `with open(f) as h: s = h.read()` | `let s = readFile(f)` |
+
+Names are friendly in one more way: Nim does not care about underscores and capital letters after the first letter, so `onClick` and `on_click` are the same name. Use the style you like.
+
+## Learn more
+
+The [Nim manual](https://nim-lang.org/docs/manual.html) and the [standard library](https://nim-lang.org/docs/lib.html) are complete and searchable. Almost everything there works in a page; [Modules](docs: modules) lists what does.
+
+---
+
+# The page and its elements
+
+Find elements with `page["#id"]`, read them, change them, and put new ones in.
+
+`page` is the page your program runs in. A selector in square brackets gives you an element, with the same selectors that CSS uses.
+
+```html
+<h2 id="title">Tea</h2>
+<ul id="list">
+  <li class="kind">Green</li>
+  <li class="kind">Black</li>
+</ul>
+
+<script type="nim">
+  import bindweb
+
+  page["#title"].text = "Tea and coffee"
+  page["#list"].add html.li("Espresso", class = "kind")
+
+  for item in page.find(".kind"):
+    item.text = item.text & " (" & $item.text.len & " letters)"
+</script>
+```
+
+## Finding
+
+| | |
+|---|---|
+| `page["#title"]` | the element with this id |
+| `page["title"]` | the same: a plain name is looked up as an id first, then as a tag |
+| `page[".kind"]` | the first element with this class |
+| `page["form input[name=mail]"]` | any CSS selector |
+| `page.find(".kind")` | all matches, as a list |
+| `"#title" in page` | whether there is one |
+| `list["li"]`, `list.find("li")` | the same, but inside an element |
+
+An element that is not there is a mistake, and BindWeb says so at once: *Nothing on the page matches "#titel". Did you mean "#title"?* When it is fine that something is missing, ask first: `if "#title" in page:`.
+
+From one element to the next: `el.parent`, `el.children`, `el.next`, `el.previous`, and `el.closest("form")` for the nearest one around it.
+
+## Text and HTML
+
+```nim
+import bindweb
+
+let box = html.div()
+display box
+box.text = "<b>Just text</b>, nobody can put code into your page."
+box.add html.br(), Html("<b>HTML code</b> that you wrote yourself.")
+```
+
+`text` is always shown exactly as it is. Only `innerHtml` and values marked as `Html` are read as code. Never use those with text from visitors.
+
+## Values of inputs
+
+| | |
+|---|---|
+| `el.value` | the text in an input, or what is chosen in a select |
+| `el.number` | the same as a number, 0 when there is none |
+| `el.checked` | whether a checkbox is on |
+
+All three can be set too: `page["#name"].value = "Ada"`. If your page has many inputs, [live views](docs: live) connect them to variables for you.
+
+## Looks
+
+```nim
+import bindweb
+
+page.addStyle ".warm { background: gold; color: black; padding: .3em .6em; }"
+let word = html.span("Style me")
+display word
+
+word.classes.add "warm"
+word.style.fontSize = "1.6rem"
+word.style["border-radius"] = "8px"
+echo word.classes, " ", "warm" in word.classes
+```
+
+`classes` works like a set: `add`, `remove`, `toggle`, `in`. `style` holds rules for this one element. Write names as in CSS, `el.style["font-size"]`, or as one word, `el.style.fontSize`.
+
+To show or hide something: `el.hide`, `el.show`, or `el.hidden = true`.
+
+## Attributes
+
+`el.attrs["href"]` reads an attribute the way it is written in the HTML, and sets it. The common ones have names of their own: `id`, `title`, `href`, `src`, `name`, `placeholder`, `disabled`. For `data-user-id="7"` there is `el.data["user-id"]`.
+
+## Putting elements in, taking them out
+
+| | |
+|---|---|
+| `el.add x, y` | at the end; `el.append` is the same |
+| `el.prepend x` | at the start |
+| `el.before x`, `el.after x` | next to it |
+| `el.replace x` | in its place |
+| `el.remove` | take it off the page |
+| `el.clear` | remove everything inside |
+| `el.clone` | a copy |
+
+What you put in can be an element, a text, a number, `Html`, or a list of these. [Making elements](docs: making) shows how to create new ones.
+
+## Lists of elements
+
+`page.find` gives a normal Nim list, so everything for lists works. A few things work on the whole list at once: `page.find(".ad").hide`, `.show`, `.remove`, `.addClass("old")`, `.removeClass("old")`.
+
+## The page itself
+
+`page.title` is the title in the browser's tab. `page.url` is the address, `page.query("name")` reads `?name=Ada` from it, and `page.go "other.html"` opens another page.
+
+## When something is not here
+
+Every element has `js`, the real thing behind it. Use it for whatever this page does not mention:
+
+```nim
+page["#log"].js.scrollTop = 0
+let canvas = page["#field"].js.getContext("2d")
+```
+
+[JavaScript from Nim](docs: javascript) explains how that works.
+
+---
+
+# Events and timers
+
+Run code when someone clicks, types or presses a key, and when time passes.
+
+```html
+<button id="hello">Say hello</button>
+<input id="word" placeholder="Type here">
+<p id="out"></p>
+
+<script type="nim">
+  import bindweb
+
+  onClick "#hello":
+    page["#out"].text = "Hello!"
+
+  onInput "#word":
+    page["#out"].text = this.value & " has " & $this.value.len & " letters"
+</script>
+```
+
+Inside the block, `this` is the element you asked for, and `event` is what happened.
+
+## Three ways to write it
+
+```nim
+onClick "#save":                      # a block
+  save()
+
+onClick("#save", save)                # a proc that exists
+
+proc save() {.onClick: "#save".} =    # a proc that says it itself
+  echo "saved"
+```
+
+A proc used as a handler takes nothing, or the event, or the event and the element: `proc save(event: Event; this: Element)`.
+
+In HTML you can write the code into the element. This works anywhere on the page:
+
+```html
+<button nim-click="greet()">Greet</button>
+<input nim-keydown.enter="greet()" placeholder="or press Enter">
+
+<script type="nim">
+  import bindweb
+  var times = 0
+  proc greet() =
+    times += 1
+    display "Hello number ", times
+</script>
+```
+
+## Which events
+
+| | |
+|---|---|
+| `onClick "#a":` | a click, a tap, or Enter on a button |
+| `onInput "#a":` | every change while someone types |
+| `onChange "#a":` | a finished change: a choice, a tick, a field that is left |
+| `onSubmit "#form":` | a form is sent. The page does not reload. |
+| `onKey "Enter", "#a":` | a key, in this element |
+| `onKey "ctrl+s":` | a key, anywhere. On a Mac the Command key counts as ctrl. |
+| `whenever "dblclick", "#a":` | any event the browser has, by [its name](https://developer.mozilla.org/docs/Web/Events) |
+| `whenever "resize", window:` | events of the window |
+
+`onClick` without a selector means the whole page. A selector also covers elements that come later: a handler for `".row button"` works for rows that you add tomorrow.
+
+## What happened
+
+| | |
+|---|---|
+| `event.value` | what is now in the input |
+| `event.key` | the key: `"a"`, `"Enter"`, `"ArrowLeft"` |
+| `event.x`, `event.y` | where, in the window |
+| `event.offsetX`, `event.offsetY` | where, inside the element |
+| `event.shift`, `.ctrl`, `.alt`, `.meta` | keys held down |
+| `event.target` | the innermost element, for example a picture inside your button |
+| `event.preventDefault()` | do not do what the browser would do |
+| `event.stopPropagation()` | do not tell the elements around |
+| `event.js` | everything else: `event.js.pressure` |
+
+## Options
+
+```nim
+onClick "#start", once = true: begin()           # only the first time
+onInput "#search", wait = 0.3: search(this.value) # when typing stops for 0.3 seconds
+let l = onClick("#a", count)                     # keep it ...
+l.stop()                                         # ... to end it
+```
+
+## A handler for each item of a loop
+
+Every turn of a loop has its own variables, so this does what it looks like:
+
+```nim
+import bindweb
+
+for color in ["tomato", "gold", "skyblue"]:
+  let button = html.button(color)
+  display button
+  button.onClick:
+    button.style.background = color
+```
+
+## Time
+
+```nim
+import bindweb
+
+let clock = html.b()
+display "Seconds: ", clock
+
+var seconds = 0
+let ticking = every(1):
+  seconds += 1
+  clock.text = seconds
+
+after 5:
+  ticking.stop()
+  display "That is enough."
+```
+
+- `every 0.5:` again and again, `after 3:` once.
+- `eachFrame:` runs each time the screen is drawn, about 60 times a second. `dt` is the time since the last one: `x += speed * dt`.
+- Inside code that waits there is also `await sleep(0.5)`, see [Waiting](docs: waiting).
+
+## Events of your own
+
+Parts of a page that do not know each other can talk with events:
+
+```nim
+import bindweb
+
+whenever "saved":
+  display "Saved: ", event.detail.name.to(string), ", ", event.detail.size.to(int), " bytes"
+
+emit "saved", (name: "notes.txt", size: 420)
+```
+
+JavaScript on the same page receives them as well: `document.addEventListener("saved", ...)`.
+
+---
+
+# Making elements
+
+`html.p("Hello")` makes an element. A block after it says what goes inside.
+
+```nim
+import bindweb
+
+let price = 180
+let card = html.div(class = "card"):
+  h3 "Green tea"
+  p "100 g, ", price, " yen"
+  if price < 200: b "Cheap this week"
+  button("Buy", on_click = echo "Bought")
+
+display card
+```
+
+- What stands in the brackets **without** a name goes inside the element.
+- What has a **name** becomes an attribute.
+- An indented **block** says what is inside. There, tags need no `html.` in front, and `if`, `for`, `case` and your own procs work as everywhere.
+
+Any tag works, also `html.svg` with pictures inside, or tags of your own: `html.my_widget()` is `<my-widget>`.
+
+## Attributes
+
+| In Nim | In HTML |
+|---|---|
+| `id = "a"`, `title = "b"`, `type = "text"` | the same |
+| `class = "big red"` | `class="big red"` |
+| `class = {"done": t.done, "late": days > 7}` | the classes whose value is true |
+| `style = {"color": "red", "width": "50%"}` | `style="color: red; width: 50%"` |
+| `disabled = t.done` | there when true, not there when false |
+| `data_id = 5`, `aria_label = "Close"` | `data-id="5" aria-label="Close"` |
+| `on_click = save()` | runs code. Every event works: `on_input`, `on_keydown` |
+
+In the code of an event, `event` and `this` are there as usual. When the code sets a variable, put it in brackets: `on_click = (open = true)`. With `+=` this is not necessary.
+
+## A block for an element that is already there
+
+```html
+<ul id="menu"></ul>
+
+<script type="nim">
+  import bindweb
+
+  let drinks = {"Tea": 180, "Coffee": 320, "Water": 0}
+
+  page["#menu"].build:
+    for (name, price) in drinks:
+      li:
+        b name
+        if price > 0: " " & $price & " yen"
+        else: " for free"
+</script>
+```
+
+## Parts you use again
+
+A piece of page is just a proc that gives back an `Element`:
+
+```nim
+import bindweb
+
+proc badge(text: string; color = "gold"): Element =
+  html.span(text, style = {"background": color, "color": "black", "padding": "2px 8px", "border-radius": "9px"})
+
+proc person(name, role: string): Element =
+  html.p:
+    b name
+    " "
+    badge(role, if role == "Boss": "tomato" else: "gold")
+
+display person("Ada", "Boss"), person("Alan", "Team")
+```
+
+## Three words that belong to Nim
+
+`div`, `for` and `type` mean something else in Nim. `html.div(...)` and `type = "text"` work. At the start of a line in a block, write `Div`:
+
+```nim
+html.section:
+  Div(class = "row"):
+    label("Name", html_for = "name")
+```
+
+Elements made this way are ordinary elements: they change when *you* change them. When a part of the page should follow your variables by itself, use a [live view](docs: ui), which has the same way of writing.
+
+---
+
+# Live views in HTML
+
+Write `{{ count }}` into the page and it stays up to date. No code needed to change the page.
+
+An element with `nim-app` is live. Inside it you can use the names of your Nim program.
+
+```html
+<main nim-app>
+  <h2>Shopping</h2>
+  <form nim-submit="add">
+    <input nim-model="text" placeholder="What do we need?">
+    <button>Add</button>
+  </form>
+
+  <ul>
+    <li nim-for="i, item in items" nim-class="got: item.got">
+      <label><input type="checkbox" nim-model="item.got"> {{ item.name }}</label>
+      <button nim-click="items.delete i">Remove</button>
+    </li>
+  </ul>
+
+  <p nim-if="items.len == 0">Nothing to buy.</p>
+  <p nim-else>{{ items.len }} things</p>
+</main>
+
+<style>.got { opacity: .5; text-decoration: line-through; }</style>
+
+<script type="nim">
+  import bindweb
+
+  type Item = ref object
+    name: string
+    got: bool
+
+  var text = ""
+  var items = @[Item(name: "Bread"), Item(name: "Milk", got: true)]
+
+  proc add() =
+    if text != "": items.add Item(name: text)
+    text = ""
+</script>
+```
+
+## How it stays up to date
+
+After every event, timer tick and answer from a server, BindWeb works out what the live part should look like now, compares that with the page, and changes only what differs. You change variables, nothing else. The cursor, the text someone is typing and the scroll position stay where they are.
+
+## Everything there is
+
+| | |
+|---|---|
+| `{{ total * 2 }}` | shows a value: a text, a number, an element, `Html` |
+| `title="Hello {{ name }}"` | also inside any attribute |
+| `nim-if="n > 0"`, `nim-elif`, `nim-else` | shows an element, or the next one |
+| `nim-for="t in todos"` | repeats an element. Also `i, t in todos` and `key, value in table` |
+| `nim-show="open"` | hides the element, but keeps it |
+| `nim-text="name"`, `nim-html="code"` | fills the element |
+| `nim-class="done: t.done, late: t.days > 7"` | adds the classes that are true |
+| `nim-style="width: $percent & &quot;%&quot;"` | sets style rules |
+| `nim-model="name"` | ties an input, select or textarea to a variable |
+| `nim-href="link"`, `nim-disabled="busy"`, `nim-value="x"` | sets any attribute |
+| `nim-click="count += 1"` | runs code on an event |
+| `nim-key="t.id"` | says which item is which when a list changes its order |
+
+The full list with all details is under [HTML attributes](docs: attributes).
+
+## Inputs
+
+`nim-model` works in both directions. When someone types, the variable changes. When the program changes the variable, the input shows it. When an input also has `nim-input` or `nim-change`, that code runs afterwards and sees the new value. The type of the variable decides what arrives:
+
+```html
+<main nim-app>
+  <p><input nim-model="name"> <input type="number" nim-model="age"> <input type="range" min="1" max="10" nim-model="cups"></p>
+  <p><label><input type="checkbox" nim-model="sugar"> Sugar</label>
+  <label nim-for="s in [&quot;S&quot;, &quot;M&quot;, &quot;L&quot;]"><input type="radio" name="size" nim-value="s" nim-model="size"> {{ s }}</label></p>
+  <p><select nim-model="kind"><option nim-for="k in Kind" nim-value="k">{{ k }}</option></select></p>
+  <p>{{ name }}, {{ age + 1 }} next year: {{ cups }} x {{ size }} {{ kind }}, sugar: {{ sugar }}</p>
+</main>
+
+<script type="nim">
+  type Kind = enum green, black, herbal
+  var name = "Ada"
+  var age = 36
+  var cups = 2
+  var sugar = false
+  var size = "M"
+  var kind = black
+</script>
+```
+
+## Events
+
+`nim-` and the name of an event: `nim-click`, `nim-input`, `nim-keydown`, `nim-pointermove`. With words after a dot:
+
+| | |
+|---|---|
+| `nim-keydown.enter="add"` | only for this key. Also `.escape`, `.space`, `.up`, `.ctrl+s` |
+| `nim-click.prevent="..."` | without what the browser would do |
+| `nim-click.stop="..."` | without telling the elements around |
+| `nim-click.once="..."` | only the first time |
+| `nim-click.self="..."` | only on the element itself, not on things inside |
+| `nim-resize.window="..."` | an event of the window |
+
+The code can be the name of a proc, a call, or a few lines separated by `;`. `event` and `this` are there too.
+
+## Items that can change
+
+In a list whose items people can change, like `item.got` above, make the type a `ref object`. A plain `object` in a loop is a copy, and Nim does not let you change it.
+
+## Quotes in attributes
+
+An attribute that stands in `"..."` cannot contain `"` itself. Put the outer quotes as `'...'`, write `&quot;`, or give the value a name in the program, which is usually the nicest:
+
+```html
+<li nim-class='chosen: view == "all"'>
+<li nim-class="chosen: isChosen(item)">
+```
+
+## Several live parts
+
+A page can have several elements with `nim-app`. They share the program, so a click in one can change the other.
+
+If you like it better to write the page in Nim itself, the same thing exists as [`ui`](docs: ui).
+
+---
+
+# Live views in Nim
+
+`ui` describes a part of the page in Nim. It is drawn again whenever something happened.
+
+```nim
+import bindweb
+
+var names = @["Ada", "Alan"]
+var text = ""
+
+ui:
+  h3 names.len, " people"
+  ul:
+    for i, name in names:
+      li(name, " "):
+        button("Remove", on_click = names.delete i)
+  input(placeholder = "Name", model = text)
+  button("Add", disabled = text == "", on_click = (names.add text; text = ""))
+```
+
+The block is ordinary Nim code with [elements](docs: making) in it. It says what the page should look like **now**. BindWeb runs it again after every event and updates what changed.
+
+- `ui:` appears where the script is.
+- `ui "#app":` fills the element with this id.
+
+## Two things that only live views have
+
+`model = text` ties an input to a variable, like `nim-model` in HTML. It works with text, numbers, `bool` and enums.
+
+`key = item.id` tells which item is which, when a list can change its order and the items hold something that must not get mixed up, like a half-typed text:
+
+```nim
+for t in todos:
+  li(key = t.id):
+    input(model = t.text)
+```
+
+## Splitting a big view
+
+Take parts out into procs that give back an `Element`. They can use everything a view can:
+
+```nim
+import bindweb
+import std/strutils
+
+type Product = ref object
+  name: string
+  price, count: int
+
+var shop = @[Product(name: "Green tea", price: 180), Product(name: "Cup", price: 950)]
+
+proc row(p: Product): Element =
+  html.tr:
+    td p.name
+    td p.price
+    td:
+      button("-", disabled = p.count == 0, on_click = p.count -= 1)
+      span " ", p.count, " "
+      button("+", on_click = p.count += 1)
+
+proc total(): int =
+  for p in shop: result += p.price * p.count
+
+ui:
+  table(class = "bw-table"):
+    for p in shop: row(p)
+  p "Together: ", ($total()).insertSep(','), " yen"
+```
+
+## In HTML or in Nim?
+
+Both are the same machinery, and you can use both on one page. HTML with `nim-app` suits pages with a lot of design and text. `ui` suits tools and small widgets, and views that are mostly logic.
+
+## Changes from outside
+
+A view is drawn again after everything BindWeb knows about: events, timers, futures. If JavaScript code of your own changes something that the view shows, call `refresh()`.
+
+---
+
+# Showing and asking
+
+`display` puts any value on the page, `echo` prints it, and `ask` asks the visitor.
+
+## display
+
+`display` shows a value in the form that suits it best:
+
+```nim
+import bindweb
+import std/tables
+
+display "A text and a number: ", 42
+display @[1, 2, 3]
+display {"Kyoto": 1_440_000, "Nara": 350_000}.toTable
+display @[(name: "Ada", born: 1815), (name: "Alan", born: 1912)]
+display html.button("A real button", on_click = echo "pressed")
+display Html("<mark>HTML code</mark>")
+```
+
+Lists of objects and tuples become tables. Elements are shown as they are.
+
+The output appears where the script is on the page. To put it somewhere else, name a place: `display x, target = "#result"`. To replace what is there: `append = false`. A whole script can have a place too:
+
+```html
+<div id="result"></div>
+<script type="nim" target="result">
+  import bindweb
+  display "inside the div"
+</script>
+```
+
+## Your own types
+
+Give your type a proc `toHtml`, and `display` uses it:
+
+```nim
+import bindweb
+
+type Stars = distinct int
+
+proc toHtml(s: Stars): Element =
+  html.span(style = {"color": "orange", "font-size": "1.6rem"}):
+    for i in 1 .. 5: (if i <= int(s): "★" else: "☆")
+
+display Stars(4)
+```
+
+## echo and the terminal
+
+`echo` writes to the browser's console, where only you see it. Add the word `terminal` to the script, and the page gets a terminal instead:
+
+```html
+<script type="nim" terminal>
+  import std/[terminal, strutils]
+
+  echo "Hello from a program."
+  for i in 1 .. 5: echo "*".repeat(i)
+  styledEcho fgGreen, styleBright, "Colours", resetStyle, " work as well."
+</script>
+```
+
+## Asking
+
+`await ask("...")` reads a line in the terminal. The page stays alive meanwhile.
+
+```nim
+import bindweb
+import std/strutils
+
+async:
+  let name = await ask("What is your name? ")
+  echo "Hello ", name, "!"
+  let year = await ask("When were you born? ")
+  try: echo "You turn ", 2027 - parseInt(year), " in 2027."
+  except ValueError: echo "That is not a year."
+```
+
+Nim's own `readLine(stdin)` works too. It opens the browser's small question window, and everything stops until the visitor answers.
+
+---
+
+# Waiting: async and await
+
+Some things take time. `await` waits for them while the page goes on working.
+
+```nim
+import bindweb
+
+let state = html.b("Ready")
+let button = html.button("Boil water")
+display button, " ", state
+
+button.onClick:
+  button.disabled = true
+  for i in countdown(3, 1):
+    state.text = "Ready in " & $i
+    await sleep(1)
+  state.text = "It boils!"
+  button.disabled = false
+```
+
+While the program waits, the page stays alive: you can scroll, type, and press other buttons.
+
+## Where await works
+
+In the blocks of `onClick`, `whenever`, `every` and `after`, as above. Anywhere else, mark a proc with `{.async.}`:
+
+```nim
+import bindweb
+
+proc cook(what: string; seconds: float): Future[string] {.async.} =
+  await sleep(seconds)
+  return what & " is ready"
+
+proc dinner() {.async.} =
+  echo await cook("Rice", 0.5)          # one after the other
+  echo await cook("Soup", 0.3)
+
+  let both = await gather(@[cook("Fish", 0.6), cook("Salad", 0.2)])   # at the same time
+  echo both
+
+dinner()
+```
+
+- A proc that gives back a value says so with `Future[...]`.
+- Call an async proc without `await` and it runs on its own.
+- `async:` in front of a block runs that block right away. Use it at the top of a script, where there is no proc around.
+
+## JavaScript promises
+
+Everything in a browser that takes time gives back a promise. `await` takes those too:
+
+```nim
+import bindweb
+
+async:
+  let battery = await window.navigator.storage.estimate()
+  echo "This page may keep about ", battery.quota.to(float) / 1e9, " GB"
+```
+
+## When it goes wrong
+
+Errors arrive at the `await`, so `try` works as usual. An error that nobody catches is shown in the error box, so it cannot get lost.
+
+```nim
+import bindweb
+
+proc risky() {.async.} =
+  await sleep(0.1)
+  raise newException(ValueError, "the milk is sour")
+
+async:
+  try: await risky()
+  except ValueError as e: echo "Problem: ", e.msg
+```
+
+## Long calculations
+
+`await` helps with waiting, not with calculating. While a long calculation runs, the page cannot react. Give the browser a chance now and then:
+
+```nim
+for i in 0 ..< huge:
+  calculate i
+  if i mod 1000 == 0: await nextFrame()
+```
+
+---
+
+# Talking to servers
+
+`await fetch(url)` gets data. JSON goes straight into your own types.
+
+```nim
+import bindweb
+import std/strformat
+
+type
+  Current = object
+    temperature_2m, wind_speed_10m: float
+  Weather = object
+    current: Current
+
+async:
+  let url = "https://api.open-meteo.com/v1/forecast?latitude=35.68&longitude=139.69&current=temperature_2m,wind_speed_10m"
+  let w = await fetch(url).json(Weather)
+  display fmt"Tokyo has {w.current.temperature_2m} degrees and wind of {w.current.wind_speed_10m} km/h."
+```
+
+The type says what you want from the answer. BindWeb fills it field by field, by name. What the answer has beyond that is ignored, what is missing stays empty.
+
+## Getting
+
+| | |
+|---|---|
+| `await fetch(url).text()` | the answer as text |
+| `await fetch(url).json(MyType)` | as a type of your own, also `seq[MyType]` |
+| `await fetch(url).json()` | as a JavaScript value: `data.items[0].name.to(string)` |
+| `await fetch(url).bytes()` | as bytes, in a string |
+
+All of these raise an error when the server answers with one, for example 404. To look yourself, wait for the answer first:
+
+```nim
+let answer = await fetch("/api/me")
+if answer.ok: greet await answer.json(User)
+elif answer.status == 401: page.go "/login"
+```
+
+## Sending
+
+A `body` makes it a POST. Texts are sent as they are, everything else as JSON.
+
+```nim
+type Note = object
+  title, text: string
+
+let saved = await fetch("/api/notes", body = Note(title: "Tea", text: "Buy some"))
+echo saved.status
+
+discard await fetch("/api/notes/3", verb = "DELETE")
+let mine = await fetch("/api/notes", headers = {"Authorization": "Bearer " & token}).json(seq[Note])
+```
+
+## Errors
+
+```nim
+import bindweb
+
+async:
+  try:
+    echo await fetch("no-such-file.txt").text()
+  except HttpError as e:
+    echo "The server says ", e.status
+  except CatchableError as e:
+    echo "No answer: ", e.msg
+```
+
+`HttpError` means the server answered, but not with what you asked for. Any other error means that there was no answer: no network, a wrong address, or a server that does not allow it.
+
+## "Not allowed"
+
+Browsers only let a page read from *other* web sites when these agree. If a request fails with a message about CORS, the other server has not agreed, and no code in your page can change that. Public services for use in web pages allow it. Otherwise your own server has to pass the data on.
+
+## A line that stays open
+
+With a WebSocket both sides can talk at any time, for chats, games and live data:
+
+```nim
+let line = connect("wss://example.com/chat")
+line.onOpen = proc () = line.send "hello"
+line.onMessage = proc (message: string) = display message
+line.onClose = proc () = display "The line is closed."
+```
+
+---
+
+# Keeping data
+
+Variables that survive a reload, files from and to the visitor's device, and files inside the program.
+
+## remember
+
+One line keeps a variable for the next visit:
+
+```nim
+import bindweb
+
+var visits = 0
+remember visits        # the old value is back; from now on changes are kept
+visits += 1
+
+var notes = @["Reload this page and press Run again"]
+remember notes
+
+display "You ran this ", visits, " times"
+ui:
+  ul:
+    for n in notes: li n
+  button("Add a note", on_click = notes.add "Note " & $(notes.len + 1))
+```
+
+It works with numbers, texts, lists, tables and your own objects. The data stays in this browser on this device. Nobody else sees it, and it is gone when the visitor clears the browser's data.
+
+All pages of one web site share their storage. When two pages use the same variable name for different things, give one another name: `remember(notes, "shop-notes")`.
+
+## storage
+
+The same store by hand:
+
+| | |
+|---|---|
+| `storage["name"] = "Ada"` | keep a text |
+| `storage.get("name", "nobody")` | read it, or take the second value |
+| `storage.save("todos", todos)` | keep any value |
+| `storage.load("todos", @[])` | read it back into a variable of the same type |
+| `"name" in storage`, `storage.del "name"` | is it there, forget it |
+
+Where a browser forbids storage, for example in some private windows, everything still works, but only until the page is closed.
+
+Browsers allow about 5 MB here. For more there is the browser's database, IndexedDB, through [JavaScript](docs: javascript).
+
+## Files of the visitor
+
+```nim
+import bindweb
+import std/strutils
+
+let open = html.button("Open a text file")
+let save = html.button("Save a file")
+display open, " ", save
+
+open.onClick:
+  let file = await openFile(".txt,.md,.csv")
+  if file.name != "":
+    display file.name, ": ", file.content.len, " bytes, ", file.content.splitLines.len, " lines"
+
+save.onClick:
+  saveFile "hello.txt", "Written by a Nim program.\n"
+```
+
+A page can never look at files by itself. The visitor chooses one, or finds yours among the downloads. `file.content` holds the bytes, so pictures and other kinds of files work as well.
+
+## Files inside the program
+
+A program in a page has its own small file system in memory. `readFile`, `writeFile`, `walkDir` and the others work, and everything is gone after a reload.
+
+```nim
+import std/[os, strutils]
+
+createDir "notes"
+writeFile "notes/a.txt", "first\nsecond\n"
+for kind, path in walkDir("notes"): echo path, " has ", getFileSize(path), " bytes"
+echo readFile("notes/a.txt").splitLines[1]
+```
+
+To bring files from your web server in, list them in the [settings](docs: settings):
+
+```html
+<script type="nim-config">
+  [files]
+  "data/cities.csv" = "cities.csv"
+</script>
+<script type="nim">
+  for line in lines("cities.csv"): echo line
+</script>
+```
+
+They are loaded before the program starts.
+
+---
+
+# JavaScript from Nim, and Nim from JavaScript
+
+Everything a browser offers has a JavaScript name. In Nim you write the same name.
+
+```nim
+import bindweb
+
+echo window.navigator.language
+echo window.Math.max(3, 9, 4)
+console.log("This goes to the browser's console", 42)
+
+let today = window.Date.new()
+echo today.toLocaleDateString("en-GB", (weekday: "long", month: "long", day: "numeric"))
+```
+
+`window` is the start of everything. `document` and `console` are there as well.
+
+| In JavaScript | In Nim |
+|---|---|
+| `navigator.language` | `window.navigator.language` |
+| `el.scrollTop = 0` | `el.scrollTop = 0` |
+| `list[0]`, `obj["my-key"]` | the same |
+| `new Date(2026, 0, 1)` | `window.Date.new(2026, 0, 1)` |
+| `f(1, 2)`, when `f` is a value | the same |
+| `{ width: 100, label: "x" }` | `(width: 100, label: "x")`, a tuple |
+| `[1, 2, 3]` | `@[1, 2, 3]` |
+| `x => x * 2` | `proc (x: float): float = x * 2` |
+| `await promise` | `await promise` |
+
+The compiler does not check names after a dot here. They are looked up when the program runs, like in JavaScript. A mistake becomes a `JsError`, which you can catch.
+
+## Values
+
+What comes from JavaScript is a `JsValue`. Turn it into a Nim value before you calculate with it:
+
+```nim
+import bindweb
+
+let data = window.JSON.parse("""{"name": "Kyoto", "people": 1440000, "tags": ["old", "big"]}""")
+
+let people = data.people.to(int)
+echo people * 2, " ", data.name.to(string).len, " ", data.tags.to(seq[string])
+
+type City = object
+  name: string
+  people: int
+echo data.to(City)
+
+for key, value in data: echo key, " = ", value
+echo "area" in data, " ", data.area.isUndefined
+```
+
+The other way needs no help. Numbers, texts, lists, tuples, objects, tables, options and procs turn into JavaScript values by themselves, as arguments and when you set something.
+
+## Procs as callbacks
+
+```nim
+import bindweb
+
+let numbers = toJs(@[3, 1, 2])
+let doubled = numbers.map(proc (x: int): int = x * 2)
+echo doubled
+
+let later = proc () = echo "a moment later"
+discard window.setTimeout(later, 100)
+```
+
+BindWeb looks at the proc and hands it exactly the arguments it asks for, in their types.
+
+## Drawing, sound, camera ...
+
+The [examples](examples.html) use the canvas, the sound system and the camera this way. A canvas for a start:
+
+```nim
+import bindweb
+
+let canvas = html.canvas(width = 300, height = 120)
+display canvas
+let pen = canvas.js.getContext("2d")
+
+for i in 0 ..< 12:
+  pen.fillStyle = "hsl(" & $(i * 30) & " 70% 50%)"
+  pen.fillRect(i * 25, 20 + i * 6, 22, 60)
+```
+
+Calls to JavaScript cost a little. For pictures with thousands of points, fill a string with bytes and hand it over once: `Bytes(pixels)` arrives as a `Uint8Array`. The [Mandelbrot example](examples/mandelbrot.html) does that.
+
+## Libraries
+
+Name the modules you need in the [settings](docs: settings). They are loaded before your program starts:
+
+```html
+<button id="go">Party</button>
+
+<script type="nim-config">
+  [js_modules]
+  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/+esm" = "confetti"
+</script>
+<script type="nim">
+  import bindweb
+  let confetti = jsModule("confetti")
+
+  onClick "#go":
+    confetti((particleCount: 120, spread: 70, origin: (y: 1.0)))
+</script>
+```
+
+Your own modules work the same way: `"./chart.js" = "chart"`. To load one only when it is needed: `let lib = await jsImport("https://...")`. Libraries that come with a normal `<script src="...">` are simply there: `window.Chart`.
+
+For a short piece of JavaScript there is `jsEval`:
+
+```nim
+let twice = jsEval("(x) => x * 2")
+echo twice(21)
+```
+
+## Nim from JavaScript
+
+Give JavaScript a proc by putting it into `window`:
+
+```html
+<button onclick="document.getElementById('sum').textContent = add(2, 3)">Ask Nim</button>
+<b id="sum"></b>
+
+<script type="nim">
+  import bindweb
+  window.add = proc (a, b: int): int = a + b
+</script>
+```
+
+`bindweb.js` itself can be used from JavaScript too:
+
+```js
+await bindweb.ready;                                  // the page's scripts have started
+const program = await bindweb.run('echo 1 + 1', {     // compile and run some Nim
+  target: 'out',                                      // where display() shows things
+  terminal: true,                                     // give echo a terminal there
+});
+program.stop();                                       // end it: handlers, timers, views
+const { html } = await bindweb.build(pageAsText);     // one finished page, no compiler needed
+```
+
+The page tells what happens with events on `document`: `bindweb:progress`, `bindweb:ready` and `bindweb:error`. More under [Scripts and the JavaScript side](docs: script).
+
+---
+
+# Settings of a page
+
+Files, packages, JavaScript modules and compiler options, in a `nim-config` script.
+
+```html
+<script type="nim-config">
+  packages = ["treeform/chroma@0.2.7"]
+  define = ["demo"]
+
+  [files]
+  "data/cities.csv" = "cities.csv"
+
+  [js_modules]
+  "./shapes.js" = "shapes"
+</script>
+```
+
+The format is TOML. JSON works as well: start with `{`. Settings can also be in a file, `<script type="nim-config" src="page.toml">`, and a single script can have its own: `<script type="nim" config="page.toml">`.
+
+Most pages need no settings at all.
+
+## All settings
+
+| | |
+|---|---|
+| `files` | Files to load before the program starts: where from, and its name in the program. |
+| `packages` | Nim packages from GitHub: `"user/repo"` or `"user/repo@version"`. |
+| `js_modules` | JavaScript modules: the address, and the name for `jsModule("name")`. |
+| `define` | Names for `when defined(name):`. `"speed=3"` gives a value. |
+| `mode` | `"debug"`, the default, knows line numbers when something fails. `"release"` is faster and smaller. |
+| `errors` | `"page"`, the default, shows mistakes in a box. `"console"` only writes them to the console. |
+| `flags` | Other options for the Nim compiler, like `"--panics:on"`. |
+| `stack` | Memory for procs that call each other very deeply, in bytes. The default is 1048576. |
+
+A setting that BindWeb does not know is a mistake, and it says so. That finds typing errors early.
+
+## files
+
+The left side is an address, seen from the page. The right side is the name of the file inside the program:
+
+```toml
+[files]
+"data/cities.csv" = "cities.csv"          # readFile("cities.csv")
+"img/logo.png" = "pictures/"              # a folder: pictures/logo.png
+"lib/shapes.nim" = "shapes.nim"           # Nim code: import shapes
+```
+
+Nim modules in the same folder as the script need no setting. `import helpers` finds `helpers.nim` by itself.
+
+## packages
+
+BindWeb takes packages from GitHub through the public network [jsDelivr](https://www.jsdelivr.com). A fixed version makes sure that the page still works next year. A package must be written in Nim only: one that needs a C library, threads or a network socket cannot run in a page.
+
+## Together with the command line tool
+
+`bindweb build` and `bindweb check` read the same settings. Files and packages then become part of the finished page.
+
+---
+
+# Modules and packages
+
+Split your code into files, use Nim's standard library, and add packages.
+
+## Your own files
+
+Put the code into `main.nim` next to the page and name it in the script tag:
+
+```html
+<script type="nim" src="main.nim"></script>
+```
+
+From there on it is normal Nim. `import helpers` looks for `helpers.nim` in the same folder, `import parts/card` for `parts/card.nim`.
+
+```nim
+# helpers.nim
+import std/strformat
+
+proc money*(cents: int): string =      # the * makes it visible outside
+  fmt"{cents div 100}.{cents mod 100:02} euro"
+```
+
+```nim
+# main.nim
+import bindweb, helpers
+
+display money(1995)
+```
+
+This needs a web server, because browsers do not let a page from the disk read other files. `bindweb serve` is one. A [finished page](docs: publish) does not need it.
+
+## The standard library
+
+These modules work in a page:
+
+algorithm, appdirs, assertions, base64, bitops, chains, cmdline, colors, compilesettings, complex, cookies, critbits, cstrutils, decls, deques, dirs, editdistance, effecttraits, encodings, endians, enumerate, enumutils, envvars, exitprocs, fenv, files, formatfloat, genasts, hashes, heapqueue, hotcodereloading, htmlgen, htmlparser, httpcore, importutils, intsets, isolation, json, jsonutils, lenientops, lexbase, lists, locks, logging, logic, macrocache, macros, marshal, math, md5, mimetypes, monotimes, objectdollar, oids, options, os, oserrors, outparams, packedsets, parsecfg, parsecsv, parsejson, parseopt, parsesql, parseutils, parsexml, pathnorm, paths, pegs, prelude, random, rationals, rlocks, ropes, rtarrays, sequtils, sets, setutils, sha1, sharedlist, sharedtables, stackframes, stats, strbasics, streams, streamwrapper, strformat, strmisc, strscans, strtabs, strutils, sugar, symlinks, syncio, sysatomics, sysrand, tables, tasks, terminal, time_t, times, typeinfo, typetraits, unicode, unittest, uri, varints, vmutils, widestrs, with, wordwrap, wrapnils, xmlparser, xmltree
+
+Write them with `std/` in front: `import std/strutils`, or several at once: `import std/[strutils, tables, json]`. Their documentation is on [nim-lang.org](https://nim-lang.org/docs/lib.html).
+
+A few notes:
+
+- **times** knows the visitor's time zone. `now()` is their time.
+- **random** works, call `randomize()` first.
+- **json** works. For data from servers, `fetch(url).json(MyType)` is shorter.
+- **os** and files work on the program's own [files in memory](docs: data).
+- **asyncdispatch**, **httpclient** and **net** cannot work, a page has no sockets. Use [`fetch` and `await`](docs: servers) from BindWeb instead. The error box says so when you try.
+
+## Packages
+
+Add a package from GitHub in the [settings](docs: settings):
+
+```html
+<p id="out"></p>
+<script type="nim-config">
+  packages = ["treeform/chroma@0.2.7"]
+</script>
+<script type="nim">
+  import bindweb, chroma
+  let green = parseHtmlColor("#0b6e5a")
+  page["#out"].text = "Lighter: " & green.lighten(0.3).toHtmlHex
+</script>
+```
+
+[Nim packages](https://nimble.directory) that are pure Nim usually work. Those that need C libraries, threads or sockets do not.
+
+## Several scripts on a page
+
+All `<script type="nim">` of a page are one program, in the order of the page. What the first one defines, the second one can use:
+
+```html
+<script type="nim">
+  import bindweb
+  proc twice(x: int): int = 2 * x
+</script>
+
+<p>Some text between them.</p>
+
+<script type="nim">
+  display twice(21)
+</script>
+```
+
+To keep programs apart, give them different `env` attributes: `<script type="nim" env="demo">`. The live parts of the page belong to the first program.
+
+---
+
+# An editor for your page
+
+Let visitors change and run code, as on this page. Good for lessons, documentation and blogs.
+
+```html
+<script type="nim-editor" name="hello.nim">
+  import bindweb
+  display "Change me!"
+</script>
+```
+
+becomes this:
+
+```nim
+import bindweb
+display "Change me!"
+```
+
+The compiler is only loaded when someone presses **Run** for the first time.
+
+## A whole page in the editor
+
+When the code starts with `<`, it is a page: HTML with Nim in it. The result then appears in a frame of its own, so it cannot disturb the page around it. HTML does not allow a `</script>` inside a script, so this form uses an element, with the special characters escaped:
+
+```html
+<bindweb-editor name="counter.html"><pre>
+&lt;main nim-app>
+  &lt;button nim-click="n += 1">{{ n }}&lt;/button>
+&lt;/main>
+&lt;script type="nim">var n = 0&lt;/script>
+</pre></bindweb-editor>
+```
+
+Or load the code from a file: `<bindweb-editor src="counter.html"></bindweb-editor>`.
+
+## Options
+
+| Attribute | |
+|---|---|
+| `name="hello.nim"` | the title above the code |
+| `src="hello.nim"` | takes the code from a file |
+| `run` | runs at once, without a click |
+| `readonly` | the code can be run, but not changed |
+| `side` | the result stands beside the code. Give the element a height. |
+| `keep="lesson-1"` | changes are still there on the next visit |
+| `theme="dark"` | `light` or `dark`. Without it, the visitor's own choice counts. |
+| `sandbox="allow-scripts"` | for pages in the editor: shut the frame off from your web site. Use it for code that comes from other people. |
+
+## Keys
+
+| | |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>Enter</kbd> | run |
+| <kbd>Tab</kbd>, <kbd>Shift</kbd> <kbd>Tab</kbd> | indent the selected lines, or back |
+| <kbd>Ctrl</kbd> <kbd>/</kbd> | turn lines into comments, or back |
+| <kbd>Esc</kbd>, then <kbd>Tab</kbd> | leave the editor with the keyboard |
+
+## From JavaScript
+
+```js
+const editor = document.querySelector('bindweb-editor');
+editor.value = 'echo 1';                    // read or set the code
+await editor.run();
+editor.addEventListener('change', () => save(editor.value));
+```
+
+## Colours
+
+The editor, the terminal and the error box take their colours from CSS variables, which you can set for the whole page: `--bw-accent`, `--bw-ink`, `--bw-paper`, `--bw-soft`, `--bw-line`, `--bw-keyword`, `--bw-string`, `--bw-number`, `--bw-comment`, `--bw-type`. `--bw-editor-height` limits the height.
+
+---
+
+# Finding mistakes
+
+What the error box tells you, how to look inside a running program, and mistakes that happen to everyone.
+
+Everybody makes them. Run this:
+
+```nim
+import bindweb
+
+let price = 180
+let cups = 3
+display "Together: ", prise * cups
+```
+
+The box says what is wrong, what to try, and where. **Full message** shows the compiler's own words, which help when you search the web.
+
+## While the program runs
+
+Some mistakes only show up when the code runs. The box then names the line and how the program got there:
+
+```nim
+import bindweb
+
+let teas = @["Green", "Black"]
+
+proc third(): string =
+  teas[2]
+
+display third()
+```
+
+A handler that fails does not stop the rest of the page: the other buttons keep working.
+
+## Looking inside
+
+- `echo x` writes to the browser's console, or to the page's [terminal](docs: display). To open the console: <kbd>F12</kbd>, or <kbd>Cmd</kbd> <kbd>Option</kbd> <kbd>I</kbd> on a Mac.
+- `display x` shows lists and objects as tables.
+- `echo x.repr` shows how a value is built inside, `echo typeof(x)` its type.
+- `doAssert total > 0, "total must be positive"` stops with your message when something is not as you think.
+
+## Mistakes that happen to everyone
+
+| What you see | What it means |
+|---|---|
+| *Nim does not know the name `cuont`* | A typing mistake, or an `import` is missing. The box suggests both. |
+| *... cannot be changed* | It was made with `let`, or it is a plain `object` in a loop. Use `var`, or a `ref object`. |
+| *The result of ... is not used* | The proc gives something back. Use it, or write `discard` in front. |
+| *type mismatch* | A text where a number is needed, or the other way round: `parseInt(s)`, `$n`. |
+| *`{{ name }}` is only a text here* | `nim-app` is missing on an element around it. |
+| *Nothing on the page matches "#titel"* | The id is different, or the element comes later. |
+| *There is no entry 5 in the list* | Lists start at 0. The last entry is `list[^1]`. |
+| *await only works in async code* | Put `{.async.}` on the proc, or write `async:` in front of the block. |
+
+## Without a browser
+
+The command line tool checks a page or a folder and prints the same explanations:
+
+```sh
+node bindweb/cli.mjs check index.html
+node bindweb/cli.mjs check my-app --json     # for editors and AI agents
+```
+
+## When nothing happens at all
+
+- Is the folder `bindweb` where the script tag looks for it? The console shows a 404 if not.
+- Does the script tag say `type="nim"`?
+- Did you open the page with a double-click, and it wants to load `main.nim`? Then use a [web server](docs: start).
+- Does the web site forbid it? A strict Content-Security-Policy has to allow `'wasm-unsafe-eval'`, and `worker-src blob:` for the compiler. [More](docs: publish).
+
+## Release mode
+
+In the default mode, BindWeb adds what it needs to name lines, and that costs some speed. With `mode = "release"` in the [settings](docs: settings) programs are smaller, and loops full of calculations run up to 2.5 times as fast. In exchange, a mistake while running no longer says where it was.
+
+---
+
+# Finished pages
+
+One command turns your page into one that needs no compiler. It starts right away and works on any web server.
+
+```sh
+node bindweb/cli.mjs build my-app
+```
+
+makes a folder `build`:
+
+```txt
+build/
+  index.html             your page
+  index.4xk2p9ab.wasm    your program
+  bindweb-app.js         runs it (26 KB, or 11 KB compressed)
+  style.css ...          everything else from your folder
+```
+
+Copy the folder to any web server. Nothing in it has to run there: no Node, no Nim, no special settings.
+
+## One single file
+
+```sh
+node bindweb/cli.mjs build my-app --single
+```
+
+puts everything into one HTML file: the program, styles, pictures. You can open it with a double-click, send it by mail, or keep it on a USB stick. The to-do list from the examples is 65 KB this way.
+
+The [playground](playground.html) can do this too, with the button **Download finished page**. So you can make finished pages without installing anything.
+
+## What visitors get
+
+| | Page with compiler | Finished page |
+|---|---|---|
+| First visit | about 2.1 MB, then a few seconds of compiling | 35 to 75 KB for the examples here |
+| Later visits | starts at once | starts at once |
+| Someone can read the Nim code | yes | no |
+| You can change the page | with any text editor | build it again |
+
+Both are fine for the web. For lessons, tools for yourself and quick ideas, keep the compiler. For visitors, build.
+
+The programs of the examples have 70 to 220 KB, and about a third of that when your web server compresses them, as most do. [Binaryen](https://github.com/WebAssembly/binaryen) can make it 40% smaller: if you have it, add `--wasm-opt`.
+
+## Where to put it
+
+Any place for static files works: your own server, GitHub Pages, GitLab Pages, Cloudflare Pages, Netlify, Firebase Hosting, or a folder of your university's web space. For most of them you upload the folder `build` or name it as the *publish directory*.
+
+## Strict web sites
+
+A finished page needs no `eval` and no scripts inside the HTML. This Content-Security-Policy is enough:
+
+```txt
+default-src 'self'; script-src 'self' 'wasm-unsafe-eval'
+```
+
+Pages that compile in the browser also need `worker-src blob:`.
+
+## Search engines and first sight
+
+The parts of your page outside `nim-app` are normal HTML, visible at once. Of the live parts, the builder keeps everything that does not depend on the program: headings, labels, empty forms. So a page does not start blank.
+
+---
+
+# Offline, from a disk, on your own server
+
+BindWeb is a folder. Use it from a CDN, or copy it wherever you need it.
+
+## From a CDN
+
+One line, and no folder at all:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+```
+
+[jsDelivr](https://www.jsdelivr.com) is a free network that serves files from npm all over the world. `@0.1` means the newest version that starts with 0.1. Write the full number, `@0.1.0`, for a page that must never change. [unpkg](https://unpkg.com) works the same way: `https://unpkg.com/bindweb@0.1`.
+
+Everything below is about using your own copy instead.
+
+## What is in the folder
+
+
+
+For writing pages you need `bindweb.js` and `toolchain`. All of it is in the [download](bindweb.zip). With your own copy, BindWeb never loads anything from other servers by itself.
+
+## Without the internet
+
+Put the folder `bindweb` next to your page. That is all, there is nothing that needs the network.
+
+What does need it are things *you* ask for: packages from GitHub, JavaScript libraries from a CDN, data from a service. For the first two, build a [finished page](docs: publish), which takes the packages along, and download JavaScript libraries into your folder.
+
+## From a disk or USB stick
+
+Double-click the page. Two limits come from the browser, not from BindWeb:
+
+- The page cannot read other files. Keep the Nim code in the page itself, or build a finished page with `--single`.
+- `fetch` to other web sites may be refused.
+
+## One file instead of a folder
+
+`bindweb.standalone.js` holds everything: compiler, library, runtime. It is about 3 MB.
+
+```html
+<script src="bindweb.standalone.js"></script>
+```
+
+## From another server
+
+A page can use a `bindweb` folder that is somewhere else, for example one for your whole company or school:
+
+```html
+<script src="https://tools.example.org/bindweb/bindweb.js"></script>
+```
+
+That server has to allow it with one header for the folder: `Access-Control-Allow-Origin: *`.
+
+## For a school or a workshop
+
+Copy the whole [documentation](bindweb.zip) folder to a computer in the room, or to every computer. It includes the compiler, all examples and the playground, and works without the internet.
+
+## Which browsers
+
+BindWeb is tested with the current Chrome, Firefox and Safari engines, and works on phones and tablets.
+
+[Finished pages](docs: publish) also run in older browsers, from about 2023 on: Chrome and Edge 111, Safari 16.4, Firefox 113. *Compiling* asks more of a browser. Chrome and Edge need version 124 or newer for it, from April 2024.
+
+## Updates
+
+Replace the folder. Pages compile themselves again when BindWeb is new. Finished pages do not change until you build them again.
+
+---
+
+# How it works
+
+What happens between a Nim script in a page and a program that runs, and why it is quick enough to use.
+
+## The short version
+
+```txt
+<script type="nim">
+   ↓  Nim compiler
+C code
+   ↓  C compiler
+WebAssembly, which runs in your page
+```
+
+All of this happens in your browser. Nim normally turns programs into C and leaves the rest to a C compiler. BindWeb does the same, only that both compilers are WebAssembly programs themselves and run in the page, in a thread of their own.
+
+PyScript brings an *interpreter* for Python into the browser, which has to be there every time a page opens. BindWeb brings a *compiler*. Its result is a small program that runs without it.
+
+## Why it does not take long
+
+A Nim compiler starts by reading and checking its own standard library, which takes most of the time of a small program. BindWeb does this once per visit and then takes a copy of the compiler's whole memory. For every later compile it puts that copy back and only looks at *your* code.
+
+| Roughly, on a computer of today | |
+|---|---|
+| getting the compiler, once | 2.1 MB |
+| first compile | 2 to 4 seconds |
+| after a change | 0.1 to 0.5 seconds |
+| the same page again | no compiling at all |
+
+Compiled programs are kept in the browser (IndexedDB), under a fingerprint of the code, the settings and the version of BindWeb. That is why the compiler is not even loaded when nothing changed.
+
+## One program per page
+
+All scripts of a page are put together in one Nim program, in order. Then BindWeb adds the code from your HTML: every `nim-click` becomes a small proc, every `nim-app` a proc that draws it. So the compiler checks the names and types in your HTML just like the rest, and a mistake in `{{ totla }}` is found before the page starts.
+
+## Talking to JavaScript
+
+A program in WebAssembly cannot touch the page directly. It can only call functions that it was given, with numbers. BindWeb gives it about fifteen: get a property, set one, call a function, and so on.
+
+JavaScript objects stay in a table on the JavaScript side. Nim holds their numbers, and counts how often. When the last Nim variable that holds an object is gone, the table lets go of it too. You see none of this: `window.document.title` looks like an ordinary value.
+
+## Live views
+
+A live view is a proc that describes what the page should look like. After every turn (a click, a timer, an answer from a server) BindWeb runs it again, compares the new description with the page and changes what differs. Elements stay the same elements, so the cursor, the focus and half-typed text survive.
+
+There is no hidden bookkeeping about which variable belongs to which part of the page. That keeps the rules simple: change any variable in any way, the view follows. Drawing again costs well below a millisecond for normal pages. For a list with many thousands of rows, show only a part of it.
+
+## A small change to Nim
+
+In plain Nim, closures made in a loop share the loop's variables. In a page that would mean that ten buttons made in a loop all do what the last one does. BindWeb's edition of the compiler gives every turn of a loop its own variables when the body makes closures, as modern JavaScript does.
+
+## Memory
+
+Nim frees memory by itself, by counting references (`--mm:orc`), without pauses. A program starts with about 1 MB and grows when it needs more.
+
+## What it is made of
+
+- [Nim](https://nim-lang.org) 2.0.14, compiled to WebAssembly
+- `wcc` from the project [xcc](https://github.com/tyfkda/xcc), a small C compiler that makes WebAssembly
+- the C library [wasi-libc](https://github.com/WebAssembly/wasi-libc), without what a page never needs
+- BindWeb's own library and runtime
+
+Everything is free software. The licences are in the folder `licenses` of the download.
+
+---
+
+# What is different in a page
+
+Where Nim in a page is not the same as Nim on a computer, and what to do about it.
+
+## A page is not a computer
+
+| Not there | Instead |
+|---|---|
+| Threads | `async` and `await` for waiting. Long calculations block the page, so give it a break with `await nextFrame()`. |
+| Sockets, servers, `httpclient` | [`fetch` and `connect`](docs: servers) |
+| The visitor's files | [`openFile` and `saveFile`](docs: data). Files in memory work as usual. |
+| Other programs, `osproc` | nothing: a page may not start programs |
+| C libraries, `{.compile.}`, `dynlib` | JavaScript libraries, see [JavaScript](docs: javascript) |
+| Assembler | nothing |
+
+## Numbers
+
+`int` has 32 bits in a page: whole numbers up to 2,147,483,647. Beyond that, Nim raises an `OverflowDefect` instead of counting wrong. Use `int64` for larger ones, and `float` for amounts that come from JavaScript.
+
+## Endless loops
+
+`while true:` without a way out freezes the tab, as it does in JavaScript. Close the tab. Your code in the playground is still there when you come back.
+
+## Loops and closures
+
+Every turn of a loop has its own variables, so handlers made in a loop each remember their own. In plain Nim they would share them. Loops that contain `yield` or `await` follow plain Nim. Copy the value first there: `let mine = item`, inside a proc of its own.
+
+## Starting and ending
+
+A script runs from top to bottom, once. Afterwards the program stays there and waits for events. Destructors of global variables do not run when the page closes.
+
+## Speed
+
+Programs in WebAssembly run at a good part of the speed of native ones, and much faster than interpreted Python: the [Mandelbrot example](examples/mandelbrot.html) colours 345,600 points with up to 80 steps each in well below a second. What costs time are calls from Nim to JavaScript. Do the calculation in Nim, and hand the result over in one piece.
+
+For the last bit of speed, `nim js` or a native compiler may do better. BindWeb's C compiler is small and quick, but does not optimise as hard as the big ones.
+
+## Size
+
+A finished page sends 11 KB for the runtime plus your program, 20 to 60 KB for the examples here. That is small for an app, and a lot for a page that only makes a menu open. JavaScript is the better choice there.
+
+## Privacy
+
+Code, data and storage stay in the visitor's browser. BindWeb sends nothing anywhere and loads nothing from other servers unless your page asks for it.
+
+But remember that everything in a page can be seen by its visitors, also in a finished one. Never put passwords or secret keys into it.
+
+---
+
+# Coming from PyScript
+
+The idea is the same: a language you like, in a script tag. This page puts both side by side.
+
+| | PyScript | BindWeb |
+|---|---|---|
+| Language | Python | Nim |
+| In the page | an interpreter (Pyodide or MicroPython) | a compiler. Its result runs alone. |
+| First visit | several MB, with Pyodide more than 10 | about 2.1 MB |
+| A finished page | needs the interpreter | 35 to 75 KB for the examples here |
+| Speed of calculations | that of Python, NumPy is fast | that of compiled code |
+| Mistakes in names and types | found when the line runs | found before the page starts |
+| Libraries | much of the Python world, NumPy, pandas | Nim's standard library, pure Nim packages, all of JavaScript |
+| Code in workers | yes | not yet |
+
+If you need NumPy, pandas or Matplotlib, PyScript is the right tool. If you want an app that starts quickly and stays small, try Nim.
+
+## The same things, written
+
+| PyScript | BindWeb |
+|---|---|
+| `<script type="py">` | `<script type="nim">` |
+| `<script type="py" src="main.py">` | `<script type="nim" src="main.nim">` |
+| `<script type="py" terminal>` | `<script type="nim" terminal>` |
+| `<script type="py-editor">` | `<script type="nim-editor">` |
+| `<py-config>` | `<script type="nim-config">` |
+| `from pyscript import web, when` | `import bindweb` |
+| `web.page["#out"].textContent = "hi"` | `page["#out"].text = "hi"` |
+| `web.page.find(".item")` | `page.find(".item")` |
+| `web.div("text", id="a")` | `html.div("text", id = "a")` |
+| `page.append(x)` | `page.append x` |
+| `el.classes.add("big")` | `el.classes.add "big"` |
+| `el.style["color"] = "red"` | `el.style["color"] = "red"` |
+| `@when("click", "#go")` over `def go(event):` | `onClick "#go":` and the code |
+| `<button py-click="go">` | `<button nim-click="go">` |
+| `display(x, target="out")` | `display x, target = "#out"` |
+| `await fetch(url).json()` | `await fetch(url).json(MyType)` |
+| `await asyncio.sleep(1)` | `await sleep(1)` |
+| `from pyscript import window` | `window` is there |
+| `window.Date.new()` | the same |
+| `from pyscript.js_modules import x` | `jsModule("x")` |
+| `ffi.create_proxy(f)` | not needed |
+| `ffi.to_js({"a": 1})` | `(a: 1)` |
+| `store = await storage("name")` | `remember variable`, or `storage` |
+| `packages = ["numpy"]` | `packages = ["user/repo@version"]` |
+
+## What PyScript has no word for
+
+- Live views: `{{ count }}`, `nim-if`, `nim-for`, `nim-model` in HTML, and `ui:` in Nim. You change variables, the page follows.
+- `bindweb build` makes a page that needs no compiler and no BindWeb folder.
+- `remember todos` keeps a variable for the next visit.
+
+For the language itself, [Nim in ten minutes](docs: nim) has a table for people who know Python.
+
+---
+
+# Questions and answers
+
+Short answers to what people ask first.
+
+## Do I have to install Nim?
+
+No. The compiler comes with BindWeb and runs in the browser. The command line tool uses the same one.
+
+## Do I need a server?
+
+For showing pages, any place for files is enough. For writing them, a double-click works as long as the code is inside the page. When a page loads other files, use `bindweb serve`.
+
+## Why does nothing happen for a few seconds the first time?
+
+The browser gets the compiler (2.1 MB) and starts it. A small note at the bottom of the page shows how far it is. The next time the page starts at once. For visitors, [build the page](docs: publish).
+
+## Can people see my code?
+
+In a page with the compiler, yes, as with JavaScript. In a finished page they only get the compiled program. That is hard to read, but it is not a safe for secrets.
+
+## Can I use React, Vue, Tailwind, a map, a chart library?
+
+Style sheets like Tailwind or Bootstrap: yes, they only care about classes. Libraries that draw into an element they get, like maps, charts and editors: yes, through [JavaScript](docs: javascript). Give them an element outside of `nim-app`, so that both do not change the same place. React and Vue do the same job as live views, so there is no reason to mix them.
+
+## Does it work on phones and tablets?
+
+Yes, also the compiler. An older phone takes a few seconds longer the first time.
+
+## How do I stop a page from flickering before the program runs?
+
+Live parts stay in place and only show what is fixed until the program is there. If you hide things yourself, do it in CSS and not in Nim, because CSS is there earlier.
+
+## Can several people use the same data?
+
+Not by itself: `remember` and `storage` belong to one browser. Use a service or a server of your own and talk to it with [`fetch`](docs: servers).
+
+## Can I use BindWeb with an AI assistant?
+
+Yes. Give it the file [llms-full.txt](llms-full.txt), which holds this whole documentation as plain text. `bindweb check --json` tells the assistant what is wrong with its code.
+
+## How is this different from `nim js`?
+
+`nim js` turns Nim into JavaScript. It needs an installed compiler and a build step, and parts of the standard library behave differently there. BindWeb compiles through C to WebAssembly, needs no installation, and comes with a library for pages. If you already have a project with `nim js` and like it, there is no need to move.
+
+## And from the BindWeb IDE?
+
+The IDE is a place to work: files, a designer, an assistant. BindWeb for HTML is a script tag for any page, without the IDE. They share the idea and parts of the compiler, but not the library: programs are written differently.
+
+## May I use it for work?
+
+Yes. BindWeb has the MIT licence, and so does Nim. The C library and compiler inside it are free as well.
+
+## Something is wrong with BindWeb itself. What now?
+
+`bindweb.clearCache()` in the browser's console throws away kept programs, which rules out one cause. If the error box says that the *C compiler* could not finish, it is a gap in BindWeb and not your fault: the smallest page that shows it helps most to repair it.
+
+---
+
+# Cheat sheet
+
+The things you look up most often, on one page.
+
+## The page
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="bindweb/bindweb.js"></script>      <!-- or your own copy -->
+
+<script type="nim"> ... </script>
+<script type="nim" src="main.nim"></script>
+<script type="nim" terminal> ... </script>
+<script type="nim" target="out"> ... </script>
+<script type="nim-config"> packages = [] </script>
+<script type="nim-editor"> ... </script>
+```
+
+## Live HTML
+
+```html
+<main nim-app>
+  {{ value }}
+  <p nim-if="n > 5">many</p> <p nim-elif="n > 0">some</p> <p nim-else>none</p>
+  <li nim-for="t in todos">{{ t.text }}</li>
+  <li nim-for="i, t in todos" nim-key="t.id">
+  <input nim-model="name">
+  <a nim-href="link" nim-class="on: open, big: n > 9" nim-style="color: tint">
+  <button nim-click="n += 1" nim-disabled="busy">
+  <form nim-submit="save"> <input nim-keydown.enter="add">
+</main>
+```
+
+## Elements
+
+```nim
+page["#id"]   page[".class"]   page.find("li")   "#id" in page
+el.text = "x"   el.value   el.number   el.checked   el.innerHtml
+el.classes.add "a"   el.classes.toggle "a"   "a" in el.classes
+el.style.color = "red"   el.attrs["href"]   el.data["user-id"]
+el.show   el.hide   el.focus   el.remove   el.clear
+el.add x, y   el.prepend x   el.before x   el.after x   el.replace x
+el.parent   el.children   el.next   el.previous   el.closest("form")
+```
+
+## Making elements
+
+```nim
+html.p("text", class = "big", on_click = go())
+html.div(id = "card"):
+  h2 "Title"
+  if ok: p "yes"
+page["#menu"].build:
+  for m in menu: li m
+```
+
+## Live view in Nim
+
+```nim
+ui "#app":
+  h2 "Count ", count
+  input(model = name)
+  button("+", on_click = count += 1)
+```
+
+## Events and time
+
+```nim
+onClick "#a": ...          onInput "#a": ...        onChange "#a": ...
+onSubmit "#f": ...         onKey "Enter", "#a": ... onKey "ctrl+s": ...
+whenever "pointermove", "#a": ...                   whenever "resize", window: ...
+event.key  event.value  event.x  event.preventDefault()  this
+every 0.5: ...    after 3: ...    eachFrame: x += speed * dt
+let t = every(1): ...      t.stop()
+emit "saved", data         whenever "saved": event.detail
+```
+
+## Waiting and servers
+
+```nim
+proc load() {.async.} =
+  await sleep(0.5)
+  let user = await fetch("/api/me").json(User)
+  let saved = await fetch("/api/notes", body = note)
+async: await load()
+let all = await gather(@[a(), b()])
+```
+
+## Showing, asking, keeping
+
+```nim
+display x          display x, target = "#out", append = false
+echo x             let name = await ask("Name? ")
+remember todos     storage["a"] = "b"     storage.get("a", "")
+let f = await openFile(".csv")            saveFile "a.txt", text
+```
+
+## JavaScript
+
+```nim
+window.alert "hi"             window.Date.new()
+v.to(int)  v.to(string)       v.to(MyType)      toJs(x)
+f(1, (width: 3))              list.map(proc (x: int): int = x * 2)
+jsModule("chart")             await jsImport("https://...")      jsEval("1 + 1")
+```
+
+## Command line
+
+```sh
+node bindweb/cli.mjs new my-app
+node bindweb/cli.mjs serve my-app
+node bindweb/cli.mjs check my-app
+node bindweb/cli.mjs build my-app --single
+```
+
+---
+
+# HTML attributes
+
+Every `nim-` attribute, and exactly what it does.
+
+Attributes for events work everywhere on the page. All others, and `{{ }}`, work inside an element with `nim-app`.
+
+## Showing
+
+**`{{ expression }}`** in text shows a value. Text is always shown as it is; code only when the value is of type `Html`. An `Element` is put in place. In an attribute without `nim-`, `{{ }}` puts the value into the text: `class="row {{ kind }}"`.
+
+**`nim-text="x"`** fills the element with a value, **`nim-html="code"`** with HTML code. Never use the second one with text from visitors.
+
+## Structure
+
+**`nim-if="condition"`**, **`nim-elif="condition"`**, **`nim-else`** put an element on the page or not. They must follow each other directly.
+
+**`nim-for="item in items"`** repeats an element. Everything that Nim's `for` can loop over works: lists, `0 ..< 10`, tables with `key, value in table`, lists with the position as `i, item in items`, your own iterators, and enum types. `nim-for` and `nim-if` on the same element: the loop is outside, the condition is checked for every item.
+
+**`nim-key="item.id"`** tells the items of a loop apart when their order changes. Without it, the first row stays the first row and gets new contents. Usually that is fine.
+
+**`<template nim-for="...">`** repeats what is inside without an element around it.
+
+**`nim-show="condition"`** hides the element with the attribute `hidden`. It stays on the page.
+
+## Looks
+
+**`nim-class="name: condition, other: condition"`** adds classes. Without a colon it is one expression, a text with names or a list: `nim-class="size & &quot; row&quot;"`.
+
+**`nim-style="width: value, color: value"`** sets style rules. Without a colon it is one text with all rules.
+
+The normal `class` and `style` stay beside them.
+
+## Inputs
+
+**`nim-model="variable"`** ties an input, textarea or select to a variable:
+
+| Type of the variable | |
+|---|---|
+| `string` | the text |
+| whole numbers, `float` | the number, 0 when the field is empty |
+| `bool` | whether a checkbox is on |
+| enum | the value with this name, for a select or radio buttons |
+
+For radio buttons, give every button its `value` and the same `nim-model`.
+
+## Attributes with a value
+
+`nim-` in front of the name of any normal attribute sets it from an expression: `nim-href`, `nim-src`, `nim-title`, `nim-value`, `nim-disabled`, `nim-hidden`, `nim-width`, `nim-aria-label`, `nim-data-id`. With a `bool`, the attribute is there or not.
+
+A few names, like `command`, belong to an attribute and an event. `nim-attr-command` always means the attribute, `nim-on-command` always the event.
+
+## Events
+
+**`nim-click="code"`**, and the same with every other event of the browser: `nim-input`, `nim-change`, `nim-submit`, `nim-keydown`, `nim-pointerdown`, `nim-dblclick`, `nim-focus` ... For events of your own, write `on` in between: `nim-on-saved`.
+
+The code is one of these:
+
+- the name of a proc: `nim-click="save"`. It may take the event, and the element.
+- any code: `nim-click="items.delete i"`, `nim-click="open = not open"`
+- several steps: `nim-click="add(); text = &quot;&quot;"`
+
+`event` and `this` are there. The code may use `await`.
+
+After dots:
+
+| | |
+|---|---|
+| `.enter`, `.escape`, `.tab`, `.space`, `.up`, `.down`, `.left`, `.right`, `.a`, `.ctrl+s` | only for this key |
+| `.prevent` | not what the browser would do. For `nim-submit` this is always so. |
+| `.stop` | the elements around are not told |
+| `.once` | only the first time |
+| `.self` | only when the event is about this element itself |
+| `.window` | listen on the window: `nim-keydown.window.escape="close"` |
+
+## Elements that come later
+
+Outside of live parts, `nim-click` also works on elements that your program adds later, as long as the same code was somewhere on the page when it was compiled. For new elements it is simpler to give them a handler in Nim: `html.button("x", on_click = ...)`.
+
+---
+
+# Scripts and the JavaScript side
+
+The attributes of the script tags, the events of a starting page, and what `window.bindweb` offers to JavaScript.
+
+## The loader
+
+`<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>`, or `<script src="bindweb/bindweb.js"></script>` with your own copy, starts everything. It may stand in the head or at the end of the page, with `defer` or without. It finds the compiler by itself: next to it, in the folder `toolchain`.
+
+## `<script type="nim">`
+
+| Attribute | |
+|---|---|
+| `src="main.nim"` | code from a file |
+| `target="out"` | where `display` and `ui:` show things: an id or a selector |
+| `terminal` | `echo` writes into a terminal on the page |
+| `config="page.toml"` | settings for the program of this script, from a file or as JSON |
+| `env="name"` | scripts with the same name belong together; others are programs of their own |
+
+`text/nim` works as a type too.
+
+## `<script type="nim-config">`
+
+[Settings](docs: settings) for all programs of the page, as TOML or JSON, also with `src`.
+
+## `<script type="nim-editor">` and `<bindweb-editor>`
+
+See [the editor](docs: editor).
+
+## While a page starts
+
+The element `<html>` gets `data-bindweb="ready"` when all programs run, or `data-bindweb="error"`. You can use that in CSS:
+
+```css
+html:not([data-bindweb="ready"]) .needs-nim { opacity: .4; }
+```
+
+Events on `document`:
+
+| | |
+|---|---|
+| `bindweb:progress` | `detail.stage` is `download`, `start`, `compile` or `done`; while loading there are `loaded` and `total` |
+| `bindweb:ready` | everything has started, or tried to: `detail.ok` |
+| `bindweb:error` | `detail.title`, `hint`, `place`, `details` |
+
+## `window.bindweb`
+
+**`bindweb.ready`** is a promise that is done when the page has started. **`bindweb.version`** is the version.
+
+**`bindweb.run(code, options)`** compiles and runs Nim code and gives back a program:
+
+| Option | |
+|---|---|
+| `target` | an element, an id or a selector for `display` |
+| `terminal` | `true`, or a `<bindweb-terminal>` element, for `echo` |
+| `errors` | an element for the error box |
+| `config` | settings, as an object |
+| `name` | a name for messages |
+
+`program.ok` tells whether it started, `program.report` what went wrong, and `program.stop()` ends it with all handlers, timers and views.
+
+**`bindweb.compile(code, options)`** only compiles and gives back `{ ok, wasm, report }`. Good for checking code: `report` says what is wrong, with `title`, `hint` and `place`. Options: `name` and `config`.
+
+**`bindweb.build(html, options)`** turns a page, given as text, into one that needs no compiler. The answer has `html`, and `remote`, a list of addresses that the page still loads from elsewhere. A mistake in the code makes the promise fail, with the explanation in `error.report`.
+
+**`bindweb.clearCache()`** forgets all compiled programs in this browser.
+
+---
+
+# The command line tool
+
+`new`, `serve`, `check` and `build`, in one file that needs only Node.
+
+`cli.mjs` is part of the `bindweb` folder. It needs [Node](https://nodejs.org) 18 or newer, and neither Nim nor a C compiler.
+
+```sh
+node bindweb/cli.mjs help
+```
+
+To save typing, make a short name for it: `alias bindweb="node ~/bindweb/cli.mjs"`.
+
+## new
+
+```sh
+bindweb new my-app
+```
+
+Makes a folder with a small to-do app: `index.html`, `main.nim`, `style.css`, and a copy of what a page needs of BindWeb.
+
+## serve
+
+```sh
+bindweb serve my-app
+bindweb serve my-app --port 9000 --host 0.0.0.0
+```
+
+A web server for your own computer. Pages reload when you save a file. With `--host 0.0.0.0`, phones and tablets in the same network can open the page too; the tool prints the address.
+
+## check
+
+```sh
+bindweb check                # every page in this folder
+bindweb check index.html
+bindweb check helpers.nim
+bindweb check my-app --json
+```
+
+Compiles without writing anything and explains mistakes. The exit code is 1 when there are any, so it fits into scripts. With `--json` the answer is data:
+
+```json
+{
+  "ok": false,
+  "checked": 1,
+  "problems": [
+    { "file": "index.html", "line": 14, "column": 6,
+      "title": "Nim does not know the name `cuont`.", "hint": "Did you mean `count`?" }
+  ]
+}
+```
+
+## build
+
+```sh
+bindweb build my-app               # to the folder build
+bindweb build my-app -o public
+bindweb build index.html --single  # one HTML file with everything inside
+```
+
+| | |
+|---|---|
+| `-o`, `--out` | the folder for the result |
+| `--single` | one file per page |
+| `--debug` | keeps line numbers for error messages |
+| `--wasm-opt` | makes programs smaller with Binaryen's `wasm-opt`, if you have it |
+
+A folder is taken over whole: pages with Nim are built, everything else is copied, Nim source files stay behind. More in [Finished pages](docs: publish).
+
+---
+
+# Every name in the library
+
+### bindweb/dom
+
+```nim
+type Element = object
+  js*: JsValue ## The JavaScript object behind it, for anything this module does not have:
+      ## `el.js.scrollTop = 0`.
+  ## One element of the page. Copies refer to the same element.
+type Page = object
+  ## The type of page.
+type ClassList = object
+  ## An element's classes, see classes.
+type Style = object
+  ## An element's own style, see style.
+type Attrs = object
+  ## An element's attributes, see attrs.
+type Data = object
+  ## An element's data- attributes, see data.
+type Html = distinct string
+  ## Text that is HTML code. Plain strings are always shown as they are, so nothing a visitor types can become part of the page by accident.
+type Rect = object
+  x*, y*, width*, height*: float
+  ## Where an element is in the window, in pixels.
+const page
+  ## The page this program runs in.
+proc element(v: JsValue): Element
+  ## A JavaScript element as an Element.
+proc isNone(el: Element): bool
+  ## Whether there is no element here.
+proc `$`(el: Element): string
+proc `$`(c: ClassList): string
+  ## The element's opening tag, for messages: <button id="save">.
+proc `[]`(p: Page; selector: string): Element
+proc `[]`(el: Element; selector: string): Element
+proc `[]`(s: Style; name: string): string
+proc `[]`(a: Attrs; name: string): string
+proc `[]`(d: Data; name: string): string
+  ## The first element that matches a CSS selector. A plain name is an id, or else a tag: page["total"] is page["#total"], page["h1"] the first heading. Raises JsError when nothing matches. The first match inside this element
+proc find(p: Page; selector: string): seq[Element]
+proc find(el: Element; selector: string): seq[Element]
+  ## All elements that match a CSS selector, in the order of the page. All matches inside this element.
+proc contains(p: Page; selector: string): bool
+proc contains(el: Element; selector: string): bool
+proc contains(c: ClassList; name: string): bool
+proc contains(s: Style; name: string): bool
+proc contains(a: Attrs; name: string): bool
+proc contains(d: Data; name: string): bool
+  ## Whether anything matches: if "#total" in page: ...
+proc matches(el: Element; selector: string): bool
+  ## Whether this element itself matches a selector.
+proc closest(el: Element; selector: string): Element
+  ## This element or the nearest one around it that matches. Check isNone.
+proc parent(el: Element): Element
+  ## The element around this one.
+proc children(el: Element): seq[Element]
+  ## The elements directly inside this one.
+proc next(el: Element): Element
+  ## The element after this one, with the same parent. Check isNone.
+proc previous(el: Element): Element
+  ## The element before this one, with the same parent. Check isNone.
+proc newElement(tag: string): Element
+  ## A new element that is not on the page yet. There is a shorter way: html.h1("Hello", class = "big").
+proc newText(text: string): JsValue
+  ## A piece of text as a node of the page.
+proc nodeOf(x: Element): JsValue
+proc nodeOf(x: JsValue): JsValue
+proc nodeOf(x: string): JsValue
+proc nodeOf(x: SomeNumber | bool | char | enum | set | tuple | object): JsValue
+proc nodeOf(x: Html): JsValue
+proc nodeOf[T](list: openArray[T]): JsValue
+  ## What can be inside an element: another element, text, a number, Html, or a list of these. For the library's own modules.
+proc append(el: Element; children: varargs[JsValue, nodeOf])
+proc append(p: Page; children: varargs[JsValue, nodeOf])
+  ## Put one or more things at the end of an element: elements, text, numbers, Html or lists of these. page["#list"].append(html.li("milk"), "or tea") Put something at the end of the page.
+proc add(el: Element; children: varargs[JsValue, nodeOf])
+proc add(c: ClassList; names: varargs[string])
+  ## The same as append, with the name that Nim's lists use.
+proc prepend(el: Element; child: Element | string)
+  ## Put something at the start of an element.
+proc before(el: Element; other: Element | string)
+  ## Put something in front of this element.
+proc after(el: Element; other: Element | string)
+  ## Put something behind this element.
+proc replace(el: Element; other: Element | string)
+  ## Put something in the place of this element.
+proc remove(el: Element)
+proc remove(c: ClassList; names: varargs[string])
+proc remove(all: openArray[Element])
+  ## Take the element off the page.
+proc clear(el: Element)
+  ## Remove everything inside the element.
+proc clone(el: Element; deep = true): Element
+  ## A copy of the element, with everything inside it.
+proc text(el: Element): string
+proc text=(el: Element; value: string)
+proc text=(el: Element; value: SomeNumber | bool | char)
+  ## The text inside the element, without tags.
+proc innerHtml(el: Element): string
+proc innerHtml=(el: Element; code: string)
+  ## The HTML code inside the element. Replace what is inside by HTML code. Never use this with text from a visitor or a server you do not trust; use text for that.
+proc value(el: Element): string
+proc value=(el: Element; value: string)
+proc value=(el: Element; value: SomeNumber)
+  ## What is typed or chosen in an input, textarea or select.
+proc number(el: Element): float
+  ## The number typed into an input, 0 when it is empty or not a number.
+proc checked(el: Element): bool
+proc checked=(el: Element; on: bool)
+  ## Whether a checkbox or radio button is on.
+proc id(el: Element): string
+proc id=(el: Element; value: string)
+  ## The element's id.
+proc title(el: Element): string
+proc title=(el: Element; value: string)
+proc title(p: Page): string
+proc title=(p: Page; value: string)
+  ## The text that appears when the mouse rests on the element; for `page`, the title in the browser's tab.
+proc href(el: Element): string
+proc href=(el: Element; value: string)
+  ## Where a link goes.
+proc src(el: Element): string
+proc src=(el: Element; value: string)
+  ## The address of a picture, video or frame.
+proc placeholder(el: Element): string
+proc placeholder=(el: Element; value: string)
+  ## The grey text in an empty input.
+proc name(el: Element): string
+proc name=(el: Element; value: string)
+  ## The name of an input in its form.
+proc hidden(el: Element): bool
+proc hidden=(el: Element; on: bool)
+  ## Whether the element is hidden. See also `show` and `hide`.
+proc disabled(el: Element): bool
+proc disabled=(el: Element; on: bool)
+  ## Whether a button or input takes no input.
+proc draggable(el: Element): bool
+proc draggable=(el: Element; on: bool)
+  ## Whether the element can be dragged.
+proc tagName(el: Element): string
+  ## The tag's name in small letters: "div", "button".
+proc rect(el: Element): Rect
+  ## Position and size in the window, in pixels.
+proc show(el: Element)
+proc show(all: openArray[Element])
+  ## Make a hidden element visible.
+proc hide(el: Element)
+proc hide(all: openArray[Element])
+  ## Hide the element; it stays in the page.
+proc focus(el: Element)
+  ## Put the cursor (the keyboard) in this element.
+proc blur(el: Element)
+  ## Take the cursor away.
+proc click(el: Element)
+  ## Act as if the element was clicked.
+proc selectText(el: Element)
+  ## Select the text in an input.
+proc scrollIntoView(el: Element; smooth = true)
+  ## Scroll the page until the element can be seen.
+proc classes(el: Element): ClassList
+proc classes=(el: Element; names: string)
+proc classes=(el: Element; names: openArray[string])
+  ## The element's classes. They work like a set: el.classes.add "big", if "big" in el.classes: ....
+proc toggle(c: ClassList; name: string): bool {.discardable.}
+proc toggle(c: ClassList; name: string; on: bool)
+  ## Add the class if it is missing, remove it if it is there. Gives back whether it is there now. Add the class when on is true, remove it when it is false.
+proc len(c: ClassList): int
+  ## How many there are.
+iterator items(c: ClassList): string
+  ## All of them, for a loop.
+proc cssName(name: string): string
+  ## fontSize and font_size are both font-size in CSS.
+proc style(el: Element): Style
+  ## The element's own style: el.style["color"] = "red", or el.style.color = "red".
+proc `[]=`(s: Style; name, value: string)
+proc `[]=`(s: Style; name: string; value: SomeNumber)
+proc `[]=`(a: Attrs; name, value: string)
+proc `[]=`(d: Data; name, value: string)
+proc `[]=`(d: Data; name: string; value: SomeNumber | bool)
+  ## Set one rule. An empty value removes it.
+proc del(s: Style; name: string)
+proc del(a: Attrs; name: string)
+  ## Remove an entry.
+template `.`(s: Style; name: untyped): string
+  ## A rule of an element's own style: `el.style.color`.
+template `.=`(s: Style; name, value: untyped)
+  ## Set a rule: `el.style.color = "red"`.
+proc attrs(el: Element): Attrs
+  ## The attributes as they are written in HTML: el.attrs["href"].
+proc data(el: Element): Data
+  ## The data- attributes: el.data["user-id"] is data-user-id.
+proc body(p: Page): Element
+  ## The ` ` of the page.
+proc head(p: Page): Element
+  ## The ` ` of the page.
+proc url(p: Page): string
+  ## The page's address.
+proc go(p: Page; url: string)
+  ## Go to another address.
+proc query(p: Page; name: string; default = ""): string
+  ## A value from the address: for page.html?name=Ada, page.query("name") is "Ada".
+proc addStyle(p: Page; css: string)
+  ## Add CSS rules to the page.
+proc addClass(all: openArray[Element]; name: string)
+  ## Add a class to every element of a list.
+proc removeClass(all: openArray[Element]; name: string)
+  ## Remove a class from every element of a list.
+```
+
+### bindweb/events
+
+```nim
+type Event = object
+  js*: JsValue
+  ## What happened. js is the browser's own event object, with everything this module does not name: event.js.touches.
+type Listener = object
+  ## A running handler, see whenever. stop ends it.
+type Timer = object
+  ## A running timer, see every. stop ends it.
+proc name(e: Event): string
+  ## The kind of event: "click", "input", ...
+proc target(e: Event): Element
+  ## The innermost element the event came from. this is the element you asked for.
+proc value(e: Event): string
+  ## What is now in the input the event came from.
+proc key(e: Event): string
+  ## The key: "a", "Enter", "Escape", "ArrowLeft", ...
+proc x(e: Event): float
+  ## Horizontal position in the window, in pixels.
+proc y(e: Event): float
+  ## Vertical position in the window, in pixels.
+proc offsetX(e: Event): float
+  ## Horizontal position inside the element.
+proc offsetY(e: Event): float
+  ## Vertical position inside the element.
+proc button(e: Event): int
+  ## The mouse button: 0 left, 1 middle, 2 right.
+proc ctrl(e: Event): bool
+  ## Whether Ctrl is held down.
+proc shift(e: Event): bool
+  ## Whether Shift is held down.
+proc alt(e: Event): bool
+  ## Whether Alt (Option) is held down.
+proc meta(e: Event): bool
+  ## The Command key on a Mac, the Windows key elsewhere.
+proc detail(e: Event): JsValue
+  ## What emit sent along.
+proc preventDefault(e: Event)
+  ## Do not do what the browser usually does: send the form, follow the link.
+proc stopPropagation(e: Event)
+  ## Do not tell the elements around this one.
+proc stop(l: Listener)
+proc stop(t: Timer)
+  ## End a handler: let l = onClick("#a", save), later l.stop(). End a timer: let t = every(1.0, tick), later t.stop().
+macro whenever(kind: string; args: varargs[untyped]): untyped
+  ## Run code when something happens. Works for every event a browser has, and for your own (see emit). whenever "dblclick", "#photo": zoom() # an element, by selector whenever "scroll", panel: update() # an element you have 
+macro onClick(args: varargs[untyped]): untyped
+  ## Run code when an element is clicked or tapped: onClick "#save": save(). As a pragma: proc save() {.onClick: "#save".} = .... Takes the same options as whenever.
+macro onInput(args: varargs[untyped]): untyped
+  ## Run code each time the text in an input changes: onInput "#name": echo event.value.
+macro onChange(args: varargs[untyped]): untyped
+  ## Run code when a value is chosen or finished: a select, a checkbox, a text field that is left.
+macro onSubmit(args: varargs[untyped]): untyped
+  ## Run code when a form is sent. The browser does not reload the page: the code is all that happens.
+proc isKey(e: Event; wanted: string): bool
+  ## Whether this is that key: "Enter", "a", "ctrl+s", "shift+ArrowUp". With "ctrl+" the Command key of a Mac counts too.
+macro onKey(key: string; args: varargs[untyped]): untyped
+  ## Run code when a key goes down: onKey "Enter", "#new": add(), or anywhere: onKey "ctrl+s": save(). A combination with ctrl does not do what the browser would do with it.
+proc emit(name: string)
+proc emit[T](name: string; detail: T)
+  ## Send an event of your own through the page. whenever "saved": ... receives it, with detail in event.detail.
+macro every(seconds: SomeNumber; body: untyped): untyped
+  ## Run code again and again: every 0.5: blink().
+macro after(seconds: SomeNumber; body: untyped): untyped
+  ## Run code once, later: after 3: message.hide.
+macro eachFrame(body: untyped): untyped
+  ## Run code each time the screen is drawn, about 60 times a second. dt is the time since the last frame in seconds: x += speed * dt.
+```
+
+### bindweb/tags
+
+```nim
+type HtmlMaker = object
+  ## The type of html.
+const html
+  ## Makes elements: html.p("Hello"), html.img(src = "cat.jpg").
+proc checkedOrPlain(el: Element): bool
+  ## A radio button only speaks for its group when it is the chosen one.
+macro `.()`(maker: HtmlMaker; tag: untyped; args: varargs[untyped]): Element
+  ## html.li("milk", class = "done") makes an element. Any tag works, also html.div and tags of your own: html.my_widget() is <my-widget>.
+macro build(parent: Element; body: untyped): untyped
+  ## Put the elements of a block into an element that is already there: page["#menu"].build: (li "Tea"; li "Milk").
+```
+
+### bindweb/live
+
+```nim
+macro ui(args: varargs[untyped]): untyped
+  ## A live view. ui "#app": ... fills an element that is on the page; ui: ... appears where the script is. See the module's text above and html for what can be in the block.
+proc refresh()
+  ## Update the live views now. Only needed when JavaScript code of your own changed something behind BindWeb's back.
+```
+
+### bindweb/show
+
+```nim
+macro display(args: varargs[untyped]): untyped
+  ## Show one or more values on the page, together in one line. Without target they appear where the script is. append = false replaces what was there before.
+proc ask(prompt = ""): Future[string]
+  ## Ask for a line of text in the script's terminal and wait for it. The page goes on meanwhile, which it does not with Nim's readLine(stdin): that one opens the browser's own question box.
+```
+
+### bindweb/aio
+
+```nim
+type Future[T] = ref object of FutureBase
+  value*: T
+  ## An answer of type T that comes later. Get it with await.
+proc newFuture[T](): Future[T]
+  ## An open future: answer it with complete or fail.
+proc complete[T](f: Future[T]; value: T)
+proc complete(f: Future[void])
+  ## Give the answer. Everyone who awaits it goes on.
+proc fail(f: FutureBase; e: ref Exception)
+  ## Answer with an error: await raises it. An error that nobody waits for is shown on the page, so it cannot get lost.
+proc read[T](f: Future[T]): T
+  ## The value of a finished future; raises its error.
+proc toFuture(promise: JsValue): Future[JsValue]
+  ## A JavaScript promise as a future. await does this by itself.
+template canYield(): untyped
+  ## For await: this only compiles inside async code.
+template await[T](f: Future[T]): untyped
+template await(promise: JsValue): untyped
+  ## Wait for the answer. The page goes on meanwhile. Wait for a JavaScript promise: let camera = await devices.getUserMedia(...).
+template awaitOnly[T](f: Future[T])
+template awaitOnly(promise: JsValue)
+  ## await on a line of its own: nobody needs the answer. For the async macro.
+macro async(code: untyped): untyped
+  ## Let a proc wait. Write it after the proc's head: proc load() {.async.} =. The proc then gives back a Future, which you await or simply leave. async: in front of a block runs that block right away.
+proc jsImport(url: string): Future[JsValue]
+  ## Load a JavaScript module while the program runs: let confetti = await jsImport("https://esm.run/canvas-confetti").
+proc sleep(seconds: float): Future[void]
+proc sleep(seconds: int): Future[void]
+  ## Wait for some seconds: await sleep(0.5).
+proc nextFrame(): Future[void]
+  ## Wait until the browser is about to draw again.
+proc gather[T](list: seq[Future[T]]): Future[seq[T]]
+proc gather(list: seq[Future[void]]): Future[void]
+  ## Wait for several futures at once: let (all) = await gather(jobs). The answers come in the order of the list.
+proc toJs[T](f: Future[T]): JsValue
+  ## A future as a JavaScript promise.
+```
+
+### bindweb/net
+
+```nim
+type Response = object
+  js*: JsValue
+  ## What a server answered.
+type HttpError = object of CatchableError
+  status*: int
+      ## The number of the error.
+  ## The server answered with an error, for example 404 (not found).
+type Socket = ref object
+  js*: JsValue
+  onOpen*: proc ()
+  onMessage*: proc (message: string)
+  onClose*: proc ()
+  ## An open line to a server, see connect.
+proc status(r: Response): int
+  ## 200 when all is well, 404 when there is nothing at this address, ...
+proc ok(r: Response): bool
+  ## Whether the server did what it was asked.
+proc header(r: Response; name: string): string
+  ## One line of the answer's head: r.header("content-type").
+proc text(r: Response): Future[string]
+proc text(f: Future[Response]): Future[string]
+  ## The answer as text. await fetch(url).text(): the text, or an HttpError.
+proc json(r: Response): Future[JsValue]
+proc json[T](r: Response; t: typedesc[T]): Future[T]
+proc json(f: Future[Response]): Future[JsValue]
+proc json[T](f: Future[Response]; t: typedesc[T]): Future[T]
+  ## The answer as data: data["name"], data.items[0].price.to(float). The answer as a type of your own. await fetch(url).json(): the data, or an HttpError. await fetch(url).json(seq[City]): the data in a type of your own.
+proc bytes(r: Response): Future[string]
+proc bytes(f: Future[Response]): Future[string]
+  ## The answer as raw bytes.
+proc fetch(url: string; verb = ""; headers: openArray[(string, string)] = []): Future[ Response]
+proc fetch[T](url: string; body: T; verb = ""; headers: openArray[(string, string)] = []): Future[Response]
+  ## Ask a server for something. await gives a Response; or go straight to what you want: await fetch(url).text(), .json(), .json(MyType). Send something to a server. Text and Bytes are sent as they are, anything else as JSON
+proc connect(url: string): Socket
+  ## Open a WebSocket, a line on which both sides can talk at any time. let line = connect("wss://example.com/chat") line.onMessage = proc (message: string) = display message line.onOpen = proc () = line.send("hello")
+proc send(s: Socket; message: string)
+  ## Say something. Wait for onOpen first.
+proc close(s: Socket)
+  ## Hang up.
+```
+
+### bindweb/store
+
+```nim
+type Storage = object
+  ## The type of storage.
+type PickedFile = object
+  name*: string
+      ## Its name, "" when nothing was chosen.
+  content*: string
+      ## Its bytes; for a text file, its text.
+  ## A file someone chose, see openFile.
+const storage
+  ## Text and data that stay in this browser. Every web site has its own.
+proc contains(s: Storage; key: string): bool
+  ## Whether something is kept under this name.
+proc get(s: Storage; key: string; default = ""): string
+  ## The text kept under a name.
+proc `[]`(s: Storage; key: string): string
+  ## The value kept under a name.
+proc `[]=`(s: Storage; key, value: string)
+  ## Keep or set a value under a name.
+proc del(s: Storage; key: string)
+  ## Forget one name.
+proc clear(s: Storage)
+  ## Forget everything this web site kept.
+proc packed[T](value: T): string
+  ## Any value as JSON text.
+proc save[T](s: Storage; key: string; value: T)
+  ## Keep any value: numbers, lists, your own objects.
+proc load[T](s: Storage; key: string; default: T): T
+  ## Get back what save kept, or default when there is nothing (or when it does not fit the type any more).
+template remember(variable: untyped; key = "")
+  ## Keep a variable for the next visit. It gets its old value right here, when there is one, and after every event a changed value is kept. The variable's own name is the name in storage. Pages of the same web site share the
+proc openFile(accept = ""): Future[PickedFile]
+  ## Let the visitor choose a file: let f = await openFile(".csv"). Browsers only allow this right after a click.
+proc saveFile(name, content: string; kind = "text/plain")
+  ## Give the visitor a file to keep: saveFile("notes.txt", text).
+```
+
+### bindweb/js
+
+```nim
+type JsValue = object
+  ## Any JavaScript value: an object, a function, a number, undefined...
+type JsArgs = object
+  len*: int
+  ## What JavaScript passed to a Nim function: args[0], args.len.
+type JsKind = enum
+  jsUndefined, jsNull, jsBool, jsNumber, jsString, jsObject, jsFunction, jsArray
+  ## What a JsValue is, see kind.
+type JsError = object of CatchableError
+  value*: JsValue
+  ## A JavaScript error, raised in Nim. value is the error object itself.
+type Bytes = distinct string
+  ## Raw bytes. Passed to JavaScript as a Uint8Array instead of a string.
+template undefined(): JsValue
+  ## JavaScript's undefined.
+template null(): JsValue
+  ## JavaScript's null.
+template window(): JsValue
+  ## The browser window, where every global JavaScript name lives.
+template document(): JsValue
+  ## The page itself, as JavaScript sees it. See page for the Nim way.
+proc toJs(x: JsArg): JsValue
+proc toJs[T: tuple | object](x: T): JsValue
+proc toJs[T](xs: openArray[T]): JsValue
+proc toJs[T](x: ref T): JsValue
+proc toJs(x: JsValue): JsValue
+proc toJs(x: bool | SomeNumber | string | Bytes | char): JsValue
+proc toJs(x: cstring): JsValue
+proc toJs(x: enum): JsValue
+proc toJs(f: proc): JsValue
+  ## Any argument as a value of its own. Convert a Nim value to a JavaScript value. Numbers, strings, booleans, sequences, tuples, objects, options, tables and procs all work. You rarely need to call it: arguments and assignm
+proc to[T](v: JsValue; t: typedesc[T]): T
+  ## The value as a Nim type: v.to(int), v.to(string), v.to(seq[float]), v.to(MyType). Objects and tuples are filled field by field. Raises JsError when a number is needed and there is none.
+proc `[]`(a: JsArgs; i: int): JsValue
+proc `[]`(v: JsValue; i: int): JsValue
+proc `[]`(v: JsValue; name: string): JsValue
+  ## The argument at position i, undefined when there are fewer. The entry at position i.
+proc jsFunction(h: Handler): JsValue
+  ## A JavaScript function that calls h with all its arguments.
+proc newObject(): JsValue
+  ## An empty JavaScript object, {}.
+proc newArray(): JsValue
+  ## An empty JavaScript array, [].
+proc kind(v: JsValue): JsKind
+  ## What this value is.
+proc isUndefined(v: JsValue): bool
+  ## Whether the value is `undefined`.
+proc isNull(v: JsValue): bool
+  ## Whether the value is `null`.
+proc isNone(v: JsValue): bool
+  ## undefined or null: there is nothing here.
+proc truthy(v: JsValue): bool
+  ## Whether JavaScript's if (v) would be true.
+proc `$`(v: JsValue): string
+  ## The value as text. Objects and arrays are shown as JSON.
+proc bytes(v: JsValue): string
+  ## The bytes of a Uint8Array or ArrayBuffer.
+proc len(v: JsValue): int
+  ## How many entries an array (or a list of elements) has.
+proc `[]=`[T](v: JsValue; name: string; x: T)
+proc `[]=`[T](v: JsValue; i: int; x: T)
+  ## Keep or set a value under a name.
+proc keys(v: JsValue): seq[string]
+  ## The names of an object's own properties.
+proc contains(v: JsValue; name: string): bool
+  ## "name" in v: whether the object has that property.
+iterator items(v: JsValue): JsValue
+  ## Every entry of an array, a list of elements, a Set, ...
+iterator pairs(v: JsValue): (string, JsValue)
+  ## Every property of an object, with its name.
+template `.`(o: JsValue; field: untyped): JsValue
+  ## window.location reads a property.
+template `.=`(o: JsValue; field, x: untyped)
+  ## el.scrollTop = 0 sets a property.
+macro `.()`(o: JsValue; field: untyped; args: varargs[untyped]): untyped
+  ## console.log("a", 1) calls a function. window.Date.new() makes a new object, like new Date() in JavaScript.
+macro `()`(f: JsValue; args: varargs[untyped]): untyped
+  ## Call a value that is itself a function: let greet = window.greet, then greet("Ada").
+template console(): JsValue
+  ## The browser's console: console.log("hi").
+proc jsEval(code: string): JsValue {.discardable.}
+  ## Run a piece of JavaScript and give back its value.
+proc jsModule(name: string): JsValue
+  ## A JavaScript module that the page's settings load under this name, see js_modules in the guide: let confetti = jsModule("confetti").
+proc jsObject(fields: varargs[(string, JsValue)]): JsValue
+  ## A JavaScript object from name and value pairs: jsObject({"passive": toJs(true)}). A tuple is often shorter: toJs((passive: true)).
+proc onSettled(promise: JsValue; done: proc (ok: bool; value: JsValue))
+  ## Call done when a JavaScript promise has an answer.
+```
+
+---
+
+# Two complete pages
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-do list</title>
+  <meta name="description" content="A list that is still there on the next visit.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    form { display: flex; gap: .5rem; }
+    form input { flex: 1; min-width: 0; }
+    nav { margin: 1rem 0; }
+    .chosen { border-color: var(--accent); color: var(--accent); }
+    ul { padding: 0; list-style: none; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: .3rem 0; border-top: 1px solid var(--line); }
+    li button { border: 0; background: none; }
+    .done label { opacity: .5; text-decoration: line-through; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>To do</h1>
+    <form nim-submit="add">
+      <input nim-model="text" placeholder="What needs doing?" aria-label="New task">
+      <button>Add</button>
+    </form>
+
+    <nav>
+      <button nim-for="v in [&quot;all&quot;, &quot;open&quot;, &quot;done&quot;]" nim-click="view = v" nim-class="chosen: v == view">{{ v }}</button>
+    </nav>
+
+    <ul>
+      <li nim-for="t in shown()" nim-class="done: t.done">
+        <label><input type="checkbox" nim-model="t.done"> {{ t.text }}</label>
+        <button nim-click="remove t" aria-label="Remove">×</button>
+      </li>
+    </ul>
+    <p>{{ left() }} left of {{ tasks.len }}</p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/sequtils
+
+    type Task = ref object
+      text: string
+      done: bool
+
+    var tasks = @[Task(text: "Learn a little Nim", done: true),
+                  Task(text: "Make a page with it")]
+    remember tasks
+
+    var text = ""
+    var view = "all"
+
+    proc left(): int = tasks.countIt(not it.done)
+    proc shown(): seq[Task] = tasks.filterIt(view == "all" or it.done == (view == "done"))
+    proc remove(t: Task) = tasks.keepItIf(it != t)
+    proc add() =
+      if text.len > 0: tasks.add Task(text: text)
+      text = ""
+  </script>
+</body>
+</html>
+```
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather</title>
+  <meta name="description" content="Asks a public weather service and shows the week.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    table { width: 100%; margin: 1rem 0; border-spacing: 0; }
+    td { padding: .35rem .6rem .35rem 0; white-space: nowrap; }
+    .bar { width: 60%; }
+    .bar i { display: block; height: .7rem; border-radius: .35rem; background: var(--accent); }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Weather</h1>
+    <select nim-model="chosen" nim-change="load" aria-label="City">
+      <option nim-for="c in cities" nim-value="c.name">{{ c.name }}</option>
+    </select>
+    <p nim-if="state != &quot;&quot;">{{ state }}</p>
+    <table nim-else>
+      <tr nim-for="d in days">
+        <td>{{ d.name }}</td>
+        <td class="bar"><i nim-style="margin-left: percent(d.low - lowest()), width: percent(d.high - d.low)"></i></td>
+        <td>{{ d.low }}° to {{ d.high }}°</td>
+      </tr>
+    </table>
+    <p><small>Data: <a href="https://open-meteo.com">open-meteo.com</a></small></p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[times, math, sequtils]
+
+    type
+      City = object
+        name: string
+        latitude, longitude: float
+      # The part of the answer that we need. BindWeb fills it by name.
+      Daily = object
+        time: seq[string]
+        temperature_2m_max, temperature_2m_min: seq[float]
+      Answer = object
+        daily: Daily
+      Day = object
+        name: string
+        low, high: int
+
+    const cities = [City(name: "Tokyo", latitude: 35.68, longitude: 139.69),
+                    City(name: "Jakarta", latitude: -6.2, longitude: 106.82),
+                    City(name: "Berlin", latitude: 52.52, longitude: 13.41),
+                    City(name: "Nairobi", latitude: -1.29, longitude: 36.82)]
+    var chosen = "Tokyo"
+    var state = "Loading ..."
+    var days: seq[Day]
+
+    proc lowest(): int = days.mapIt(it.low).min
+    proc highest(): int = days.mapIt(it.high).max
+    proc percent(degrees: int): string = $(100 * degrees div max(1, highest() - lowest())) & "%"
+
+    proc load() {.async.} =
+      state = "Loading ..."
+      let c = cities.filterIt(it.name == chosen)[0]
+      try:
+        let url = "https://api.open-meteo.com/v1/forecast?latitude=" & $c.latitude & "&longitude=" & $c.longitude &
+          "&daily=temperature_2m_max,temperature_2m_min&timezone=auto"
+        let answer = await fetch(url).json(Answer)
+        days = @[]
+        for i, day in answer.daily.time:
+          days.add Day(name: day.parse("yyyy-MM-dd").format("ddd d MMM"),
+            low: int(round(answer.daily.temperature_2m_min[i])), high: int(round(answer.daily.temperature_2m_max[i])))
+        state = ""
+      except CatchableError as e:
+        state = "The weather service did not answer: " & e.msg
+
+    load()
+  </script>
+</body>
+</html>
+```
