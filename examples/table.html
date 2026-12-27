@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Table from a file</title>
+  <meta name="description" content="Opens a CSV file, sorts it, adds up a column and saves it.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    .wide { overflow-x: auto; }
+    table { width: 100%; border-spacing: 0; }
+    th, td { padding: .4rem .6rem; border-bottom: 1px solid var(--line); text-align: left; }
+    th button { padding: 0; border: 0; background: none; font-weight: 600; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Table</h1>
+    <p>
+      <button nim-click="open">Open a CSV file</button>
+      <button nim-click="save">Save</button>
+      <input nim-model="search" placeholder="Search" aria-label="Search">
+    </p>
+    <div class="wide">
+      <table>
+        <tr>
+          <th nim-for="i, name in names"><button nim-click="sortBy i">{{ name }}{{ arrow(i) }}</button></th>
+        </tr>
+        <tr nim-for="r in shown()"><td nim-for="i, cell in r" nim-class="number: isNumber(i)">{{ cell }}</td></tr>
+        <tr><th nim-for="i, name in names" nim-class="number: isNumber(i)">{{ total(i) }}</th></tr>
+      </table>
+    </div>
+    <p>{{ shown().len }} of {{ rows.len }} rows</p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[algorithm, parsecsv, sequtils, streams, strutils]
+
+    const sample = """City,Country,People,Area km2
+    Tokyo,Japan,14094034,2194
+    Jakarta,Indonesia,10562088,662
+    Kyoto,Japan,1463723,828
+    Bandung,Indonesia,2444160,168
+    Berlin,Germany,3677472,891
+    """
+    var names: seq[string]
+    var rows: seq[seq[string]]
+    var search = ""
+    var sorted = -1
+    var falling = false
+
+    proc read(text: string) =
+      var csv: CsvParser
+      csv.open(newStringStream(text), "table")
+      csv.readHeaderRow()
+      names = csv.headers
+      rows = @[]
+      while csv.readRow(): rows.add csv.row
+      csv.close()
+
+    proc number(s: string): float = (try: parseFloat(s) except ValueError: NaN)
+    proc isNumber(i: int): bool = rows.allIt(i < it.len and number(it[i]) == number(it[i]))
+    proc shown(): seq[seq[string]] = rows.filterIt(search.toLowerAscii in it.join(" ").toLowerAscii)
+    proc arrow(i: int): string = (if i != sorted: "" elif falling: " ▾" else: " ▴")
+    proc total(i: int): string = (if isNumber(i): $int(shown().mapIt(number(it[i])).foldl(a + b, 0.0)) else: "")
+
+    proc sortBy(i: int) =
+      falling = i == sorted and not falling
+      sorted = i
+      let numbers = isNumber(i)
+      rows.sort proc (a, b: seq[string]): int =
+        result = if numbers: cmp(number(a[i]), number(b[i])) else: cmpIgnoreCase(a[i], b[i])
+        if falling: result = -result
+
+    proc open() {.async.} =
+      let file = await openFile(".csv")
+      if file.name != "": read file.content
+
+    proc save() =
+      proc cell(s: string): string = (if ',' in s or '"' in s: "\"" & s.replace("\"", "\"\"") & "\"" else: s)
+      saveFile("table.csv", (@[names] & rows).mapIt(it.mapIt(cell(it)).join(",")).join("\n"), "text/csv")
+
+    read sample
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A JavaScript library</title>
+  <meta name="description" content="Uses a package from npm. The library comes from a CDN, so this page needs the internet.">
+  <script src="../dist/bindweb.js"></script>
+  <script type="nim-config">
+    [js_modules]
+    "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/+esm" = "confetti"
+  </script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    body { text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Party</h1>
+  <p><button id="go">Throw confetti</button> <button id="rain">Let it rain</button></p>
+
+  <script type="nim">
+    import bindweb
+    import std/random
+
+    let confetti = jsModule("confetti")
+
+    onClick "#go":
+      confetti((particleCount: 150, spread: 80, origin: (y: 0.7)))
+
+    onClick "#rain":
+      for i in 1 .. 30:
+        confetti((particleCount: 8, startVelocity: 0, ticks: 300, gravity: 0.5,
+                  origin: (x: rand(1.0), y: 0.0)))
+        await sleep(0.1)
+  </script>
+</body>
+</html>

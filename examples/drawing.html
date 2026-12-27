@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drawing</title>
+  <meta name="description" content="Draw with a finger, a pen or the mouse, and save the picture.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    .tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .tools input[type=color] { width: 3rem; padding: .1rem; }
+    canvas { display: block; width: 100%; height: 60vh; border: 1px solid var(--line); border-radius: .4em; background: white; touch-action: none; }
+  </style>
+</head>
+<body>
+  <p class="tools">
+    <input type="color" id="colour" value="#0b6e5a" aria-label="Colour">
+    <input type="range" id="width" min="1" max="30" value="6" aria-label="Width">
+    <button id="undo">Undo</button>
+    <button id="clear">Clear</button>
+    <button id="save">Save</button>
+  </p>
+  <canvas id="paper"></canvas>
+
+  <script type="nim">
+    import bindweb
+
+    type
+      Point = tuple[x, y, press: float]
+      Line = object
+        colour: string
+        width: float
+        points: seq[Point]
+
+    let paper = page["#paper"]
+    let pen = paper.js.getContext("2d")
+    var lines: seq[Line]
+    var drawing = false
+
+    proc draw(line: Line; first = 1) =
+      pen.strokeStyle = line.colour
+      pen.lineCap = "round"
+      for i in max(first, 1) ..< line.points.len:
+        let (a, b) = (line.points[i - 1], line.points[i])
+        pen.lineWidth = line.width * b.press * 2
+        pen.beginPath()
+        pen.moveTo(a.x, a.y)
+        pen.lineTo(b.x, b.y)
+        pen.stroke()
+
+    proc drawAll() =
+      # As many dots as the screen has, so that lines are sharp.
+      let r = paper.rect
+      let sharp = window.devicePixelRatio.to(float)
+      paper.js.width = r.width * sharp
+      paper.js.height = r.height * sharp
+      pen.setTransform(sharp, 0, 0, sharp, 0, 0)
+      for line in lines: draw line
+
+    proc add(e: Event) =
+      # A finger or mouse has no pressure: then it is 0.5 or 0.
+      let press = e.js.pressure.to(float)
+      lines[^1].points.add (e.offsetX, e.offsetY, if press > 0: press else: 0.5)
+
+    whenever "pointerdown", paper:
+      paper.js.setPointerCapture(event.js.pointerId)
+      lines.add Line(colour: page["#colour"].value, width: page["#width"].number)
+      drawing = true
+      add event
+      add event
+      draw lines[^1]
+    whenever "pointermove", paper:
+      if drawing:
+        add event
+        draw lines[^1], lines[^1].points.len - 1
+    whenever "pointerup", paper: drawing = false
+
+    onClick "#undo":
+      if lines.len > 0: discard lines.pop()
+      drawAll()
+    onClick "#clear":
+      lines = @[]
+      drawAll()
+    onClick "#save":
+      html.a(href = $paper.js.toDataURL("image/png"), download = "drawing.png").click()
+
+    whenever "resize", window: drawAll()
+    drawAll()
+  </script>
+</body>
+</html>

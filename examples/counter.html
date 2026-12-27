@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counter</title>
+  <meta name="description" content="The smallest live page: one variable, two buttons.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    body { text-align: center; }
+    h1 { margin: 0; font-size: 6rem; line-height: 1.3; }
+    button { min-width: 4rem; font-size: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>{{ count }}</h1>
+    <button nim-click="count -= 1" nim-disabled="count == 0">−</button>
+    <button nim-click="count += 1">+</button>
+    <p nim-if="count >= 10">That is a lot of clicks.</p>
+  </main>
+
+  <script type="nim">
+    var count = 0
+  </script>
+</body>
+</html>

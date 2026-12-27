@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guess the number</title>
+  <meta name="description" content="A program for the terminal, in a page.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+  </style>
+</head>
+<body>
+  <h1>Guess the number</h1>
+
+  <script type="nim" terminal>
+    import bindweb
+    import std/[random, strutils, terminal]
+
+    proc play() {.async.} =
+      randomize()
+      let secret = rand(1 .. 100)
+      var tries = 0
+      echo "I think of a number from 1 to 100."
+      while true:
+        let answer = await ask("Your guess: ")
+        var guess = 0
+        try: guess = parseInt(answer.strip)
+        except ValueError:
+          echo "That is not a number."
+          continue
+        inc tries
+        if guess < secret: echo "Higher!"
+        elif guess > secret: echo "Lower!"
+        else:
+          styledEcho fgGreen, styleBright, "Yes! ", resetStyle, "You needed ", $tries, " guesses."
+          break
+      if (await ask("Again? (y/n) ")).toLowerAscii.startsWith("y"): await play()
+      else: echo "Bye!"
+
+    play()
+  </script>
+</body>
+</html>

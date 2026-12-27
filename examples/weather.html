@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather</title>
+  <meta name="description" content="Asks a public weather service and shows the week.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    table { width: 100%; margin: 1rem 0; border-spacing: 0; }
+    td { padding: .35rem .6rem .35rem 0; white-space: nowrap; }
+    .bar { width: 60%; }
+    .bar i { display: block; height: .7rem; border-radius: .35rem; background: var(--accent); }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Weather</h1>
+    <select nim-model="chosen" nim-change="load" aria-label="City">
+      <option nim-for="c in cities" nim-value="c.name">{{ c.name }}</option>
+    </select>
+    <p nim-if="state != &quot;&quot;">{{ state }}</p>
+    <table nim-else>
+      <tr nim-for="d in days">
+        <td>{{ d.name }}</td>
+        <td class="bar"><i nim-style="margin-left: percent(d.low - lowest()), width: percent(d.high - d.low)"></i></td>
+        <td>{{ d.low }}° to {{ d.high }}°</td>
+      </tr>
+    </table>
+    <p><small>Data: <a href="https://open-meteo.com">open-meteo.com</a></small></p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[times, math, sequtils]
+
+    type
+      City = object
+        name: string
+        latitude, longitude: float
+      # The part of the answer that we need. BindWeb fills it by name.
+      Daily = object
+        time: seq[string]
+        temperature_2m_max, temperature_2m_min: seq[float]
+      Answer = object
+        daily: Daily
+      Day = object
+        name: string
+        low, high: int
+
+    const cities = [City(name: "Tokyo", latitude: 35.68, longitude: 139.69),
+                    City(name: "Jakarta", latitude: -6.2, longitude: 106.82),
+                    City(name: "Berlin", latitude: 52.52, longitude: 13.41),
+                    City(name: "Nairobi", latitude: -1.29, longitude: 36.82)]
+    var chosen = "Tokyo"
+    var state = "Loading ..."
+    var days: seq[Day]
+
+    proc lowest(): int = days.mapIt(it.low).min
+    proc highest(): int = days.mapIt(it.high).max
+    proc percent(degrees: int): string = $(100 * degrees div max(1, highest() - lowest())) & "%"
+
+    proc load() {.async.} =
+      state = "Loading ..."
+      let c = cities.filterIt(it.name == chosen)[0]
+      try:
+        let url = "https://api.open-meteo.com/v1/forecast?latitude=" & $c.latitude & "&longitude=" & $c.longitude &
+          "&daily=temperature_2m_max,temperature_2m_min&timezone=auto"
+        let answer = await fetch(url).json(Answer)
+        days = @[]
+        for i, day in answer.daily.time:
+          days.add Day(name: day.parse("yyyy-MM-dd").format("ddd d MMM"),
+            low: int(round(answer.daily.temperature_2m_min[i])), high: int(round(answer.daily.temperature_2m_max[i])))
+        state = ""
+      except CatchableError as e:
+        state = "The weather service did not answer: " & e.msg
+
+    load()
+  </script>
+</body>
+</html>

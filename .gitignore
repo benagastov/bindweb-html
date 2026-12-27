@@ -1,0 +1,4 @@
+node_modules/
+docs/site/
+docs/data/live.json
+*.log

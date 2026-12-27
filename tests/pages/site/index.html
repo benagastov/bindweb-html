@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Site</title>
+<link rel="stylesheet" href="look.css">
+<link rel="icon" href="dot.svg">
+<script src="../../../dist/bindweb.js"></script>
+<script src="plain.js"></script>
+<script type="nim-config">
+  # everything a page may set
+  define = ["fancy"]
+  [files]
+  "data/cities.csv" = "cities.csv"
+  [js_modules]
+  "./shapes.js" = "shapes"
+</script>
+</head>
+<body>
+<h1 class="big">Built page</h1>
+<img src="dot.svg" alt="dot">
+<button id="outside" nim-click="outside += 1">outside</button> <output id="o"></output>
+<main nim-app>
+  <h2>Count {{ count }}</h2>
+  <button id="plus" nim-click="count += 1">+</button>
+  <ul><li nim-for="c in cities">{{ c }}</li></ul>
+  <p nim-if="count > 1" id="more">more than one</p>
+  <input id="n" nim-model="name"><b id="hi">Hi {{ name }}</b>
+</main>
+<script type="nim">
+  import bindweb, helpers
+  import std/[strutils, sequtils]
+  let shapes = jsModule("shapes")
+  var count, outside = 0
+  var name = "Ada"
+  let cities = readFile("cities.csv").strip.splitLines
+  proc show() = page["#o"].text = $outside
+</script>
+<p>between</p>
+<script type="nim">
+  display "shown by script 2: ", double(21)
+  display shapes.area(3, 4).to(int)
+  when defined(fancy): display "fancy"
+  every 0.05: show()
+</script>
+<p id="end">end</p>
+</body>
+</html>

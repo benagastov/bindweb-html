@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chart</title>
+  <meta name="description" content="A bar chart of your own numbers, drawn as SVG.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    svg { width: 100%; }
+    text { font-size: 13px; fill: currentColor; }
+    .name { text-anchor: end; }
+    rect { fill: var(--accent); transition: width .2s; }
+    details input { width: 8rem; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>{{ title }}</h1>
+    <svg nim-viewBox="&quot;0 0 400 &quot; &amp; $(rows.len * 34 + 4)" role="img" nim-aria-label="title">
+      <g nim-for="i, r in rows" nim-transform="&quot;translate(0 &quot; &amp; $(i * 34) &amp; &quot;)&quot;">
+        <text x="88" y="21" class="name">{{ r.name }}</text>
+        <rect x="96" y="4" height="24" rx="3" nim-width="length(r)"/>
+        <text y="21" nim-x="102 + length(r)">{{ r.value }}</text>
+      </g>
+    </svg>
+    <details open>
+      <summary>Change the numbers</summary>
+      <p><input nim-model="title" aria-label="Title"></p>
+      <p nim-for="r in rows">
+        <input nim-model="r.name" aria-label="Name">
+        <input type="number" nim-model="r.value" aria-label="Value">
+        <button nim-click="remove r">Remove</button>
+      </p>
+      <button nim-click="rows.add Row(name: &quot;New&quot;, value: 10)">Add a row</button>
+    </details>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/sequtils
+
+    type Row = ref object
+      name: string
+      value: int
+
+    var title = "Cups of coffee this week"
+    var rows = @[Row(name: "Monday", value: 3), Row(name: "Tuesday", value: 4),
+                 Row(name: "Wednesday", value: 2), Row(name: "Thursday", value: 6),
+                 Row(name: "Friday", value: 5)]
+
+    proc largest(): int = max(1, rows.mapIt(it.value).foldl(max(a, b), 0))
+    proc length(r: Row): float = max(2.0, r.value / largest() * 240)
+    proc remove(r: Row) = rows.keepItIf(it != r)
+  </script>
+</body>
+</html>

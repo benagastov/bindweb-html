@@ -1,0 +1,2093 @@
+{
+ "dom": {
+  "about": "<p>The page and its elements.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Identifier\">page</span><span class=\"Operator\">.</span><span class=\"Identifier\">title</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;Shopping&quot;</span>\n<span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#name&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">text</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;Ada&quot;</span>\n<span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#list&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">append</span> <span class=\"StringLit\">&quot;milk&quot;</span>\n<span class=\"Keyword\">for</span> <span class=\"Identifier\">row</span> <span class=\"Keyword\">in</span> <span class=\"Identifier\">page</span><span class=\"Operator\">.</span><span class=\"Identifier\">find</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;tr.done&quot;</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">:</span>\n  <span class=\"Identifier\">row</span><span class=\"Operator\">.</span><span class=\"Identifier\">classes</span><span class=\"Operator\">.</span><span class=\"Identifier\">add</span> <span class=\"StringLit\">&quot;faded&quot;</span></pre></p>\n<p><tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#name&quot;</span><span class=\"Punctuation\">]</span></span></tt> gives one element and stops with a clear message when there is none. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Operator\">.</span><span class=\"Identifier\">find</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;.card&quot;</span><span class=\"Punctuation\">)</span></span></tt> gives all of them, as an ordinary <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">seq</span></span></tt>.</p>\n",
+  "entries": [
+   {
+    "name": "Element",
+    "kind": "type",
+    "code": [
+     "type Element = object\n  js*: JsValue ## The JavaScript object behind it, for anything this module does not have:\n      ## `el.js.scrollTop = 0`."
+    ],
+    "about": [
+     "One element of the page. Copies refer to the same element."
+    ]
+   },
+   {
+    "name": "Page",
+    "kind": "type",
+    "code": [
+     "type Page = object"
+    ],
+    "about": [
+     "The type of <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span></span></tt>."
+    ]
+   },
+   {
+    "name": "ClassList",
+    "kind": "type",
+    "code": [
+     "type ClassList = object"
+    ],
+    "about": [
+     "An element's classes, see <a class=\"reference external\" href=\"#classes,Element\">classes</a>."
+    ]
+   },
+   {
+    "name": "Style",
+    "kind": "type",
+    "code": [
+     "type Style = object"
+    ],
+    "about": [
+     "An element's own style, see <a class=\"reference external\" href=\"#style,Element\">style</a>."
+    ]
+   },
+   {
+    "name": "Attrs",
+    "kind": "type",
+    "code": [
+     "type Attrs = object"
+    ],
+    "about": [
+     "An element's attributes, see <a class=\"reference external\" href=\"#attrs,Element\">attrs</a>."
+    ]
+   },
+   {
+    "name": "Data",
+    "kind": "type",
+    "code": [
+     "type Data = object"
+    ],
+    "about": [
+     "An element's <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">data</span><span class=\"Operator\">-</span></span></tt> attributes, see <a class=\"reference external\" href=\"#data,Element\">data</a>."
+    ]
+   },
+   {
+    "name": "Html",
+    "kind": "type",
+    "code": [
+     "type Html = distinct string"
+    ],
+    "about": [
+     "Text that is HTML code. Plain strings are always shown as they are, so nothing a visitor types can become part of the page by accident."
+    ]
+   },
+   {
+    "name": "Rect",
+    "kind": "type",
+    "code": [
+     "type Rect = object\n  x*, y*, width*, height*: float"
+    ],
+    "about": [
+     "Where an element is in the window, in pixels."
+    ]
+   },
+   {
+    "name": "page",
+    "kind": "const",
+    "code": [
+     "const page"
+    ],
+    "about": [
+     "The page this program runs in."
+    ]
+   },
+   {
+    "name": "element",
+    "kind": "proc",
+    "code": [
+     "proc element(v: JsValue): Element"
+    ],
+    "about": [
+     "A JavaScript element as an <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Element</span></span></tt>."
+    ]
+   },
+   {
+    "name": "isNone",
+    "kind": "proc",
+    "code": [
+     "proc isNone(el: Element): bool"
+    ],
+    "about": [
+     "Whether there is no element here."
+    ]
+   },
+   {
+    "name": "$",
+    "kind": "proc",
+    "code": [
+     "proc `$`(el: Element): string",
+     "proc `$`(c: ClassList): string"
+    ],
+    "about": [
+     "The element's opening tag, for messages: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Operator\">&lt;</span><span class=\"Identifier\">button</span> <span class=\"Identifier\">id</span><span class=\"Operator\">=</span><span class=\"StringLit\">&quot;save&quot;</span><span class=\"Operator\">&gt;</span></span></tt>."
+    ]
+   },
+   {
+    "name": "[]",
+    "kind": "proc",
+    "code": [
+     "proc `[]`(p: Page; selector: string): Element",
+     "proc `[]`(el: Element; selector: string): Element",
+     "proc `[]`(s: Style; name: string): string",
+     "proc `[]`(a: Attrs; name: string): string",
+     "proc `[]`(d: Data; name: string): string"
+    ],
+    "about": [
+     "The first element that matches a CSS selector. A plain name is an id, or else a tag: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;total&quot;</span><span class=\"Punctuation\">]</span></span></tt> is <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#total&quot;</span><span class=\"Punctuation\">]</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;h1&quot;</span><span class=\"Punctuation\">]</span></span></tt> the first heading. Raises <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">JsError</span></span></tt> when nothing matches.",
+     "The first match inside this element.",
+     "An attribute, &quot;&quot; when it is missing."
+    ]
+   },
+   {
+    "name": "find",
+    "kind": "proc",
+    "code": [
+     "proc find(p: Page; selector: string): seq[Element]",
+     "proc find(el: Element; selector: string): seq[Element]"
+    ],
+    "about": [
+     "All elements that match a CSS selector, in the order of the page.",
+     "All matches inside this element."
+    ]
+   },
+   {
+    "name": "contains",
+    "kind": "proc",
+    "code": [
+     "proc contains(p: Page; selector: string): bool",
+     "proc contains(el: Element; selector: string): bool",
+     "proc contains(c: ClassList; name: string): bool",
+     "proc contains(s: Style; name: string): bool",
+     "proc contains(a: Attrs; name: string): bool",
+     "proc contains(d: Data; name: string): bool"
+    ],
+    "about": [
+     "Whether anything matches: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">if</span> <span class=\"StringLit\">&quot;#total&quot;</span> <span class=\"Keyword\">in</span> <span class=\"Identifier\">page</span><span class=\"Punctuation\">:</span> <span class=\"Operator\">...</span></span></tt>"
+    ]
+   },
+   {
+    "name": "matches",
+    "kind": "proc",
+    "code": [
+     "proc matches(el: Element; selector: string): bool"
+    ],
+    "about": [
+     "Whether this element itself matches a selector."
+    ]
+   },
+   {
+    "name": "closest",
+    "kind": "proc",
+    "code": [
+     "proc closest(el: Element; selector: string): Element"
+    ],
+    "about": [
+     "This element or the nearest one around it that matches. Check <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">isNone</span></span></tt>."
+    ]
+   },
+   {
+    "name": "parent",
+    "kind": "proc",
+    "code": [
+     "proc parent(el: Element): Element"
+    ],
+    "about": [
+     "The element around this one."
+    ]
+   },
+   {
+    "name": "children",
+    "kind": "proc",
+    "code": [
+     "proc children(el: Element): seq[Element]"
+    ],
+    "about": [
+     "The elements directly inside this one."
+    ]
+   },
+   {
+    "name": "next",
+    "kind": "proc",
+    "code": [
+     "proc next(el: Element): Element"
+    ],
+    "about": [
+     "The element after this one, with the same parent. Check <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">isNone</span></span></tt>."
+    ]
+   },
+   {
+    "name": "previous",
+    "kind": "proc",
+    "code": [
+     "proc previous(el: Element): Element"
+    ],
+    "about": [
+     "The element before this one, with the same parent. Check <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">isNone</span></span></tt>."
+    ]
+   },
+   {
+    "name": "newElement",
+    "kind": "proc",
+    "code": [
+     "proc newElement(tag: string): Element"
+    ],
+    "about": [
+     "A new element that is not on the page yet. There is a shorter way: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">h1</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Hello&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">class</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;big&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "newText",
+    "kind": "proc",
+    "code": [
+     "proc newText(text: string): JsValue"
+    ],
+    "about": [
+     "A piece of text as a node of the page."
+    ]
+   },
+   {
+    "name": "nodeOf",
+    "kind": "proc",
+    "code": [
+     "proc nodeOf(x: Element): JsValue",
+     "proc nodeOf(x: JsValue): JsValue",
+     "proc nodeOf(x: string): JsValue",
+     "proc nodeOf(x: SomeNumber | bool | char | enum | set | tuple | object): JsValue",
+     "proc nodeOf(x: Html): JsValue",
+     "proc nodeOf[T](list: openArray[T]): JsValue"
+    ],
+    "about": [
+     "What can be inside an element: another element, text, a number, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Html</span></span></tt>, or a list of these. For the library's own modules."
+    ]
+   },
+   {
+    "name": "append",
+    "kind": "proc",
+    "code": [
+     "proc append(el: Element; children: varargs[JsValue, nodeOf])",
+     "proc append(p: Page; children: varargs[JsValue, nodeOf])"
+    ],
+    "about": [
+     "Put one or more things at the end of an element: elements, text, numbers, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Html</span></span></tt> or lists of these. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#list&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">append</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">li</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;milk&quot;</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;or tea&quot;</span><span class=\"Punctuation\">)</span></span></tt>",
+     "Put something at the end of the page."
+    ]
+   },
+   {
+    "name": "add",
+    "kind": "proc",
+    "code": [
+     "proc add(el: Element; children: varargs[JsValue, nodeOf])",
+     "proc add(c: ClassList; names: varargs[string])"
+    ],
+    "about": [
+     "The same as <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">append</span></span></tt>, with the name that Nim's lists use."
+    ]
+   },
+   {
+    "name": "prepend",
+    "kind": "proc",
+    "code": [
+     "proc prepend(el: Element; child: Element | string)"
+    ],
+    "about": [
+     "Put something at the start of an element."
+    ]
+   },
+   {
+    "name": "before",
+    "kind": "proc",
+    "code": [
+     "proc before(el: Element; other: Element | string)"
+    ],
+    "about": [
+     "Put something in front of this element."
+    ]
+   },
+   {
+    "name": "after",
+    "kind": "proc",
+    "code": [
+     "proc after(el: Element; other: Element | string)"
+    ],
+    "about": [
+     "Put something behind this element."
+    ]
+   },
+   {
+    "name": "replace",
+    "kind": "proc",
+    "code": [
+     "proc replace(el: Element; other: Element | string)"
+    ],
+    "about": [
+     "Put something in the place of this element."
+    ]
+   },
+   {
+    "name": "remove",
+    "kind": "proc",
+    "code": [
+     "proc remove(el: Element)",
+     "proc remove(c: ClassList; names: varargs[string])",
+     "proc remove(all: openArray[Element])"
+    ],
+    "about": [
+     "Take the element off the page."
+    ]
+   },
+   {
+    "name": "clear",
+    "kind": "proc",
+    "code": [
+     "proc clear(el: Element)"
+    ],
+    "about": [
+     "Remove everything inside the element."
+    ]
+   },
+   {
+    "name": "clone",
+    "kind": "proc",
+    "code": [
+     "proc clone(el: Element; deep = true): Element"
+    ],
+    "about": [
+     "A copy of the element, with everything inside it."
+    ]
+   },
+   {
+    "name": "text",
+    "kind": "proc",
+    "code": [
+     "proc text(el: Element): string",
+     "proc text=(el: Element; value: string)",
+     "proc text=(el: Element; value: SomeNumber | bool | char)"
+    ],
+    "about": [
+     "The text inside the element, without tags."
+    ]
+   },
+   {
+    "name": "innerHtml",
+    "kind": "proc",
+    "code": [
+     "proc innerHtml(el: Element): string",
+     "proc innerHtml=(el: Element; code: string)"
+    ],
+    "about": [
+     "The HTML code inside the element.",
+     "Replace what is inside by HTML code. Never use this with text from a visitor or a server you do not trust; use <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">text</span></span></tt> for that."
+    ]
+   },
+   {
+    "name": "value",
+    "kind": "proc",
+    "code": [
+     "proc value(el: Element): string",
+     "proc value=(el: Element; value: string)",
+     "proc value=(el: Element; value: SomeNumber)"
+    ],
+    "about": [
+     "What is typed or chosen in an input, textarea or select."
+    ]
+   },
+   {
+    "name": "number",
+    "kind": "proc",
+    "code": [
+     "proc number(el: Element): float"
+    ],
+    "about": [
+     "The number typed into an input, 0 when it is empty or not a number."
+    ]
+   },
+   {
+    "name": "checked",
+    "kind": "proc",
+    "code": [
+     "proc checked(el: Element): bool",
+     "proc checked=(el: Element; on: bool)"
+    ],
+    "about": [
+     "Whether a checkbox or radio button is on."
+    ]
+   },
+   {
+    "name": "id",
+    "kind": "proc",
+    "code": [
+     "proc id(el: Element): string",
+     "proc id=(el: Element; value: string)"
+    ],
+    "about": [
+     "The element's id."
+    ]
+   },
+   {
+    "name": "title",
+    "kind": "proc",
+    "code": [
+     "proc title(el: Element): string",
+     "proc title=(el: Element; value: string)",
+     "proc title(p: Page): string",
+     "proc title=(p: Page; value: string)"
+    ],
+    "about": [
+     "The text that appears when the mouse rests on the element; for `page`, the title in the browser's tab."
+    ]
+   },
+   {
+    "name": "href",
+    "kind": "proc",
+    "code": [
+     "proc href(el: Element): string",
+     "proc href=(el: Element; value: string)"
+    ],
+    "about": [
+     "Where a link goes."
+    ]
+   },
+   {
+    "name": "src",
+    "kind": "proc",
+    "code": [
+     "proc src(el: Element): string",
+     "proc src=(el: Element; value: string)"
+    ],
+    "about": [
+     "The address of a picture, video or frame."
+    ]
+   },
+   {
+    "name": "placeholder",
+    "kind": "proc",
+    "code": [
+     "proc placeholder(el: Element): string",
+     "proc placeholder=(el: Element; value: string)"
+    ],
+    "about": [
+     "The grey text in an empty input."
+    ]
+   },
+   {
+    "name": "name",
+    "kind": "proc",
+    "code": [
+     "proc name(el: Element): string",
+     "proc name=(el: Element; value: string)"
+    ],
+    "about": [
+     "The name of an input in its form."
+    ]
+   },
+   {
+    "name": "hidden",
+    "kind": "proc",
+    "code": [
+     "proc hidden(el: Element): bool",
+     "proc hidden=(el: Element; on: bool)"
+    ],
+    "about": [
+     "Whether the element is hidden. See also `show` and `hide`."
+    ]
+   },
+   {
+    "name": "disabled",
+    "kind": "proc",
+    "code": [
+     "proc disabled(el: Element): bool",
+     "proc disabled=(el: Element; on: bool)"
+    ],
+    "about": [
+     "Whether a button or input takes no input."
+    ]
+   },
+   {
+    "name": "draggable",
+    "kind": "proc",
+    "code": [
+     "proc draggable(el: Element): bool",
+     "proc draggable=(el: Element; on: bool)"
+    ],
+    "about": [
+     "Whether the element can be dragged."
+    ]
+   },
+   {
+    "name": "tagName",
+    "kind": "proc",
+    "code": [
+     "proc tagName(el: Element): string"
+    ],
+    "about": [
+     "The tag's name in small letters: &quot;div&quot;, &quot;button&quot;."
+    ]
+   },
+   {
+    "name": "rect",
+    "kind": "proc",
+    "code": [
+     "proc rect(el: Element): Rect"
+    ],
+    "about": [
+     "Position and size in the window, in pixels."
+    ]
+   },
+   {
+    "name": "show",
+    "kind": "proc",
+    "code": [
+     "proc show(el: Element)",
+     "proc show(all: openArray[Element])"
+    ],
+    "about": [
+     "Make a hidden element visible."
+    ]
+   },
+   {
+    "name": "hide",
+    "kind": "proc",
+    "code": [
+     "proc hide(el: Element)",
+     "proc hide(all: openArray[Element])"
+    ],
+    "about": [
+     "Hide the element; it stays in the page."
+    ]
+   },
+   {
+    "name": "focus",
+    "kind": "proc",
+    "code": [
+     "proc focus(el: Element)"
+    ],
+    "about": [
+     "Put the cursor (the keyboard) in this element."
+    ]
+   },
+   {
+    "name": "blur",
+    "kind": "proc",
+    "code": [
+     "proc blur(el: Element)"
+    ],
+    "about": [
+     "Take the cursor away."
+    ]
+   },
+   {
+    "name": "click",
+    "kind": "proc",
+    "code": [
+     "proc click(el: Element)"
+    ],
+    "about": [
+     "Act as if the element was clicked."
+    ]
+   },
+   {
+    "name": "selectText",
+    "kind": "proc",
+    "code": [
+     "proc selectText(el: Element)"
+    ],
+    "about": [
+     "Select the text in an input."
+    ]
+   },
+   {
+    "name": "scrollIntoView",
+    "kind": "proc",
+    "code": [
+     "proc scrollIntoView(el: Element; smooth = true)"
+    ],
+    "about": [
+     "Scroll the page until the element can be seen."
+    ]
+   },
+   {
+    "name": "classes",
+    "kind": "proc",
+    "code": [
+     "proc classes(el: Element): ClassList",
+     "proc classes=(el: Element; names: string)",
+     "proc classes=(el: Element; names: openArray[string])"
+    ],
+    "about": [
+     "The element's classes. They work like a set: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">el</span><span class=\"Operator\">.</span><span class=\"Identifier\">classes</span><span class=\"Operator\">.</span><span class=\"Identifier\">add</span> <span class=\"StringLit\">&quot;big&quot;</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">if</span> <span class=\"StringLit\">&quot;big&quot;</span> <span class=\"Keyword\">in</span> <span class=\"Identifier\">el</span><span class=\"Operator\">.</span><span class=\"Identifier\">classes</span><span class=\"Punctuation\">:</span> <span class=\"Operator\">...</span></span></tt>."
+    ]
+   },
+   {
+    "name": "toggle",
+    "kind": "proc",
+    "code": [
+     "proc toggle(c: ClassList; name: string): bool {.discardable.}",
+     "proc toggle(c: ClassList; name: string; on: bool)"
+    ],
+    "about": [
+     "Add the class if it is missing, remove it if it is there. Gives back whether it is there now.",
+     "Add the class when <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">on</span></span></tt> is true, remove it when it is false."
+    ]
+   },
+   {
+    "name": "len",
+    "kind": "proc",
+    "code": [
+     "proc len(c: ClassList): int"
+    ],
+    "about": [
+     "How many there are."
+    ]
+   },
+   {
+    "name": "items",
+    "kind": "iterator",
+    "code": [
+     "iterator items(c: ClassList): string"
+    ],
+    "about": [
+     "All of them, for a loop."
+    ]
+   },
+   {
+    "name": "cssName",
+    "kind": "proc",
+    "code": [
+     "proc cssName(name: string): string"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">fontSize</span></span></tt> and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">font_size</span></span></tt> are both <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">font</span><span class=\"Operator\">-</span><span class=\"Identifier\">size</span></span></tt> in CSS."
+    ]
+   },
+   {
+    "name": "style",
+    "kind": "proc",
+    "code": [
+     "proc style(el: Element): Style"
+    ],
+    "about": [
+     "The element's own style: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">el</span><span class=\"Operator\">.</span><span class=\"Identifier\">style</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;color&quot;</span><span class=\"Punctuation\">]</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;red&quot;</span></span></tt>, or <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">el</span><span class=\"Operator\">.</span><span class=\"Identifier\">style</span><span class=\"Operator\">.</span><span class=\"Identifier\">color</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;red&quot;</span></span></tt>."
+    ]
+   },
+   {
+    "name": "[]=",
+    "kind": "proc",
+    "code": [
+     "proc `[]=`(s: Style; name, value: string)",
+     "proc `[]=`(s: Style; name: string; value: SomeNumber)",
+     "proc `[]=`(a: Attrs; name, value: string)",
+     "proc `[]=`(d: Data; name, value: string)",
+     "proc `[]=`(d: Data; name: string; value: SomeNumber | bool)"
+    ],
+    "about": [
+     "Set one rule. An empty value removes it."
+    ]
+   },
+   {
+    "name": "del",
+    "kind": "proc",
+    "code": [
+     "proc del(s: Style; name: string)",
+     "proc del(a: Attrs; name: string)"
+    ],
+    "about": [
+     "Remove an entry."
+    ]
+   },
+   {
+    "name": ".",
+    "kind": "template",
+    "code": [
+     "template `.`(s: Style; name: untyped): string"
+    ],
+    "about": [
+     "A rule of an element's own style: `el.style.color`."
+    ]
+   },
+   {
+    "name": ".=",
+    "kind": "template",
+    "code": [
+     "template `.=`(s: Style; name, value: untyped)"
+    ],
+    "about": [
+     "Set a rule: `el.style.color = \"red\"`."
+    ]
+   },
+   {
+    "name": "attrs",
+    "kind": "proc",
+    "code": [
+     "proc attrs(el: Element): Attrs"
+    ],
+    "about": [
+     "The attributes as they are written in HTML: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">el</span><span class=\"Operator\">.</span><span class=\"Identifier\">attrs</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;href&quot;</span><span class=\"Punctuation\">]</span></span></tt>."
+    ]
+   },
+   {
+    "name": "data",
+    "kind": "proc",
+    "code": [
+     "proc data(el: Element): Data"
+    ],
+    "about": [
+     "The <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">data</span><span class=\"Operator\">-</span></span></tt> attributes: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">el</span><span class=\"Operator\">.</span><span class=\"Identifier\">data</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;user-id&quot;</span><span class=\"Punctuation\">]</span></span></tt> is <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">data</span><span class=\"Operator\">-</span><span class=\"Identifier\">user</span><span class=\"Operator\">-</span><span class=\"Identifier\">id</span></span></tt>."
+    ]
+   },
+   {
+    "name": "body",
+    "kind": "proc",
+    "code": [
+     "proc body(p: Page): Element"
+    ],
+    "about": [
+     "The `<body>` of the page."
+    ]
+   },
+   {
+    "name": "head",
+    "kind": "proc",
+    "code": [
+     "proc head(p: Page): Element"
+    ],
+    "about": [
+     "The `<head>` of the page."
+    ]
+   },
+   {
+    "name": "url",
+    "kind": "proc",
+    "code": [
+     "proc url(p: Page): string"
+    ],
+    "about": [
+     "The page's address."
+    ]
+   },
+   {
+    "name": "go",
+    "kind": "proc",
+    "code": [
+     "proc go(p: Page; url: string)"
+    ],
+    "about": [
+     "Go to another address."
+    ]
+   },
+   {
+    "name": "query",
+    "kind": "proc",
+    "code": [
+     "proc query(p: Page; name: string; default = \"\"): string"
+    ],
+    "about": [
+     "A value from the address: for <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Operator\">.</span><span class=\"Identifier\">html</span><span class=\"Operator\">?</span><span class=\"Identifier\">name</span><span class=\"Operator\">=</span><span class=\"Identifier\">Ada</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Operator\">.</span><span class=\"Identifier\">query</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;name&quot;</span><span class=\"Punctuation\">)</span></span></tt> is &quot;Ada&quot;."
+    ]
+   },
+   {
+    "name": "addStyle",
+    "kind": "proc",
+    "code": [
+     "proc addStyle(p: Page; css: string)"
+    ],
+    "about": [
+     "Add CSS rules to the page."
+    ]
+   },
+   {
+    "name": "addClass",
+    "kind": "proc",
+    "code": [
+     "proc addClass(all: openArray[Element]; name: string)"
+    ],
+    "about": [
+     "Add a class to every element of a list."
+    ]
+   },
+   {
+    "name": "removeClass",
+    "kind": "proc",
+    "code": [
+     "proc removeClass(all: openArray[Element]; name: string)"
+    ],
+    "about": [
+     "Remove a class from every element of a list."
+    ]
+   }
+  ]
+ },
+ "events": {
+  "about": "<p>Reacting to people: clicks, keys, typing, forms, timers.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Identifier\">onClick</span> <span class=\"StringLit\">&quot;#save&quot;</span><span class=\"Punctuation\">:</span>\n  <span class=\"Identifier\">echo</span> <span class=\"StringLit\">&quot;saved&quot;</span>\n\n<span class=\"Identifier\">onKey</span> <span class=\"StringLit\">&quot;Escape&quot;</span><span class=\"Punctuation\">:</span>\n  <span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#dialog&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">hide</span>\n\n<span class=\"Identifier\">whenever</span> <span class=\"StringLit\">&quot;resize&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">window</span><span class=\"Punctuation\">:</span>\n  <span class=\"Identifier\">echo</span> <span class=\"StringLit\">&quot;the window has a new size&quot;</span>\n\n<span class=\"Identifier\">every</span> <span class=\"FloatNumber\">1.0</span><span class=\"Punctuation\">:</span>\n  <span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#clock&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">text</span> <span class=\"Operator\">=</span> <span class=\"Operator\">$</span><span class=\"Identifier\">window</span><span class=\"Operator\">.</span><span class=\"Identifier\">Date</span><span class=\"Operator\">.</span><span class=\"Identifier\">new</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Identifier\">toLocaleTimeString</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></pre></p>\n<p>Inside the block, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">event</span></span></tt> is what happened and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">this</span></span></tt> is the element it happened to. A selector also covers elements that are added later.</p>\n",
+  "entries": [
+   {
+    "name": "Event",
+    "kind": "type",
+    "code": [
+     "type Event = object\n  js*: JsValue"
+    ],
+    "about": [
+     "What happened. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">js</span></span></tt> is the browser's own event object, with everything this module does not name: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">event</span><span class=\"Operator\">.</span><span class=\"Identifier\">js</span><span class=\"Operator\">.</span><span class=\"Identifier\">touches</span></span></tt>."
+    ]
+   },
+   {
+    "name": "Listener",
+    "kind": "type",
+    "code": [
+     "type Listener = object"
+    ],
+    "about": [
+     "A running handler, see <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">whenever</span></span></tt>. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">stop</span></span></tt> ends it."
+    ]
+   },
+   {
+    "name": "Timer",
+    "kind": "type",
+    "code": [
+     "type Timer = object"
+    ],
+    "about": [
+     "A running timer, see <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">every</span></span></tt>. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">stop</span></span></tt> ends it."
+    ]
+   },
+   {
+    "name": "name",
+    "kind": "proc",
+    "code": [
+     "proc name(e: Event): string"
+    ],
+    "about": [
+     "The kind of event: &quot;click&quot;, &quot;input&quot;, ..."
+    ]
+   },
+   {
+    "name": "target",
+    "kind": "proc",
+    "code": [
+     "proc target(e: Event): Element"
+    ],
+    "about": [
+     "The innermost element the event came from. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">this</span></span></tt> is the element you asked for."
+    ]
+   },
+   {
+    "name": "value",
+    "kind": "proc",
+    "code": [
+     "proc value(e: Event): string"
+    ],
+    "about": [
+     "What is now in the input the event came from."
+    ]
+   },
+   {
+    "name": "key",
+    "kind": "proc",
+    "code": [
+     "proc key(e: Event): string"
+    ],
+    "about": [
+     "The key: &quot;a&quot;, &quot;Enter&quot;, &quot;Escape&quot;, &quot;ArrowLeft&quot;, ..."
+    ]
+   },
+   {
+    "name": "x",
+    "kind": "proc",
+    "code": [
+     "proc x(e: Event): float"
+    ],
+    "about": [
+     "Horizontal position in the window, in pixels."
+    ]
+   },
+   {
+    "name": "y",
+    "kind": "proc",
+    "code": [
+     "proc y(e: Event): float"
+    ],
+    "about": [
+     "Vertical position in the window, in pixels."
+    ]
+   },
+   {
+    "name": "offsetX",
+    "kind": "proc",
+    "code": [
+     "proc offsetX(e: Event): float"
+    ],
+    "about": [
+     "Horizontal position inside the element."
+    ]
+   },
+   {
+    "name": "offsetY",
+    "kind": "proc",
+    "code": [
+     "proc offsetY(e: Event): float"
+    ],
+    "about": [
+     "Vertical position inside the element."
+    ]
+   },
+   {
+    "name": "button",
+    "kind": "proc",
+    "code": [
+     "proc button(e: Event): int"
+    ],
+    "about": [
+     "The mouse button: 0 left, 1 middle, 2 right."
+    ]
+   },
+   {
+    "name": "ctrl",
+    "kind": "proc",
+    "code": [
+     "proc ctrl(e: Event): bool"
+    ],
+    "about": [
+     "Whether Ctrl is held down."
+    ]
+   },
+   {
+    "name": "shift",
+    "kind": "proc",
+    "code": [
+     "proc shift(e: Event): bool"
+    ],
+    "about": [
+     "Whether Shift is held down."
+    ]
+   },
+   {
+    "name": "alt",
+    "kind": "proc",
+    "code": [
+     "proc alt(e: Event): bool"
+    ],
+    "about": [
+     "Whether Alt (Option) is held down."
+    ]
+   },
+   {
+    "name": "meta",
+    "kind": "proc",
+    "code": [
+     "proc meta(e: Event): bool"
+    ],
+    "about": [
+     "The Command key on a Mac, the Windows key elsewhere."
+    ]
+   },
+   {
+    "name": "detail",
+    "kind": "proc",
+    "code": [
+     "proc detail(e: Event): JsValue"
+    ],
+    "about": [
+     "What <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">emit</span></span></tt> sent along."
+    ]
+   },
+   {
+    "name": "preventDefault",
+    "kind": "proc",
+    "code": [
+     "proc preventDefault(e: Event)"
+    ],
+    "about": [
+     "Do not do what the browser usually does: send the form, follow the link."
+    ]
+   },
+   {
+    "name": "stopPropagation",
+    "kind": "proc",
+    "code": [
+     "proc stopPropagation(e: Event)"
+    ],
+    "about": [
+     "Do not tell the elements around this one."
+    ]
+   },
+   {
+    "name": "stop",
+    "kind": "proc",
+    "code": [
+     "proc stop(l: Listener)",
+     "proc stop(t: Timer)"
+    ],
+    "about": [
+     "End a handler: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Identifier\">l</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">onClick</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;#a&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">save</span><span class=\"Punctuation\">)</span></span></tt>, later <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">l</span><span class=\"Operator\">.</span><span class=\"Identifier\">stop</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>.",
+     "End a timer: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Identifier\">t</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">every</span><span class=\"Punctuation\">(</span><span class=\"FloatNumber\">1.0</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">tick</span><span class=\"Punctuation\">)</span></span></tt>, later <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">t</span><span class=\"Operator\">.</span><span class=\"Identifier\">stop</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "whenever",
+    "kind": "macro",
+    "code": [
+     "macro whenever(kind: string; args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "<p>Run code when something happens. Works for every event a browser has, and for your own (see <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">emit</span></span></tt>).</p>\n<p><pre class=\"listing\">\n<span class=\"Identifier\">whenever</span> <span class=\"StringLit\">&quot;dblclick&quot;</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;#photo&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">zoom</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span>       <span class=\"Comment\"># an element, by selector</span>\n<span class=\"Identifier\">whenever</span> <span class=\"StringLit\">&quot;scroll&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">panel</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">update</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span>          <span class=\"Comment\"># an element you have</span>\n<span class=\"Identifier\">whenever</span> <span class=\"StringLit\">&quot;resize&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">window</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">draw</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span>           <span class=\"Comment\"># the window</span>\n<span class=\"Identifier\">whenever</span> <span class=\"StringLit\">&quot;pointerdown&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">start</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span>             <span class=\"Comment\"># anywhere on the page</span>\n<span class=\"Identifier\">whenever</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;pointerup&quot;</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;#photo&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">stop</span><span class=\"Punctuation\">)</span>       <span class=\"Comment\"># a proc as the handler</span>\n<span class=\"Identifier\">whenever</span> <span class=\"StringLit\">&quot;click&quot;</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;#go&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">once</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">true</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">go</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span>  <span class=\"Comment\"># only the first time</span></pre></p>\n<p>Options: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">once</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">capture</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">passive</span></span></tt> (as in JavaScript) and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">wait</span></span></tt>, the seconds of silence before the code runs: with <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">wait</span> <span class=\"Operator\">=</span> <span class=\"FloatNumber\">0.3</span></span></tt> a handler for &quot;input&quot; runs when someone stops typing.</p>\n<p>As a pragma it connects a proc: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">proc</span> <span class=\"Identifier\">zoom</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span> <span class=\"Punctuation\">{</span><span class=\"Operator\">.</span><span class=\"Identifier\">whenever</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;dblclick&quot;</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;#photo&quot;</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Punctuation\">}</span> <span class=\"Operator\">=</span> <span class=\"Operator\">...</span></span></tt>.</p>\n"
+    ]
+   },
+   {
+    "name": "onClick",
+    "kind": "macro",
+    "code": [
+     "macro onClick(args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "Run code when an element is clicked or tapped: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">onClick</span> <span class=\"StringLit\">&quot;#save&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">save</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>. As a pragma: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">proc</span> <span class=\"Identifier\">save</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span> <span class=\"Punctuation\">{</span><span class=\"Operator\">.</span><span class=\"Identifier\">onClick</span><span class=\"Punctuation\">:</span> <span class=\"StringLit\">&quot;#save&quot;</span><span class=\"Operator\">.</span><span class=\"Punctuation\">}</span> <span class=\"Operator\">=</span> <span class=\"Operator\">...</span></span></tt>. Takes the same options as <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">whenever</span></span></tt>."
+    ]
+   },
+   {
+    "name": "onInput",
+    "kind": "macro",
+    "code": [
+     "macro onInput(args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "Run code each time the text in an input changes: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">onInput</span> <span class=\"StringLit\">&quot;#name&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">echo</span> <span class=\"Identifier\">event</span><span class=\"Operator\">.</span><span class=\"Identifier\">value</span></span></tt>."
+    ]
+   },
+   {
+    "name": "onChange",
+    "kind": "macro",
+    "code": [
+     "macro onChange(args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "Run code when a value is chosen or finished: a select, a checkbox, a text field that is left."
+    ]
+   },
+   {
+    "name": "onSubmit",
+    "kind": "macro",
+    "code": [
+     "macro onSubmit(args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "Run code when a form is sent. The browser does not reload the page: the code is all that happens."
+    ]
+   },
+   {
+    "name": "isKey",
+    "kind": "proc",
+    "code": [
+     "proc isKey(e: Event; wanted: string): bool"
+    ],
+    "about": [
+     "Whether this is that key: &quot;Enter&quot;, &quot;a&quot;, &quot;ctrl+s&quot;, &quot;shift+ArrowUp&quot;. With &quot;ctrl+&quot; the Command key of a Mac counts too."
+    ]
+   },
+   {
+    "name": "onKey",
+    "kind": "macro",
+    "code": [
+     "macro onKey(key: string; args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "Run code when a key goes down: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">onKey</span> <span class=\"StringLit\">&quot;Enter&quot;</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;#new&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">add</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>, or anywhere: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">onKey</span> <span class=\"StringLit\">&quot;ctrl+s&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">save</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>. A combination with ctrl does not do what the browser would do with it."
+    ]
+   },
+   {
+    "name": "emit",
+    "kind": "proc",
+    "code": [
+     "proc emit(name: string)",
+     "proc emit[T](name: string; detail: T)"
+    ],
+    "about": [
+     "Send an event of your own through the page. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">whenever</span> <span class=\"StringLit\">&quot;saved&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Operator\">...</span></span></tt> receives it, with <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">detail</span></span></tt> in <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">event</span><span class=\"Operator\">.</span><span class=\"Identifier\">detail</span></span></tt>."
+    ]
+   },
+   {
+    "name": "every",
+    "kind": "macro",
+    "code": [
+     "macro every(seconds: SomeNumber; body: untyped): untyped"
+    ],
+    "about": [
+     "Run code again and again: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">every</span> <span class=\"FloatNumber\">0.5</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">blink</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "after",
+    "kind": "macro",
+    "code": [
+     "macro after(seconds: SomeNumber; body: untyped): untyped"
+    ],
+    "about": [
+     "Run code once, later: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">after</span> <span class=\"DecNumber\">3</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">message</span><span class=\"Operator\">.</span><span class=\"Identifier\">hide</span></span></tt>."
+    ]
+   },
+   {
+    "name": "eachFrame",
+    "kind": "macro",
+    "code": [
+     "macro eachFrame(body: untyped): untyped"
+    ],
+    "about": [
+     "Run code each time the screen is drawn, about 60 times a second. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">dt</span></span></tt> is the time since the last frame in seconds: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">x</span> <span class=\"Operator\">+=</span> <span class=\"Identifier\">speed</span> <span class=\"Operator\">*</span> <span class=\"Identifier\">dt</span></span></tt>."
+    ]
+   }
+  ]
+ },
+ "tags": {
+  "about": "<p>Making elements in Nim.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Keyword\">let</span> <span class=\"Identifier\">card</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Keyword\">div</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">class</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;card&quot;</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">:</span>\n  <span class=\"Identifier\">h2</span> <span class=\"StringLit\">&quot;Milk&quot;</span>\n  <span class=\"Identifier\">p</span> <span class=\"StringLit\">&quot;2 bottles, &quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">price</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot; yen&quot;</span>\n  <span class=\"Identifier\">button</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Buy&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">on_click</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">buy</span><span class=\"Punctuation\">)</span>\n\n<span class=\"Identifier\">page</span><span class=\"Operator\">.</span><span class=\"Identifier\">append</span> <span class=\"Identifier\">card</span></pre></p>\n<p><tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">h1</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Title&quot;</span><span class=\"Punctuation\">)</span></span></tt> makes any tag. What stands in the brackets without a name goes inside the element, what has a name becomes an attribute. In an indented block, tags do not need <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span></span></tt> in front; <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">if</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">for</span></span></tt> and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">case</span></span></tt> work as usual.</p>\n<p>Three words belong to Nim and need a capital letter there: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">Div</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">For</span></span></tt> and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">Type</span></span></tt> (the last one only in some places; <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">type</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;text&quot;</span></span></tt> works).</p>\n",
+  "entries": [
+   {
+    "name": "HtmlMaker",
+    "kind": "type",
+    "code": [
+     "type HtmlMaker = object"
+    ],
+    "about": [
+     "The type of <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span></span></tt>."
+    ]
+   },
+   {
+    "name": "html",
+    "kind": "const",
+    "code": [
+     "const html"
+    ],
+    "about": [
+     "Makes elements: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">p</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Hello&quot;</span><span class=\"Punctuation\">)</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">img</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">src</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;cat.jpg&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "checkedOrPlain",
+    "kind": "proc",
+    "code": [
+     "proc checkedOrPlain(el: Element): bool"
+    ],
+    "about": [
+     "A radio button only speaks for its group when it is the chosen one."
+    ]
+   },
+   {
+    "name": ".()",
+    "kind": "macro",
+    "code": [
+     "macro `.()`(maker: HtmlMaker; tag: untyped; args: varargs[untyped]): Element"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">li</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;milk&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">class</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;done&quot;</span><span class=\"Punctuation\">)</span></span></tt> makes an element. Any tag works, also <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Keyword\">div</span></span></tt> and tags of your own: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">my_widget</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt> is <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Operator\">&lt;</span><span class=\"Identifier\">my</span><span class=\"Operator\">-</span><span class=\"Identifier\">widget</span><span class=\"Operator\">&gt;</span></span></tt>."
+    ]
+   },
+   {
+    "name": "build",
+    "kind": "macro",
+    "code": [
+     "macro build(parent: Element; body: untyped): untyped"
+    ],
+    "about": [
+     "Put the elements of a block into an element that is already there: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#menu&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">build</span><span class=\"Punctuation\">:</span> <span class=\"Punctuation\">(</span><span class=\"Identifier\">li</span> <span class=\"StringLit\">&quot;Tea&quot;</span><span class=\"Punctuation\">;</span> <span class=\"Identifier\">li</span> <span class=\"StringLit\">&quot;Milk&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   }
+  ]
+ },
+ "live": {
+  "about": "<p>Views that keep themselves up to date.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Keyword\">var</span> <span class=\"Identifier\">count</span> <span class=\"Operator\">=</span> <span class=\"DecNumber\">0</span>\n\n<span class=\"Identifier\">ui</span> <span class=\"StringLit\">&quot;#app&quot;</span><span class=\"Punctuation\">:</span>\n  <span class=\"Identifier\">h2</span> <span class=\"StringLit\">&quot;You clicked &quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">count</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot; times&quot;</span>\n  <span class=\"Identifier\">button</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Click me&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">on_click</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">count</span> <span class=\"Operator\">+=</span> <span class=\"DecNumber\">1</span><span class=\"Punctuation\">)</span></pre></p>\n<p>The block describes what the page should look like <em>now</em>, with ordinary variables. BindWeb runs it again after every event, timer and answer from a server, compares the result with the page and changes only what is different. Text that someone is typing, the focus and the scroll position stay.</p>\n<p>The same works directly in HTML, with <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">nim</span><span class=\"Operator\">-</span><span class=\"Identifier\">app</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Punctuation\">{</span><span class=\"Punctuation\">{</span> <span class=\"Identifier\">count</span> <span class=\"Punctuation\">}</span><span class=\"Punctuation\">}</span></span></tt> and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">nim</span><span class=\"Operator\">-</span><span class=\"Identifier\">click</span></span></tt>. Both use this module.</p>\n",
+  "entries": [
+   {
+    "name": "ui",
+    "kind": "macro",
+    "code": [
+     "macro ui(args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "A live view. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">ui</span> <span class=\"StringLit\">&quot;#app&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Operator\">...</span></span></tt> fills an element that is on the page; <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">ui</span><span class=\"Punctuation\">:</span> <span class=\"Operator\">...</span></span></tt> appears where the script is. See the module's text above and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">html</span></span></tt> for what can be in the block."
+    ]
+   },
+   {
+    "name": "refresh",
+    "kind": "proc",
+    "code": [
+     "proc refresh()"
+    ],
+    "about": [
+     "Update the live views now. Only needed when JavaScript code of your own changed something behind BindWeb's back."
+    ]
+   }
+  ]
+ },
+ "show": {
+  "about": "<p><tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">display</span></span></tt>: put any value on the page, in its best form.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Identifier\">display</span> <span class=\"StringLit\">&quot;Hello&quot;</span>\n<span class=\"Identifier\">display</span> <span class=\"DecNumber\">42</span>\n<span class=\"Identifier\">display</span> <span class=\"Operator\">@</span><span class=\"Punctuation\">[</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">name</span><span class=\"Punctuation\">:</span> <span class=\"StringLit\">&quot;Ada&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">born</span><span class=\"Punctuation\">:</span> <span class=\"DecNumber\">1815</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">,</span> <span class=\"Punctuation\">(</span><span class=\"Identifier\">name</span><span class=\"Punctuation\">:</span> <span class=\"StringLit\">&quot;Alan&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">born</span><span class=\"Punctuation\">:</span> <span class=\"DecNumber\">1912</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">]</span>   <span class=\"Comment\"># a table</span>\n<span class=\"Identifier\">display</span> <span class=\"Identifier\">Html</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;&lt;b&gt;bold&lt;/b&gt;&quot;</span><span class=\"Punctuation\">)</span>\n<span class=\"Identifier\">display</span> <span class=\"Identifier\">html</span><span class=\"Operator\">.</span><span class=\"Identifier\">button</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;A real button&quot;</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">target</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;#place&quot;</span></pre></p>\n<p><tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">echo</span></span></tt> writes to the terminal or the browser's console; <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">display</span></span></tt> writes to the page. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">ask</span></span></tt> reads a line from the visitor:</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">let</span> <span class=\"Identifier\">name</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">ask</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Your name? &quot;</span><span class=\"Punctuation\">)</span>\n<span class=\"Identifier\">echo</span> <span class=\"StringLit\">&quot;Hello &quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">name</span></pre></p>\n",
+  "entries": [
+   {
+    "name": "display",
+    "kind": "macro",
+    "code": [
+     "macro display(args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "<p>Show one or more values on the page, together in one line.</p>\n<p>Without <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">target</span></span></tt> they appear where the script is. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">append</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">false</span></span></tt> replaces what was there before.</p>\n"
+    ]
+   },
+   {
+    "name": "ask",
+    "kind": "proc",
+    "code": [
+     "proc ask(prompt = \"\"): Future[string]"
+    ],
+    "about": [
+     "Ask for a line of text in the script's terminal and wait for it. The page goes on meanwhile, which it does not with Nim's <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">readLine</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">stdin</span><span class=\"Punctuation\">)</span></span></tt>: that one opens the browser's own question box."
+    ]
+   }
+  ]
+ },
+ "aio": {
+  "about": "<p>Waiting without freezing the page: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">async</span></span></tt> and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt>.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Keyword\">proc</span> <span class=\"Identifier\">load</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span> <span class=\"Punctuation\">{</span><span class=\"Operator\">.</span><span class=\"Identifier\">async</span><span class=\"Operator\">.</span><span class=\"Punctuation\">}</span> <span class=\"Operator\">=</span>\n  <span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#state&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">text</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;loading...&quot;</span>\n  <span class=\"Identifier\">await</span> <span class=\"Identifier\">sleep</span><span class=\"Punctuation\">(</span><span class=\"DecNumber\">1</span><span class=\"Punctuation\">)</span>\n  <span class=\"Keyword\">let</span> <span class=\"Identifier\">answer</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;data.json&quot;</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Identifier\">text</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span>\n  <span class=\"Identifier\">page</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;#state&quot;</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">text</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">answer</span>\n\n<span class=\"Identifier\">load</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></pre></p>\n<p>While the program waits, the page stays alive: people can click and type, and other code runs. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt> works inside an <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">async</span></span></tt> proc, inside an <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">async</span><span class=\"Punctuation\">:</span></span></tt> block, and in the blocks of <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">onClick</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">whenever</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">every</span></span></tt> and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">after</span></span></tt>.</p>\n",
+  "entries": [
+   {
+    "name": "Future",
+    "kind": "type",
+    "code": [
+     "type Future[T] = ref object of FutureBase\n  value*: T"
+    ],
+    "about": [
+     "An answer of type <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">T</span></span></tt> that comes later. Get it with <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt>."
+    ]
+   },
+   {
+    "name": "newFuture",
+    "kind": "proc",
+    "code": [
+     "proc newFuture[T](): Future[T]"
+    ],
+    "about": [
+     "An open future: answer it with <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">complete</span></span></tt> or <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">fail</span></span></tt>."
+    ]
+   },
+   {
+    "name": "complete",
+    "kind": "proc",
+    "code": [
+     "proc complete[T](f: Future[T]; value: T)",
+     "proc complete(f: Future[void])"
+    ],
+    "about": [
+     "Give the answer. Everyone who awaits it goes on."
+    ]
+   },
+   {
+    "name": "fail",
+    "kind": "proc",
+    "code": [
+     "proc fail(f: FutureBase; e: ref Exception)"
+    ],
+    "about": [
+     "Answer with an error: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt> raises it. An error that nobody waits for is shown on the page, so it cannot get lost."
+    ]
+   },
+   {
+    "name": "read",
+    "kind": "proc",
+    "code": [
+     "proc read[T](f: Future[T]): T"
+    ],
+    "about": [
+     "The value of a finished future; raises its error."
+    ]
+   },
+   {
+    "name": "toFuture",
+    "kind": "proc",
+    "code": [
+     "proc toFuture(promise: JsValue): Future[JsValue]"
+    ],
+    "about": [
+     "A JavaScript promise as a future. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt> does this by itself."
+    ]
+   },
+   {
+    "name": "canYield",
+    "kind": "template",
+    "code": [
+     "template canYield(): untyped"
+    ],
+    "about": [
+     "For <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt>: this only compiles inside async code."
+    ]
+   },
+   {
+    "name": "await",
+    "kind": "template",
+    "code": [
+     "template await[T](f: Future[T]): untyped",
+     "template await(promise: JsValue): untyped"
+    ],
+    "about": [
+     "Wait for the answer. The page goes on meanwhile.",
+     "Wait for a JavaScript promise: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Identifier\">camera</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">devices</span><span class=\"Operator\">.</span><span class=\"Identifier\">getUserMedia</span><span class=\"Punctuation\">(</span><span class=\"Operator\">...</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "awaitOnly",
+    "kind": "template",
+    "code": [
+     "template awaitOnly[T](f: Future[T])",
+     "template awaitOnly(promise: JsValue)"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt> on a line of its own: nobody needs the answer. For the async macro."
+    ]
+   },
+   {
+    "name": "async",
+    "kind": "macro",
+    "code": [
+     "macro async(code: untyped): untyped"
+    ],
+    "about": [
+     "Let a proc wait. Write it after the proc's head: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">proc</span> <span class=\"Identifier\">load</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span> <span class=\"Punctuation\">{</span><span class=\"Operator\">.</span><span class=\"Identifier\">async</span><span class=\"Operator\">.</span><span class=\"Punctuation\">}</span> <span class=\"Operator\">=</span></span></tt>. The proc then gives back a <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Future</span></span></tt>, which you <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt> or simply leave. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">async</span><span class=\"Punctuation\">:</span></span></tt> in front of a block runs that block right away."
+    ]
+   },
+   {
+    "name": "jsImport",
+    "kind": "proc",
+    "code": [
+     "proc jsImport(url: string): Future[JsValue]"
+    ],
+    "about": [
+     "Load a JavaScript module while the program runs: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Identifier\">confetti</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">jsImport</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;https://esm.run/canvas-confetti&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "sleep",
+    "kind": "proc",
+    "code": [
+     "proc sleep(seconds: float): Future[void]",
+     "proc sleep(seconds: int): Future[void]"
+    ],
+    "about": [
+     "Wait for some seconds: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span> <span class=\"Identifier\">sleep</span><span class=\"Punctuation\">(</span><span class=\"FloatNumber\">0.5</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "nextFrame",
+    "kind": "proc",
+    "code": [
+     "proc nextFrame(): Future[void]"
+    ],
+    "about": [
+     "Wait until the browser is about to draw again."
+    ]
+   },
+   {
+    "name": "gather",
+    "kind": "proc",
+    "code": [
+     "proc gather[T](list: seq[Future[T]]): Future[seq[T]]",
+     "proc gather(list: seq[Future[void]]): Future[void]"
+    ],
+    "about": [
+     "Wait for several futures at once: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Punctuation\">(</span><span class=\"Identifier\">all</span><span class=\"Punctuation\">)</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">gather</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">jobs</span><span class=\"Punctuation\">)</span></span></tt>. The answers come in the order of the list."
+    ]
+   },
+   {
+    "name": "toJs",
+    "kind": "proc",
+    "code": [
+     "proc toJs[T](f: Future[T]): JsValue"
+    ],
+    "about": [
+     "A future as a JavaScript promise."
+    ]
+   }
+  ]
+ },
+ "net": {
+  "about": "<p>Talking to servers.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Keyword\">type</span> <span class=\"Identifier\">City</span> <span class=\"Operator\">=</span> <span class=\"Keyword\">object</span>\n  <span class=\"Identifier\">name</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">string</span>\n  <span class=\"Identifier\">people</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">int</span>\n\n<span class=\"Keyword\">proc</span> <span class=\"Identifier\">load</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span> <span class=\"Punctuation\">{</span><span class=\"Operator\">.</span><span class=\"Identifier\">async</span><span class=\"Operator\">.</span><span class=\"Punctuation\">}</span> <span class=\"Operator\">=</span>\n  <span class=\"Keyword\">let</span> <span class=\"Identifier\">cities</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;cities.json&quot;</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Identifier\">json</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">seq</span><span class=\"Punctuation\">[</span><span class=\"Identifier\">City</span><span class=\"Punctuation\">]</span><span class=\"Punctuation\">)</span>\n  <span class=\"Keyword\">for</span> <span class=\"Identifier\">c</span> <span class=\"Keyword\">in</span> <span class=\"Identifier\">cities</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">display</span> <span class=\"Identifier\">c</span><span class=\"Operator\">.</span><span class=\"Identifier\">name</span>\n  \n  <span class=\"Keyword\">let</span> <span class=\"Identifier\">saved</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;/api/cities&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">body</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">City</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">name</span><span class=\"Punctuation\">:</span> <span class=\"StringLit\">&quot;Kyoto&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">people</span><span class=\"Punctuation\">:</span> <span class=\"DecNumber\">1_440_000</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">)</span>\n  <span class=\"Keyword\">if</span> <span class=\"Identifier\">saved</span><span class=\"Operator\">.</span><span class=\"Identifier\">ok</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">display</span> <span class=\"StringLit\">&quot;saved&quot;</span>\n\n<span class=\"Identifier\">load</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></pre></p>\n",
+  "entries": [
+   {
+    "name": "Response",
+    "kind": "type",
+    "code": [
+     "type Response = object\n  js*: JsValue"
+    ],
+    "about": [
+     "What a server answered."
+    ]
+   },
+   {
+    "name": "HttpError",
+    "kind": "type",
+    "code": [
+     "type HttpError = object of CatchableError\n  status*: int\n      ## The number of the error."
+    ],
+    "about": [
+     "The server answered with an error, for example 404 (not found)."
+    ]
+   },
+   {
+    "name": "Socket",
+    "kind": "type",
+    "code": [
+     "type Socket = ref object\n  js*: JsValue\n  onOpen*: proc ()\n  onMessage*: proc (message: string)\n  onClose*: proc ()"
+    ],
+    "about": [
+     "An open line to a server, see <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">connect</span></span></tt>."
+    ]
+   },
+   {
+    "name": "status",
+    "kind": "proc",
+    "code": [
+     "proc status(r: Response): int"
+    ],
+    "about": [
+     "200 when all is well, 404 when there is nothing at this address, ..."
+    ]
+   },
+   {
+    "name": "ok",
+    "kind": "proc",
+    "code": [
+     "proc ok(r: Response): bool"
+    ],
+    "about": [
+     "Whether the server did what it was asked."
+    ]
+   },
+   {
+    "name": "header",
+    "kind": "proc",
+    "code": [
+     "proc header(r: Response; name: string): string"
+    ],
+    "about": [
+     "One line of the answer's head: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">r</span><span class=\"Operator\">.</span><span class=\"Identifier\">header</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;content-type&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "text",
+    "kind": "proc",
+    "code": [
+     "proc text(r: Response): Future[string]",
+     "proc text(f: Future[Response]): Future[string]"
+    ],
+    "about": [
+     "The answer as text.",
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span> <span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">url</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Identifier\">text</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>: the text, or an <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">HttpError</span></span></tt>."
+    ]
+   },
+   {
+    "name": "json",
+    "kind": "proc",
+    "code": [
+     "proc json(r: Response): Future[JsValue]",
+     "proc json[T](r: Response; t: typedesc[T]): Future[T]",
+     "proc json(f: Future[Response]): Future[JsValue]",
+     "proc json[T](f: Future[Response]; t: typedesc[T]): Future[T]"
+    ],
+    "about": [
+     "The answer as data: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">data</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;name&quot;</span><span class=\"Punctuation\">]</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">data</span><span class=\"Operator\">.</span><span class=\"Identifier\">items</span><span class=\"Punctuation\">[</span><span class=\"DecNumber\">0</span><span class=\"Punctuation\">]</span><span class=\"Operator\">.</span><span class=\"Identifier\">price</span><span class=\"Operator\">.</span><span class=\"Identifier\">to</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">float</span><span class=\"Punctuation\">)</span></span></tt>.",
+     "The answer as a type of your own.",
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span> <span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">url</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Identifier\">json</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>: the data, or an <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">HttpError</span></span></tt>.",
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span> <span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">url</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Identifier\">json</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">seq</span><span class=\"Punctuation\">[</span><span class=\"Identifier\">City</span><span class=\"Punctuation\">]</span><span class=\"Punctuation\">)</span></span></tt>: the data in a type of your own."
+    ]
+   },
+   {
+    "name": "bytes",
+    "kind": "proc",
+    "code": [
+     "proc bytes(r: Response): Future[string]",
+     "proc bytes(f: Future[Response]): Future[string]"
+    ],
+    "about": [
+     "The answer as raw bytes."
+    ]
+   },
+   {
+    "name": "fetch",
+    "kind": "proc",
+    "code": [
+     "proc fetch(url: string; verb = \"\"; headers: openArray[(string, string)] = []): Future[ Response]",
+     "proc fetch[T](url: string; body: T; verb = \"\"; headers: openArray[(string, string)] = []): Future[Response]"
+    ],
+    "about": [
+     "Ask a server for something. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span></span></tt> gives a <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Response</span></span></tt>; or go straight to what you want: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">await</span> <span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">url</span><span class=\"Punctuation\">)</span><span class=\"Operator\">.</span><span class=\"Identifier\">text</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Operator\">.</span><span class=\"Identifier\">json</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Operator\">.</span><span class=\"Identifier\">json</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">MyType</span><span class=\"Punctuation\">)</span></span></tt>.",
+     "Send something to a server. Text and <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Bytes</span></span></tt> are sent as they are, anything else as JSON. The verb is POST unless you name another one: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">fetch</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;/api/notes/3&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">verb</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;PUT&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">body</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">note</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "connect",
+    "kind": "proc",
+    "code": [
+     "proc connect(url: string): Socket"
+    ],
+    "about": [
+     "<p>Open a WebSocket, a line on which both sides can talk at any time.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">let</span> <span class=\"Identifier\">line</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">connect</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;wss://example.com/chat&quot;</span><span class=\"Punctuation\">)</span>\n<span class=\"Identifier\">line</span><span class=\"Operator\">.</span><span class=\"Identifier\">onMessage</span> <span class=\"Operator\">=</span> <span class=\"Keyword\">proc</span> <span class=\"Punctuation\">(</span><span class=\"Identifier\">message</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">string</span><span class=\"Punctuation\">)</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">display</span> <span class=\"Identifier\">message</span>\n<span class=\"Identifier\">line</span><span class=\"Operator\">.</span><span class=\"Identifier\">onOpen</span> <span class=\"Operator\">=</span> <span class=\"Keyword\">proc</span> <span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">line</span><span class=\"Operator\">.</span><span class=\"Identifier\">send</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;hello&quot;</span><span class=\"Punctuation\">)</span></pre></p>\n"
+    ]
+   },
+   {
+    "name": "send",
+    "kind": "proc",
+    "code": [
+     "proc send(s: Socket; message: string)"
+    ],
+    "about": [
+     "Say something. Wait for <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">onOpen</span></span></tt> first."
+    ]
+   },
+   {
+    "name": "close",
+    "kind": "proc",
+    "code": [
+     "proc close(s: Socket)"
+    ],
+    "about": [
+     "Hang up."
+    ]
+   }
+  ]
+ },
+ "store": {
+  "about": "<p>Keeping things: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">storage</span></span></tt> remembers values in this browser, also after the page is closed. Files can be opened from and saved to the visitor's device.</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Identifier\">storage</span><span class=\"Punctuation\">[</span><span class=\"StringLit\">&quot;name&quot;</span><span class=\"Punctuation\">]</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;Ada&quot;</span>\n<span class=\"Identifier\">echo</span> <span class=\"Identifier\">storage</span><span class=\"Operator\">.</span><span class=\"Identifier\">get</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;name&quot;</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;nobody&quot;</span><span class=\"Punctuation\">)</span>\n\n<span class=\"Keyword\">type</span> <span class=\"Identifier\">Todo</span> <span class=\"Operator\">=</span> <span class=\"Keyword\">object</span>\n  <span class=\"Identifier\">title</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">string</span>\n  <span class=\"Identifier\">done</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">bool</span>\n\n<span class=\"Keyword\">var</span> <span class=\"Identifier\">todos</span> <span class=\"Operator\">=</span> <span class=\"Operator\">@</span><span class=\"Punctuation\">[</span><span class=\"Identifier\">Todo</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">title</span><span class=\"Punctuation\">:</span> <span class=\"StringLit\">&quot;Try BindWeb&quot;</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">]</span>\n<span class=\"Identifier\">remember</span> <span class=\"Identifier\">todos</span>          <span class=\"Comment\"># the list from last time; from now on every change is kept</span></pre></p>\n",
+  "entries": [
+   {
+    "name": "Storage",
+    "kind": "type",
+    "code": [
+     "type Storage = object"
+    ],
+    "about": [
+     "The type of <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">storage</span></span></tt>."
+    ]
+   },
+   {
+    "name": "PickedFile",
+    "kind": "type",
+    "code": [
+     "type PickedFile = object\n  name*: string\n      ## Its name, \"\" when nothing was chosen.\n  content*: string\n      ## Its bytes; for a text file, its text."
+    ],
+    "about": [
+     "A file someone chose, see <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">openFile</span></span></tt>."
+    ]
+   },
+   {
+    "name": "storage",
+    "kind": "const",
+    "code": [
+     "const storage"
+    ],
+    "about": [
+     "Text and data that stay in this browser. Every web site has its own."
+    ]
+   },
+   {
+    "name": "contains",
+    "kind": "proc",
+    "code": [
+     "proc contains(s: Storage; key: string): bool"
+    ],
+    "about": [
+     "Whether something is kept under this name."
+    ]
+   },
+   {
+    "name": "get",
+    "kind": "proc",
+    "code": [
+     "proc get(s: Storage; key: string; default = \"\"): string"
+    ],
+    "about": [
+     "The text kept under a name."
+    ]
+   },
+   {
+    "name": "[]",
+    "kind": "proc",
+    "code": [
+     "proc `[]`(s: Storage; key: string): string"
+    ],
+    "about": [
+     "The value kept under a name."
+    ]
+   },
+   {
+    "name": "[]=",
+    "kind": "proc",
+    "code": [
+     "proc `[]=`(s: Storage; key, value: string)"
+    ],
+    "about": [
+     "Keep or set a value under a name."
+    ]
+   },
+   {
+    "name": "del",
+    "kind": "proc",
+    "code": [
+     "proc del(s: Storage; key: string)"
+    ],
+    "about": [
+     "Forget one name."
+    ]
+   },
+   {
+    "name": "clear",
+    "kind": "proc",
+    "code": [
+     "proc clear(s: Storage)"
+    ],
+    "about": [
+     "Forget everything this web site kept."
+    ]
+   },
+   {
+    "name": "packed",
+    "kind": "proc",
+    "code": [
+     "proc packed[T](value: T): string"
+    ],
+    "about": [
+     "Any value as JSON text."
+    ]
+   },
+   {
+    "name": "save",
+    "kind": "proc",
+    "code": [
+     "proc save[T](s: Storage; key: string; value: T)"
+    ],
+    "about": [
+     "Keep any value: numbers, lists, your own objects."
+    ]
+   },
+   {
+    "name": "load",
+    "kind": "proc",
+    "code": [
+     "proc load[T](s: Storage; key: string; default: T): T"
+    ],
+    "about": [
+     "Get back what <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">save</span></span></tt> kept, or <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">default</span></span></tt> when there is nothing (or when it does not fit the type any more)."
+    ]
+   },
+   {
+    "name": "remember",
+    "kind": "template",
+    "code": [
+     "template remember(variable: untyped; key = \"\")"
+    ],
+    "about": [
+     "<p>Keep a variable for the next visit. It gets its old value right here, when there is one, and after every event a changed value is kept.</p>\n<p>The variable's own name is the name in <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">storage</span></span></tt>. Pages of the same web site share their storage, so give a <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">key</span></span></tt> when two of them use the same name: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">remember</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">tasks</span><span class=\"Punctuation\">,</span> <span class=\"StringLit\">&quot;shopping&quot;</span><span class=\"Punctuation\">)</span></span></tt>.</p>\n"
+    ]
+   },
+   {
+    "name": "openFile",
+    "kind": "proc",
+    "code": [
+     "proc openFile(accept = \"\"): Future[PickedFile]"
+    ],
+    "about": [
+     "Let the visitor choose a file: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Identifier\">f</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">await</span> <span class=\"Identifier\">openFile</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;.csv&quot;</span><span class=\"Punctuation\">)</span></span></tt>. Browsers only allow this right after a click."
+    ]
+   },
+   {
+    "name": "saveFile",
+    "kind": "proc",
+    "code": [
+     "proc saveFile(name, content: string; kind = \"text/plain\")"
+    ],
+    "about": [
+     "Give the visitor a file to keep: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">saveFile</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;notes.txt&quot;</span><span class=\"Punctuation\">,</span> <span class=\"Identifier\">text</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   }
+  ]
+ },
+ "js": {
+  "about": "<p>JavaScript values in Nim.</p>\n<p>Everything a web page can do is a JavaScript object: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">window</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">document</span></span></tt>, the <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">console</span></span></tt>, a canvas, a chart library. This module lets Nim use them with the same names and the same dots:</p>\n<p><pre class=\"listing\">\n<span class=\"Keyword\">import</span> <span class=\"Identifier\">bindweb</span>\n\n<span class=\"Identifier\">window</span><span class=\"Operator\">.</span><span class=\"Identifier\">alert</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Hello from Nim&quot;</span><span class=\"Punctuation\">)</span>\n<span class=\"Keyword\">let</span> <span class=\"Identifier\">width</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">window</span><span class=\"Operator\">.</span><span class=\"Identifier\">innerWidth</span><span class=\"Operator\">.</span><span class=\"Identifier\">to</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">int</span><span class=\"Punctuation\">)</span>\n<span class=\"Identifier\">document</span><span class=\"Operator\">.</span><span class=\"Identifier\">body</span><span class=\"Operator\">.</span><span class=\"Identifier\">style</span><span class=\"Operator\">.</span><span class=\"Identifier\">background</span> <span class=\"Operator\">=</span> <span class=\"StringLit\">&quot;gold&quot;</span>\n<span class=\"Keyword\">let</span> <span class=\"Identifier\">today</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">window</span><span class=\"Operator\">.</span><span class=\"Identifier\">Date</span><span class=\"Operator\">.</span><span class=\"Identifier\">new</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span>\n<span class=\"Identifier\">echo</span> <span class=\"Identifier\">today</span><span class=\"Operator\">.</span><span class=\"Identifier\">toLocaleDateString</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></pre></p>\n<p>A <a class=\"reference external\" href=\"#JsValue\">JsValue</a> is a safe reference: the JavaScript object stays alive as long as Nim holds one, and is let go when the last one is gone.</p>\n<p>Names after the dot are not checked by the compiler, they are looked up when the program runs, exactly like in JavaScript. A call that fails in JavaScript raises a <a class=\"reference external\" href=\"#JsError\">JsError</a> in Nim.</p>\n",
+  "entries": [
+   {
+    "name": "JsValue",
+    "kind": "type",
+    "code": [
+     "type JsValue = object"
+    ],
+    "about": [
+     "Any JavaScript value: an object, a function, a number, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">undefined</span></span></tt>..."
+    ]
+   },
+   {
+    "name": "JsArgs",
+    "kind": "type",
+    "code": [
+     "type JsArgs = object\n  len*: int"
+    ],
+    "about": [
+     "What JavaScript passed to a Nim function: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">args</span><span class=\"Punctuation\">[</span><span class=\"DecNumber\">0</span><span class=\"Punctuation\">]</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">args</span><span class=\"Operator\">.</span><span class=\"Identifier\">len</span></span></tt>."
+    ]
+   },
+   {
+    "name": "JsKind",
+    "kind": "type",
+    "code": [
+     "type JsKind = enum\n  jsUndefined, jsNull, jsBool, jsNumber, jsString, jsObject, jsFunction, jsArray"
+    ],
+    "about": [
+     "What a <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">JsValue</span></span></tt> is, see <a class=\"reference external\" href=\"#kind,JsValue\">kind</a>."
+    ]
+   },
+   {
+    "name": "JsError",
+    "kind": "type",
+    "code": [
+     "type JsError = object of CatchableError\n  value*: JsValue"
+    ],
+    "about": [
+     "A JavaScript error, raised in Nim. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">value</span></span></tt> is the error object itself."
+    ]
+   },
+   {
+    "name": "Bytes",
+    "kind": "type",
+    "code": [
+     "type Bytes = distinct string"
+    ],
+    "about": [
+     "Raw bytes. Passed to JavaScript as a <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Uint8Array</span></span></tt> instead of a string."
+    ]
+   },
+   {
+    "name": "undefined",
+    "kind": "template",
+    "code": [
+     "template undefined(): JsValue"
+    ],
+    "about": [
+     "JavaScript's <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">undefined</span></span></tt>."
+    ]
+   },
+   {
+    "name": "null",
+    "kind": "template",
+    "code": [
+     "template null(): JsValue"
+    ],
+    "about": [
+     "JavaScript's <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">null</span></span></tt>."
+    ]
+   },
+   {
+    "name": "window",
+    "kind": "template",
+    "code": [
+     "template window(): JsValue"
+    ],
+    "about": [
+     "The browser window, where every global JavaScript name lives."
+    ]
+   },
+   {
+    "name": "document",
+    "kind": "template",
+    "code": [
+     "template document(): JsValue"
+    ],
+    "about": [
+     "The page itself, as JavaScript sees it. See <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">page</span></span></tt> for the Nim way."
+    ]
+   },
+   {
+    "name": "toJs",
+    "kind": "proc",
+    "code": [
+     "proc toJs(x: JsArg): JsValue",
+     "proc toJs[T: tuple | object](x: T): JsValue",
+     "proc toJs[T](xs: openArray[T]): JsValue",
+     "proc toJs[T](x: ref T): JsValue",
+     "proc toJs(x: JsValue): JsValue",
+     "proc toJs(x: bool | SomeNumber | string | Bytes | char): JsValue",
+     "proc toJs(x: cstring): JsValue",
+     "proc toJs(x: enum): JsValue",
+     "proc toJs(f: proc): JsValue"
+    ],
+    "about": [
+     "Any argument as a value of its own.",
+     "Convert a Nim value to a JavaScript value. Numbers, strings, booleans, sequences, tuples, objects, options, tables and procs all work. You rarely need to call it: arguments and assignments convert by themselves."
+    ]
+   },
+   {
+    "name": "to",
+    "kind": "proc",
+    "code": [
+     "proc to[T](v: JsValue; t: typedesc[T]): T"
+    ],
+    "about": [
+     "The value as a Nim type: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">v</span><span class=\"Operator\">.</span><span class=\"Identifier\">to</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">int</span><span class=\"Punctuation\">)</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">v</span><span class=\"Operator\">.</span><span class=\"Identifier\">to</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">string</span><span class=\"Punctuation\">)</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">v</span><span class=\"Operator\">.</span><span class=\"Identifier\">to</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">seq</span><span class=\"Punctuation\">[</span><span class=\"Identifier\">float</span><span class=\"Punctuation\">]</span><span class=\"Punctuation\">)</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">v</span><span class=\"Operator\">.</span><span class=\"Identifier\">to</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">MyType</span><span class=\"Punctuation\">)</span></span></tt>. Objects and tuples are filled field by field. Raises <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">JsError</span></span></tt> when a number is needed and there is none."
+    ]
+   },
+   {
+    "name": "[]",
+    "kind": "proc",
+    "code": [
+     "proc `[]`(a: JsArgs; i: int): JsValue",
+     "proc `[]`(v: JsValue; i: int): JsValue",
+     "proc `[]`(v: JsValue; name: string): JsValue"
+    ],
+    "about": [
+     "The argument at position <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">i</span></span></tt>, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">undefined</span></span></tt> when there are fewer.",
+     "The entry at position <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">i</span></span></tt>."
+    ]
+   },
+   {
+    "name": "jsFunction",
+    "kind": "proc",
+    "code": [
+     "proc jsFunction(h: Handler): JsValue"
+    ],
+    "about": [
+     "A JavaScript function that calls <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">h</span></span></tt> with all its arguments."
+    ]
+   },
+   {
+    "name": "newObject",
+    "kind": "proc",
+    "code": [
+     "proc newObject(): JsValue"
+    ],
+    "about": [
+     "An empty JavaScript object, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Punctuation\">{</span><span class=\"Punctuation\">}</span></span></tt>."
+    ]
+   },
+   {
+    "name": "newArray",
+    "kind": "proc",
+    "code": [
+     "proc newArray(): JsValue"
+    ],
+    "about": [
+     "An empty JavaScript array, <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Punctuation\">[</span><span class=\"Punctuation\">]</span></span></tt>."
+    ]
+   },
+   {
+    "name": "kind",
+    "kind": "proc",
+    "code": [
+     "proc kind(v: JsValue): JsKind"
+    ],
+    "about": [
+     "What this value is."
+    ]
+   },
+   {
+    "name": "isUndefined",
+    "kind": "proc",
+    "code": [
+     "proc isUndefined(v: JsValue): bool"
+    ],
+    "about": [
+     "Whether the value is `undefined`."
+    ]
+   },
+   {
+    "name": "isNull",
+    "kind": "proc",
+    "code": [
+     "proc isNull(v: JsValue): bool"
+    ],
+    "about": [
+     "Whether the value is `null`."
+    ]
+   },
+   {
+    "name": "isNone",
+    "kind": "proc",
+    "code": [
+     "proc isNone(v: JsValue): bool"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">undefined</span></span></tt> or <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">null</span></span></tt>: there is nothing here."
+    ]
+   },
+   {
+    "name": "truthy",
+    "kind": "proc",
+    "code": [
+     "proc truthy(v: JsValue): bool"
+    ],
+    "about": [
+     "Whether JavaScript's <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">if</span> <span class=\"Punctuation\">(</span><span class=\"Identifier\">v</span><span class=\"Punctuation\">)</span></span></tt> would be true."
+    ]
+   },
+   {
+    "name": "$",
+    "kind": "proc",
+    "code": [
+     "proc `$`(v: JsValue): string"
+    ],
+    "about": [
+     "The value as text. Objects and arrays are shown as JSON."
+    ]
+   },
+   {
+    "name": "bytes",
+    "kind": "proc",
+    "code": [
+     "proc bytes(v: JsValue): string"
+    ],
+    "about": [
+     "The bytes of a <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Uint8Array</span></span></tt> or <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">ArrayBuffer</span></span></tt>."
+    ]
+   },
+   {
+    "name": "len",
+    "kind": "proc",
+    "code": [
+     "proc len(v: JsValue): int"
+    ],
+    "about": [
+     "How many entries an array (or a list of elements) has."
+    ]
+   },
+   {
+    "name": "[]=",
+    "kind": "proc",
+    "code": [
+     "proc `[]=`[T](v: JsValue; name: string; x: T)",
+     "proc `[]=`[T](v: JsValue; i: int; x: T)"
+    ],
+    "about": [
+     "Keep or set a value under a name."
+    ]
+   },
+   {
+    "name": "keys",
+    "kind": "proc",
+    "code": [
+     "proc keys(v: JsValue): seq[string]"
+    ],
+    "about": [
+     "The names of an object's own properties."
+    ]
+   },
+   {
+    "name": "contains",
+    "kind": "proc",
+    "code": [
+     "proc contains(v: JsValue; name: string): bool"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"StringLit\">&quot;name&quot;</span> <span class=\"Keyword\">in</span> <span class=\"Identifier\">v</span></span></tt>: whether the object has that property."
+    ]
+   },
+   {
+    "name": "items",
+    "kind": "iterator",
+    "code": [
+     "iterator items(v: JsValue): JsValue"
+    ],
+    "about": [
+     "Every entry of an array, a list of elements, a <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">Set</span></span></tt>, ..."
+    ]
+   },
+   {
+    "name": "pairs",
+    "kind": "iterator",
+    "code": [
+     "iterator pairs(v: JsValue): (string, JsValue)"
+    ],
+    "about": [
+     "Every property of an object, with its name."
+    ]
+   },
+   {
+    "name": ".",
+    "kind": "template",
+    "code": [
+     "template `.`(o: JsValue; field: untyped): JsValue"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">window</span><span class=\"Operator\">.</span><span class=\"Identifier\">location</span></span></tt> reads a property."
+    ]
+   },
+   {
+    "name": ".=",
+    "kind": "template",
+    "code": [
+     "template `.=`(o: JsValue; field, x: untyped)"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">el</span><span class=\"Operator\">.</span><span class=\"Identifier\">scrollTop</span> <span class=\"Operator\">=</span> <span class=\"DecNumber\">0</span></span></tt> sets a property."
+    ]
+   },
+   {
+    "name": ".()",
+    "kind": "macro",
+    "code": [
+     "macro `.()`(o: JsValue; field: untyped; args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "<tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">console</span><span class=\"Operator\">.</span><span class=\"Identifier\">log</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;a&quot;</span><span class=\"Punctuation\">,</span> <span class=\"DecNumber\">1</span><span class=\"Punctuation\">)</span></span></tt> calls a function. <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">window</span><span class=\"Operator\">.</span><span class=\"Identifier\">Date</span><span class=\"Operator\">.</span><span class=\"Identifier\">new</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt> makes a new object, like <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">new</span> <span class=\"Identifier\">Date</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">)</span></span></tt> in JavaScript."
+    ]
+   },
+   {
+    "name": "()",
+    "kind": "macro",
+    "code": [
+     "macro `()`(f: JsValue; args: varargs[untyped]): untyped"
+    ],
+    "about": [
+     "Call a value that is itself a function: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Identifier\">greet</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">window</span><span class=\"Operator\">.</span><span class=\"Identifier\">greet</span></span></tt>, then <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">greet</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;Ada&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "console",
+    "kind": "template",
+    "code": [
+     "template console(): JsValue"
+    ],
+    "about": [
+     "The browser's console: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">console</span><span class=\"Operator\">.</span><span class=\"Identifier\">log</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;hi&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "jsEval",
+    "kind": "proc",
+    "code": [
+     "proc jsEval(code: string): JsValue {.discardable.}"
+    ],
+    "about": [
+     "Run a piece of JavaScript and give back its value."
+    ]
+   },
+   {
+    "name": "jsModule",
+    "kind": "proc",
+    "code": [
+     "proc jsModule(name: string): JsValue"
+    ],
+    "about": [
+     "A JavaScript module that the page's settings load under this name, see <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">js_modules</span></span></tt> in the guide: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Keyword\">let</span> <span class=\"Identifier\">confetti</span> <span class=\"Operator\">=</span> <span class=\"Identifier\">jsModule</span><span class=\"Punctuation\">(</span><span class=\"StringLit\">&quot;confetti&quot;</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "jsObject",
+    "kind": "proc",
+    "code": [
+     "proc jsObject(fields: varargs[(string, JsValue)]): JsValue"
+    ],
+    "about": [
+     "A JavaScript object from name and value pairs: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">jsObject</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">{</span><span class=\"StringLit\">&quot;passive&quot;</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">toJs</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">true</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">}</span><span class=\"Punctuation\">)</span></span></tt>. A tuple is often shorter: <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">toJs</span><span class=\"Punctuation\">(</span><span class=\"Punctuation\">(</span><span class=\"Identifier\">passive</span><span class=\"Punctuation\">:</span> <span class=\"Identifier\">true</span><span class=\"Punctuation\">)</span><span class=\"Punctuation\">)</span></span></tt>."
+    ]
+   },
+   {
+    "name": "onSettled",
+    "kind": "proc",
+    "code": [
+     "proc onSettled(promise: JsValue; done: proc (ok: bool; value: JsValue))"
+    ],
+    "about": [
+     "Call <tt class=\"docutils literal\"><span class=\"pre\"><span class=\"Identifier\">done</span></span></tt> when a JavaScript promise has an answer."
+    ]
+   }
+  ]
+ }
+}

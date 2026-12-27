@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake</title>
+  <meta name="description" content="A game on a canvas: arrow keys, or swipe.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    canvas { width: 100%; max-width: 400px; border: 1px solid var(--line); border-radius: .4em; background: var(--soft); touch-action: none; }
+    small { opacity: .6; }
+  </style>
+</head>
+<body>
+  <h1>Snake <small id="score">0</small></h1>
+  <canvas id="field" width="400" height="400" tabindex="0" aria-label="Game field"></canvas>
+  <p id="hint">Arrow keys or swipe to start.</p>
+
+  <script type="nim">
+    import bindweb
+    import std/[random, deques]
+
+    const size = 20                          # fields in a row
+    type Spot = tuple[x, y: int]
+
+    let pen = page["#field"].js.getContext("2d")
+    var snake: Deque[Spot]
+    var way, next: Spot
+    var apple: Spot
+    var running = false
+
+    proc newApple() =
+      apple = (rand(size - 1), rand(size - 1))
+      while apple in snake: apple = (rand(size - 1), rand(size - 1))
+
+    proc draw() =
+      pen.clearRect(0, 0, 400, 400)
+      pen.fillStyle = "#c2362b"
+      pen.fillRect(apple.x * 20 + 3, apple.y * 20 + 3, 14, 14)
+      pen.fillStyle = "#1f8a70"
+      for s in snake: pen.fillRect(s.x * 20 + 1, s.y * 20 + 1, 18, 18)
+
+    proc start() =
+      snake = [(9, 10), (10, 10), (11, 10)].toDeque
+      way = (1, 0)
+      next = way
+      newApple()
+      running = true
+      page["#hint"].text = "Eat the red apples."
+
+    proc step() =
+      if not running: return
+      way = next
+      let head: Spot = (snake.peekLast.x + way.x, snake.peekLast.y + way.y)
+      if head.x notin 0 ..< size or head.y notin 0 ..< size or head in snake:
+        running = false
+        page["#hint"].text = "Ouch! An arrow key or a swipe starts again."
+        return
+      snake.addLast head
+      if head == apple: newApple() else: snake.popFirst()
+      page["#score"].text = snake.len - 3
+      draw()
+
+    proc turn(x, y: int) =
+      if not running: start()
+      if (x, y) != (-way.x, -way.y): next = (x, y)     # no way back
+
+    onKey "ArrowUp": (event.preventDefault(); turn(0, -1))
+    onKey "ArrowDown": (event.preventDefault(); turn(0, 1))
+    onKey "ArrowLeft": (event.preventDefault(); turn(-1, 0))
+    onKey "ArrowRight": (event.preventDefault(); turn(1, 0))
+
+    var startX, startY = 0.0
+    whenever "pointerdown", "#field": (startX = event.x; startY = event.y)
+    whenever "pointerup", "#field":
+      let dx = event.x - startX
+      let dy = event.y - startY
+      if abs(dx) > abs(dy): turn((if dx > 0: 1 else: -1), 0)
+      else: turn(0, (if dy > 0: 1 else: -1))
+
+    start()
+    running = false
+    page["#hint"].text = "Arrow keys or swipe to start."
+    draw()
+    every 0.12: step()
+  </script>
+</body>
+</html>

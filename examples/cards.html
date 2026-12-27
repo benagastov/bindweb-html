@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flash cards</title>
+  <meta name="description" content="Learn kanji: cards you miss come back sooner.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    body { text-align: center; }
+    .card { display: grid; place-content: center; gap: .5rem; width: min(20rem, 100%); height: 16rem; margin: 1rem auto; background: var(--soft); }
+    .card b { font-size: 5rem; font-weight: 400; line-height: 1.2; }
+    .card span { min-height: 3rem; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <div nim-if="deck.len > 0">
+      <button class="card" nim-click="open = not open">
+        <b>{{ deck[0].sign }}</b>
+        <span nim-if="open">{{ deck[0].sound }}<br>{{ deck[0].meaning }}</span>
+        <span nim-else>Tap to turn</span>
+      </button>
+      <p nim-if="open">
+        <button nim-click="answer false">Again</button>
+        <button nim-click="answer true">I knew it</button>
+      </p>
+      <p>{{ deck.len }} to go</p>
+    </div>
+    <div nim-else>
+      <h1>Done!</h1>
+      <p>{{ tries }} answers for {{ all.len }} cards.</p>
+      <button nim-click="begin">Once more</button>
+    </div>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/random
+
+    type Card = tuple[sign, sound, meaning: string]
+    const all: seq[Card] = @[("水", "mizu, sui", "water"), ("火", "hi, ka", "fire"),
+      ("木", "ki, moku", "tree"), ("金", "kane, kin", "gold, money"), ("土", "tsuchi, do", "earth"),
+      ("日", "hi, nichi", "sun, day"), ("月", "tsuki, getsu", "moon, month"), ("山", "yama, san", "mountain")]
+
+    var deck: seq[Card]
+    var open = false
+    var tries = 0
+
+    proc begin() =
+      deck = all
+      shuffle deck
+      tries = 0
+
+    proc answer(known: bool) =
+      let card = deck[0]
+      deck.delete 0
+      if not known: deck.insert(card, min(3, deck.len))    # three cards later
+      open = false
+      inc tries
+
+    onKey " ": (event.preventDefault(); open = not open)
+    onKey "1": (if open: answer false)
+    onKey "2": (if open: answer true)
+
+    randomize()
+    begin()
+  </script>
+</body>
+</html>

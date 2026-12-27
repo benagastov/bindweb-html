@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Start",
+    "pages": [
+      "index",
+      "start",
+      "playgrounds",
+      "tutorial",
+      "nim"
+    ]
+  },
+  {
+    "title": "Building pages",
+    "pages": [
+      "elements",
+      "events",
+      "making",
+      "live",
+      "ui",
+      "display",
+      "waiting",
+      "servers",
+      "data"
+    ]
+  },
+  {
+    "title": "Going further",
+    "pages": [
+      "javascript",
+      "settings",
+      "modules",
+      "editor",
+      "mistakes"
+    ]
+  },
+  {
+    "title": "Publishing",
+    "pages": [
+      "publish",
+      "portable"
+    ]
+  },
+  {
+    "title": "Background",
+    "pages": [
+      "how",
+      "limits",
+      "pyscript",
+      "faq"
+    ]
+  },
+  {
+    "title": "Reference",
+    "pages": [
+      "cheatsheet",
+      "attributes",
+      "api",
+      "script",
+      "tool"
+    ]
+  }
+]

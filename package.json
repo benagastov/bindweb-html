@@ -1,0 +1,48 @@
+{
+  "name": "bindweb",
+  "version": "0.1.0",
+  "description": "Write web apps in Nim with one script tag. The Nim compiler runs in the browser; finished pages need no compiler.",
+  "keywords": [
+    "nim",
+    "webassembly",
+    "wasm",
+    "compiler",
+    "playground",
+    "script-tag",
+    "no-build",
+    "live-view",
+    "web-components",
+    "cdn"
+  ],
+  "homepage": "https://benagastov.github.io/bindweb-html/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benagastov/bindweb-html.git"
+  },
+  "bugs": "https://github.com/benagastov/bindweb-html/issues",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/bindweb.js",
+  "unpkg": "dist/bindweb.js",
+  "jsdelivr": "dist/bindweb.js",
+  "bin": {
+    "bindweb": "dist/cli.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "cdn": "https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "docs": "node tools/docs.mjs",
+    "test": "node tests/run.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "marked": "^17.0.6",
+    "playwright": "^1.64.1"
+  }
+}

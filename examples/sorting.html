@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watch it sort</title>
+  <meta name="description" content="An algorithm that waits after every step, with async and await.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    .bars { display: flex; align-items: end; gap: 2px; height: 180px; }
+    .bars i { flex: 1; background: var(--accent); }
+    .bars .hot { background: #c2362b; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Sorting</h1>
+    <p>
+      <button nim-click="show quickSort" nim-disabled="busy">Quicksort</button>
+      <button nim-click="show bubbleSort" nim-disabled="busy">Bubble sort</button>
+      <button nim-click="mix" nim-disabled="busy">Mix</button>
+      {{ swaps }} swaps
+    </p>
+    <div class="bars"><i nim-for="i, b in bars" nim-style="height: $(b * 3) &amp; &quot;px&quot;" nim-class="hot: i in hot"></i></div>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[random, sequtils]
+
+    type Sort = proc (): Future[void]
+    var bars = toSeq(1 .. 60)
+    var hot: seq[int]
+    var swaps = 0
+    var busy = false
+
+    proc mix() =
+      shuffle bars
+      swaps = 0
+
+    proc swapBars(a, b: int) {.async.} =
+      swap bars[a], bars[b]
+      hot = @[a, b]
+      inc swaps
+      await sleep(0.012)
+
+    proc bubbleSort() {.async.} =
+      for last in countdown(bars.high, 1):
+        for i in 0 ..< last:
+          if bars[i] > bars[i + 1]: await swapBars(i, i + 1)
+
+    proc part(first, last: int) {.async.} =
+      if first >= last: return
+      let pivot = bars[last]
+      var at = first
+      for i in first ..< last:
+        if bars[i] < pivot:
+          if i != at: await swapBars(i, at)
+          inc at
+      await swapBars(at, last)
+      await part(first, at - 1)
+      await part(at + 1, last)
+    proc quickSort() {.async.} = await part(0, bars.high)
+
+    proc show(sort: Sort) {.async.} =
+      busy = true
+      mix()
+      await sort()
+      hot = @[]
+      busy = false
+
+    randomize()
+    mix()
+  </script>
+</body>
+</html>

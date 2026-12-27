@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clock</title>
+  <meta name="description" content="An SVG picture that a program moves.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    main { max-width: 20rem; margin: auto; text-align: center; }
+    line { stroke: currentColor; stroke-width: 1; stroke-linecap: round; }
+    .face { fill: var(--soft); stroke: var(--line); }
+    .hour { stroke-width: 3.4; }
+    .minute { stroke-width: 2.2; }
+    .second { stroke: var(--accent); }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <svg viewBox="0 0 100 100" role="img" nim-aria-label="now().format(&quot;HH:mm&quot;)">
+      <circle cx="50" cy="50" r="47" class="face"/>
+      <line nim-for="i in 0 .. 11" x1="50" y1="6" x2="50" nim-y2="if i mod 3 == 0: 13 else: 9" nim-transform="turn(i * 30)"/>
+      <line x1="50" y1="54" x2="50" y2="26" class="hour" nim-transform="turn(hours * 30)"/>
+      <line x1="50" y1="56" x2="50" y2="13" class="minute" nim-transform="turn(minutes * 6)"/>
+      <line x1="50" y1="60" x2="50" y2="10" class="second" nim-transform="turn(seconds * 6)"/>
+      <circle cx="50" cy="50" r="2"/>
+    </svg>
+    <p>{{ now().format("dddd, d MMMM yyyy, HH:mm:ss") }}</p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/times
+
+    var hours, minutes, seconds = 0.0
+
+    proc turn(degrees: SomeNumber): string = "rotate(" & $degrees & " 50 50)"
+
+    proc tick() =
+      let t = now()
+      seconds = float(t.second)
+      minutes = float(t.minute) + seconds / 60
+      hours = float(t.hour mod 12) + minutes / 60
+
+    tick()
+    every 1: tick()
+  </script>
+</body>
+</html>

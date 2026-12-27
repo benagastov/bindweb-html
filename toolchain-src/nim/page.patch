@@ -1,0 +1,75 @@
+--- a/injectdestructors.nim
++++ b/injectdestructors.nim
+@@ -17,7 +17,7 @@
+   intsets, strtabs, ast, astalgo, msgs, renderer, magicsys, types, idents,
+   strutils, options, lowerings, tables, modulegraphs,
+   lineinfos, parampatterns, sighashes, liftdestructors, optimizer,
+-  varpartitions, aliasanalysis, dfa, wordrecg
++  varpartitions, aliasanalysis, dfa, wordrecg, bwkept
+ 
+ when defined(nimPreviewSlimSystem):
+   import std/assertions
+@@ -560,7 +560,8 @@
+       res.add newTree(nkFastAsgn, v, genDefaultCall(v.typ, c, v.info))
+   elif sfThread notin v.sym.flags and sfCursor notin v.sym.flags:
+     # do not destroy thread vars for now at all for consistency.
+-    if {sfGlobal, sfPure} <= v.sym.flags or sfGlobal in v.sym.flags and s.parent == nil:
++    if {sfGlobal, sfPure} <= v.sym.flags or sfGlobal in v.sym.flags and
++        (s.parent == nil or c.inLoop == 0 or v.sym.id in kept):
+       c.graph.globalDestructors.add c.genDestroy(v)
+     else:
+       s.final.add c.genDestroy(v)
+--- a/sem.nim
++++ b/sem.nim
+@@ -19,7 +19,7 @@
+   intsets, transf, vmdef, vm, aliases, cgmeth, lambdalifting,
+   evaltempl, patterns, parampatterns, sempass2, linter, semmacrosanity,
+   lowerings, plugins/active, lineinfos, strtabs, int128,
+-  isolation_check, typeallowed, modulegraphs, enumtostr, concepts, astmsgs
++  isolation_check, typeallowed, modulegraphs, enumtostr, concepts, astmsgs, bwturn, bwdots
+ 
+ 
+ when not defined(leanCompiler):
+--- a/semexprs.nim
++++ b/semexprs.nim
+@@ -1438,6 +1438,7 @@
+     if n.kind != nkDotExpr: # dotExpr is already checked by builtinFieldAccess
+       markUsed(c, n.info, s)
+     onUse(n.info, s)
++    noteUse(c, s)
+     result = newSymNode(s, n.info)
+     # We cannot check for access to outer vars for example because it's still
+     # not sure the symbol really ends up being used:
+@@ -1652,6 +1653,8 @@
+   # in Nim. We first allow types in the semantic checking.
+   var f = flags - {efIsDotCall}
+   result = builtinFieldAccess(c, n, f)
++  if result == nil and isProperty(c, n):
++    return propertyCall(c, n)
+   if result == nil or ((result.typ == nil or result.typ.skipTypes(abstractInst).kind != tyProc) and
+       efIsDotCall in flags and callOperator notin c.features and
+       efCannotBeDotCall notin f):
+--- a/semstmts.nim
++++ b/semstmts.nim
+@@ -104,6 +104,7 @@
+   inc(c.p.nestedLoopCounter)
+   let oldBreakInLoop = c.p.breakInLoop
+   c.p.breakInLoop = true
++  if efInTypeof notin flags: n[1] = ownTurn(c, [], n[1])
+   n[1] = semStmt(c, n[1], flags)
+   c.p.breakInLoop = oldBreakInLoop
+   dec(c.p.nestedLoopCounter)
+@@ -1144,6 +1145,13 @@
+   let oldBreakInLoop = c.p.breakInLoop
+   c.p.breakInLoop = true
+   openScope(c)
++  if efInTypeof notin flags:
++    var vars: seq[PSym] = @[]
++    for i in 0 ..< n.len - 2:
++      if n[i].kind == nkSym: vars.add n[i].sym
++      elif n[i].kind == nkVarTuple:
++        for x in n[i]: (if x.kind == nkSym: vars.add x.sym)
++    n[^1] = ownTurn(c, vars, n[^1])
+   n[^1] = semExprBranch(c, n[^1], flags)
+   if efInTypeof notin flags:
+     discardCheck(c, n[^1], flags)

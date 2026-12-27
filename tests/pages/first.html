@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>first</title>
+<script src="../../dist/bindweb.js"></script>
+<h1 id="title">Hello</h1>
+<button id="b">Click</button>
+<p id="out"></p>
+<script type="nim">
+  import bindweb/js
+
+  echo "hello from nim"
+  let title = document.querySelector("#title")
+  title.textContent = "Hello from Nim"
+  title.style.color = "tomato"
+  var clicks = 0
+  document.querySelector("#b").addEventListener("click", proc (e: JsValue) =
+    inc clicks
+    document.querySelector("#out").textContent = "clicked " & $clicks & " times, x=" & $e.clientX)
+</script>

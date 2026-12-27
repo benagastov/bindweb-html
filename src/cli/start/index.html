@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NAME</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="bindweb/bindweb.js"></script>
+</head>
+<body>
+  <main nim-app>
+    <h1>NAME</h1>
+    <form nim-submit="add">
+      <input nim-model="text" placeholder="What needs doing?" aria-label="New task">
+      <button>Add</button>
+    </form>
+    <ul>
+      <li nim-for="t in tasks" nim-class="done: t.done">
+        <label><input type="checkbox" nim-model="t.done"> {{ t.text }}</label>
+      </li>
+    </ul>
+    <p nim-if="tasks.len > 0">{{ left() }} of {{ tasks.len }} left</p>
+    <p nim-else>Nothing to do.</p>
+  </main>
+
+  <script type="nim" src="main.nim"></script>
+</body>
+</html>

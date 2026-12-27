@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Camera</title>
+  <meta name="description" content="Every picture of the camera goes through a filter written in Nim.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    canvas { width: 100%; border-radius: .4em; background: var(--soft); }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Camera</h1>
+    <p>
+      <button nim-click="start" nim-disabled="on">Start</button>
+      <select nim-model="filter" aria-label="Filter"><option nim-for="f in Filter" nim-value="f">{{ f }}</option></select>
+      {{ message }}
+    </p>
+  </main>
+  <canvas id="picture" width="480" height="360"></canvas>
+  <p>The pictures stay in this page.</p>
+
+  <script type="nim">
+    import bindweb
+
+    type Filter = enum
+      plain, grey, poster, edges
+
+    const (w, h) = (480, 360)
+    var filter = edges
+    var on = false
+    var message = ""
+    let pen = page["#picture"].js.getContext("2d", (willReadFrequently: true))
+    let video = html.video(playsinline = true, muted = true)
+
+    proc change(old: string): string =
+      ## Four bytes a point: red, green, blue, opacity.
+      result = old
+      template light(at: int): int = (old[at].ord * 3 + old[at + 1].ord * 6 + old[at + 2].ord) div 10
+      for i in countup(0, old.len - 4, 4):
+        case filter
+        of plain: return
+        of grey:
+          for c in 0 .. 2: result[i + c] = chr(light(i))
+        of poster:
+          for c in 0 .. 2: result[i + c] = chr(old[i + c].ord div 64 * 85)
+        of edges:
+          let edge = if i + w * 4 + 4 < old.len: abs(light(i) - light(i + 4)) + abs(light(i) - light(i + w * 4)) else: 0
+          for c in 0 .. 2: result[i + c] = chr(max(0, 255 - edge * 5))
+
+    proc start() {.async.} =
+      try:
+        let camera = await window.navigator.mediaDevices.getUserMedia((video: (width: w, height: h)))
+        video.js.srcObject = camera
+        await video.js.play()
+        on = true
+      except JsError as e: message = "No camera: " & e.msg
+
+    eachFrame:
+      if on:
+        pen.drawImage(video, 0, 0, w, h)
+        if filter != plain:
+          let picture = pen.getImageData(0, 0, w, h)
+          let data = window.Uint8ClampedArray.new(Bytes(change(picture.data.bytes)))
+          pen.putImageData(window.ImageData.new(data, w, h), 0, 0)
+  </script>
+</body>
+</html>

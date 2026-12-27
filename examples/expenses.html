@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared expenses</title>
+  <meta name="description" content="Who paid what, and who owes whom.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    form, p { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    form input { flex: 1 1 6rem; min-width: 0; }
+    table { width: 100%; border-spacing: 0; }
+    td, th { padding: .3rem .4rem; border-top: 1px solid var(--line); text-align: left; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Shared expenses</h1>
+    <form nim-submit="add">
+      <select nim-model="who" aria-label="Who paid"><option nim-for="p in people" nim-value="p">{{ p }}</option></select>
+      <input nim-model="what" placeholder="For what?" aria-label="For what">
+      <input type="number" step="0.01" min="0" nim-model="amount" aria-label="Amount">
+      <button>Add</button>
+    </form>
+    <p>People: <span nim-for="p in people">{{ p }}, </span>
+      <input nim-model="person" nim-keydown.enter="join" placeholder="one more" aria-label="New person"></p>
+
+    <table nim-if="paid.len > 0">
+      <tr nim-for="i, e in paid">
+        <td>{{ e.who }}</td><td>{{ e.what }}</td><td class="number">{{ money(e.cents) }}</td>
+        <td><button nim-click="paid.delete i" aria-label="Remove">×</button></td>
+      </tr>
+      <tr><th colspan="2">Together</th><th class="number">{{ money(total()) }}</th><th></th></tr>
+    </table>
+
+    <h2>To settle up</h2>
+    <p nim-for="d in debts()">{{ d.giver }} gives {{ d.getter }} <b>{{ money(d.cents) }}</b></p>
+    <p nim-if="debts().len == 0">Nobody owes anything.</p>
+  </main>
+
+  <script type="nim">
+    import bindweb
+    import std/[algorithm, math, sequtils, strformat]
+
+    type
+      Expense = object
+        who, what: string
+        cents: int                         # whole numbers: no rounding surprises
+      Debt = object
+        giver, getter: string
+        cents: int
+
+    var people = @["Ada", "Alan", "Grace"]
+    var paid = @[Expense(who: "Ada", what: "Train", cents: 5400), Expense(who: "Grace", what: "Lunch", cents: 3150)]
+    remember people
+    remember paid
+
+    var who = people[0]
+    var what, person = ""
+    var amount = 10.0
+
+    proc money(cents: int): string = fmt"{cents div 100}.{cents mod 100:02}"
+    proc total(): int = paid.mapIt(it.cents).sum
+    proc add() =
+      if amount > 0: paid.add Expense(who: who, what: what, cents: int(round(amount * 100)))
+      what = ""
+    proc join() =
+      if person != "" and person notin people: people.add person
+      person = ""
+
+    proc debts(): seq[Debt] =
+      ## The one who owes most pays the one who gets most, until all is even.
+      var balance: seq[(int, string)]
+      for i, p in people:
+        let share = total() div people.len + (if i < total() mod people.len: 1 else: 0)
+        balance.add (paid.filterIt(it.who == p).mapIt(it.cents).sum - share, p)
+      while true:
+        balance.sort()
+        let cents = min(-balance[0][0], balance[^1][0])
+        if cents <= 0: break
+        result.add Debt(giver: balance[0][1], getter: balance[^1][1], cents: cents)
+        balance[0][0] += cents
+        balance[^1][0] -= cents
+  </script>
+</body>
+</html>

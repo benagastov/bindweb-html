@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Deep</title>
+<script src="../../../../dist/bindweb.js"></script>
+<div id="out"></div>
+<script type="nim" terminal>
+import bindweb
+echo "deep page"
+page["#out"].text = "deep"
+proc main() {.async.} =
+  let name = await ask("Name? ")
+  echo "Hello ", name
+main()
+</script>

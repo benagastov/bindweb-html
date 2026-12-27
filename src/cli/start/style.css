@@ -1,0 +1,9 @@
+:root { color-scheme: light dark; --accent: #0b6e7a; }
+body { font: 1.1rem/1.5 system-ui, sans-serif; margin: 0; }
+main { max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
+form { display: flex; gap: .5rem; }
+input:not([type=checkbox]) { flex: 1; font: inherit; padding: .5rem .7rem; }
+button { font: inherit; padding: .5rem 1rem; border: 0; border-radius: .3rem; background: var(--accent); color: white; }
+ul { list-style: none; padding: 0; }
+li { padding: .4rem 0; }
+.done { opacity: .5; text-decoration: line-through; }
