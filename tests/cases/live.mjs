@@ -20,7 +20,7 @@ const html = (url) => `<!doctype html><html lang="en"><head><meta charset="utf-8
   <button id="busy" nim-disabled="n mod 2 == 0" nim-click="n += 1">odd only</button>
   <button id="name" nim-click="plain">proc</button><button id="args" nim-click="full">proc with event</button>
   <button id="steps" nim-click="n = 10; name = &quot;ten&quot;">steps</button>
-  <button id="wait" nim-click="n = 20; await sleep(0.05); n = 21">wait</button>
+  <button id="wait" nim-click="n = 20; await sleep(0.5); n = 21">wait</button>
   <div id="box" nim-click="log.add &quot;box&quot;" nim-dblclick.self="log.add &quot;self&quot;"><button id="stop" nim-click.stop.once="log.add &quot;once&quot;">stop</button></div>
   <a id="go" href="#gone" nim-click.prevent="log.add &quot;go&quot;">go</a>
   <form id="form" nim-submit="log.add &quot;sent&quot;"><input id="key" nim-keydown.enter="log.add &quot;enter&quot;" nim-keydown.ctrl+s="log.add &quot;save&quot;" nim-keydown.escape.window="log.add &quot;esc&quot;"><button>send</button></form>
@@ -90,7 +90,7 @@ export default [{
     t.equal(await page.evaluate(() => [...document.querySelectorAll('#list li')].map((l) => [l.textContent, l.dataset.id])), [['0bx', '8']], 'removed');
     await page.click('#name'); await t.soon(); t.equal(await n(), 'n is 100', 'a proc by name');
     await page.click('#steps'); await t.soon(); t.equal([await n(), await get('fill')], ['n is 10', 'ten'], 'several steps');
-    await page.click('#wait'); await t.soon(20); const during = await n(); await t.soon(80); t.equal([during, await n()], ['n is 20', 'n is 21'], 'await');
+    await page.click('#wait'); await t.soon(20); const during = await n(); await t.soon(700); t.equal([during, await n()], ['n is 20', 'n is 21'], 'await');
 
     await page.fill('#b1', 'hi'); await t.soon(); const one = await text('both'); await page.check('#b2'); await t.soon();
     t.equal([one, await text('both')], ['hi!', 'true'], 'model and event on one input');

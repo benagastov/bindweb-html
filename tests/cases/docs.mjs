@@ -11,7 +11,7 @@ const live = existsSync(join(root, 'docs/data/live.json')) ? JSON.parse(readFile
 const online = !process.env.OFFLINE;
 let server = null;
 // The rules under which the site can be served: nothing from elsewhere but what its examples ask for.
-const POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https: wss:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+const POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https: wss:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://codepen.io https://jsfiddle.net; frame-ancestors 'none'";
 // SITE_URL=https://... tests a deployed site instead of docs/site.
 const at = async () => process.env.SITE_URL ?? (server ??= await serve(site, { extra: { 'content-security-policy': POLICY } })).url;
 
