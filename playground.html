@@ -70,7 +70,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My page</title>
-  <script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></scr""" & """ipt>
+  <script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></scr""" & """ipt>
 </head>
 <body>
   <main nim-app>
@@ -153,7 +153,7 @@
         result.html.add el.outerHTML.to(string) & "\n"
     result.html.add doc.body.innerHTML.to(string).strip(chars = {'\n'}).dedent
     if not loader and "bindweb@" notin result.html:
-      result.html = "<script src=\"https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js\"></scr" & "ipt>\n" & result.html
+      result.html = "<script src=\"https://cdn.jsdelivr.net/npm/bindweb@0.1\"></scr" & "ipt>\n" & result.html
 
   proc post(address: string; fields: openArray[(string, string)]) =
     ## Send a form to a new tab.

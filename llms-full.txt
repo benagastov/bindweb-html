@@ -4,7 +4,7 @@
 
 ## Rules for writing a BindWeb page
 
-- Load BindWeb with `<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>` (or an own copy, `bindweb/bindweb.js`), then put Nim 2 code in `<script type="nim">`. Write `import bindweb` for everything that touches the page. This is Nim, not Python or JavaScript.
+- Load BindWeb with `<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>` (or an own copy, `bindweb/bindweb.js`), then put Nim 2 code in `<script type="nim">`. Write `import bindweb` for everything that touches the page. This is Nim, not Python or JavaScript.
 - For anything that changes, prefer live HTML: an element with `nim-app`, and inside it `{{ expression }}`, `nim-if`, `nim-elif`, `nim-else`, `nim-for="i, x in xs"`, `nim-model="variable"`, `nim-click="code"`, `nim-class="name: condition"`, `nim-disabled="condition"`. Changing a variable is enough, never update such a part by hand.
 - Variables used in the HTML are top-level `var`s of the script. Items of a list that are edited in place must be `ref object`.
 - In an attribute with double quotes, a Nim string needs `&quot;` or single quotes around the attribute. Better: call a proc.
@@ -25,7 +25,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Counter</title>
-<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 <main nim-app>
   <h1>{{ count }}</h1>
   <button nim-click="count += 1">+</button>
@@ -72,7 +72,7 @@ You need a text editor and one file, `index.html`:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dice</title>
-  <script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 </head>
 <body>
   <main nim-app>
@@ -139,7 +139,7 @@ One line makes Nim work wherever you can write HTML.
 Paste this into the HTML field of any playground:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 
 <main nim-app>
   <h1>{{ count }}</h1>
@@ -182,7 +182,7 @@ The JavaScript field stays empty. If you do want JavaScript next to your Nim cod
 The compiler, the editor with its preview, and the error messages are all part of `bindweb.js`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 
 <bindweb-editor name="hello.html" side style="height: 24rem"><pre>
 &lt;main nim-app>
@@ -1976,7 +1976,7 @@ BindWeb is a folder. Use it from a CDN, or copy it wherever you need it.
 One line, and no folder at all:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 ```
 
 [jsDelivr](https://www.jsdelivr.com) is a free network that serves files from npm all over the world. `@0.1` means the newest version that starts with 0.1. Write the full number, `@0.1.0`, for a page that must never change. [unpkg](https://unpkg.com) works the same way: `https://unpkg.com/bindweb@0.1`.
@@ -2272,7 +2272,7 @@ The things you look up most often, on one page.
 ## The page
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 <script src="bindweb/bindweb.js"></script>      <!-- or your own copy -->
 
 <script type="nim"> ... </script>
@@ -2468,7 +2468,7 @@ The attributes of the script tags, the events of a starting page, and what `wind
 
 ## The loader
 
-`<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>`, or `<script src="bindweb/bindweb.js"></script>` with your own copy, starts everything. It may stand in the head or at the end of the page, with `defer` or without. It finds the compiler by itself: next to it, in the folder `toolchain`.
+`<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>`, or `<script src="bindweb/bindweb.js"></script>` with your own copy, starts everything. It may stand in the head or at the end of the page, with `defer` or without. It finds the compiler by itself: next to it, in the folder `toolchain`.
 
 ## `<script type="nim">`
 

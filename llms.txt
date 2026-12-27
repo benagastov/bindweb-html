@@ -4,7 +4,7 @@
 
 ## Rules for writing a BindWeb page
 
-- Load BindWeb with `<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>` (or an own copy, `bindweb/bindweb.js`), then put Nim 2 code in `<script type="nim">`. Write `import bindweb` for everything that touches the page. This is Nim, not Python or JavaScript.
+- Load BindWeb with `<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>` (or an own copy, `bindweb/bindweb.js`), then put Nim 2 code in `<script type="nim">`. Write `import bindweb` for everything that touches the page. This is Nim, not Python or JavaScript.
 - For anything that changes, prefer live HTML: an element with `nim-app`, and inside it `{{ expression }}`, `nim-if`, `nim-elif`, `nim-else`, `nim-for="i, x in xs"`, `nim-model="variable"`, `nim-click="code"`, `nim-class="name: condition"`, `nim-disabled="condition"`. Changing a variable is enough, never update such a part by hand.
 - Variables used in the HTML are top-level `var`s of the script. Items of a list that are edited in place must be `ref object`.
 - In an attribute with double quotes, a Nim string needs `&quot;` or single quotes around the attribute. Better: call a proc.
@@ -25,7 +25,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Counter</title>
-<script src="https://cdn.jsdelivr.net/gh/benagastov/bindweb-html@0.1/dist/bindweb.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
 <main nim-app>
   <h1>{{ count }}</h1>
   <button nim-click="count += 1">+</button>
