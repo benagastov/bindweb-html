@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hashes</title>
+  <meta name="description" content="Uses a Nim package from GitHub. It is loaded when the page is compiled, so this page needs the internet.">
+  <script src="../bindweb/bindweb.js"></script>
+  <script type="nim-config">
+    packages = ["nim-lang/checksums@0.2.2"]
+  </script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    textarea { box-sizing: border-box; width: 100%; font: inherit; padding: .5em; }
+    dt { margin-top: 1em; font-weight: 600; }
+    dd { margin: 0; font-family: ui-monospace, monospace; font-size: .9rem; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main nim-app>
+    <h1>Hashes</h1>
+    <textarea nim-model="text" rows="2" aria-label="Text"></textarea>
+    <dl>
+      <dt>SHA-256</dt> <dd>{{ $Sha_256.secureHash(text) }}</dd>
+      <dt>SHA-512</dt> <dd>{{ $Sha_512.secureHash(text) }}</dd>
+      <dt>MD5</dt> <dd>{{ getMD5(text) }}</dd>
+    </dl>
+  </main>
+
+  <script type="nim">
+    import checksums/sha2, checksums/md5
+
+    var text = "Hello from Nim in the browser!"
+  </script>
+</body>
+</html>

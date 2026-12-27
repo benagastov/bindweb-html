@@ -27,6 +27,30 @@ echo today.toLocaleDateString(<span class="s">"en-GB"</span>, (weekday: <span cl
 <p><code>window</code> is the start of everything. <code>document</code> and <code>console</code> are there as well.</p>
 <div class="wide" tabindex="0"><table><thead><tr><th>In JavaScript</th><th>In Nim</th></tr></thead><tbody><tr><td><code>navigator.language</code></td><td><code>window.navigator.language</code></td></tr><tr><td><code>el.scrollTop = 0</code></td><td><code>el.scrollTop = 0</code></td></tr><tr><td><code>list[0]</code>, <code>obj[&quot;my-key&quot;]</code></td><td>the same</td></tr><tr><td><code>new Date(2026, 0, 1)</code></td><td><code>window.Date.new(2026, 0, 1)</code></td></tr><tr><td><code>f(1, 2)</code>, when <code>f</code> is a value</td><td>the same</td></tr><tr><td><code>{ width: 100, label: &quot;x&quot; }</code></td><td><code>(width: 100, label: &quot;x&quot;)</code>, a tuple</td></tr><tr><td><code>[1, 2, 3]</code></td><td><code>@[1, 2, 3]</code></td></tr><tr><td><code>x =&gt; x * 2</code></td><td><code>proc (x: float): float = x * 2</code></td></tr><tr><td><code>await promise</code></td><td><code>await promise</code></td></tr></tbody></table></div>
 <p>The compiler does not check names after a dot here. They are looked up when the program runs, like in JavaScript. A mistake becomes a <code>JsError</code>, which you can catch.</p>
+<h2 id="two-buttons">Two buttons<a class="at" href="#two-buttons" aria-label="Link to this part">#</a></h2>
+<p>One calls a JavaScript function, the other a Nim proc:</p>
+<bindweb-editor name="buttons.html"><pre><span class="k">&lt;script</span><span class="k">&gt;</span>
+  function changeColour(button) { button.style.background = "gold"; }
+<span class="k">&lt;/script</span><span class="k">&gt;</span>
+
+<span class="k">&lt;script</span> <span class="t">type</span>=<span class="s">"nim"</span><span class="k">&gt;</span>
+  <span class="k">import</span> bindweb
+
+  <span class="k">var</span> clicks = <span class="n">0</span>
+  <span class="k">let</span> status = html.p(<span class="s">"Click one of them."</span>)
+
+  <span class="k">proc</span> greet(name: <span class="t">string</span>) =
+    clicks += <span class="n">1</span>
+    status.text = <span class="s">"Hello "</span> &amp; name &amp; <span class="s">"! Click "</span> &amp; $clicks
+
+  <span class="k">let</span> gold = html.button(<span class="s">"Call JavaScript"</span>)
+  gold.onClick: window.changeColour(gold)
+
+  display gold
+  display html.button(<span class="s">"Call Nim"</span>, on_click = greet(<span class="s">"Ada"</span>))
+  display status
+<span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p>A function from an ordinary <code>&lt;script&gt;</code> belongs to <code>window</code>. Its answer is a value that Nim can use: <code>let sum = window.add(2, 3).to(int)</code>.</p>
 <h2 id="values">Values<a class="at" href="#values" aria-label="Link to this part">#</a></h2>
 <p>What comes from JavaScript is a <code>JsValue</code>. Turn it into a Nim value before you calculate with it:</p>
 <bindweb-editor name="values.nim"><pre><span class="k">import</span> bindweb
@@ -81,6 +105,7 @@ display canvas
   onClick <span class="s">"#go"</span>:
     confetti((particleCount: <span class="n">120</span>, spread: <span class="n">70</span>, origin: (y: <span class="n">1.0</span>)))
 <span class="k">&lt;/script</span><span class="k">&gt;</span></pre></bindweb-editor>
+<p>A module can offer several names and a default. Call it directly for the default, as above, or write a name: <code>lib.create(...)</code>.</p>
 <p>Your own modules work the same way: <code>&quot;./chart.js&quot; = &quot;chart&quot;</code>. To load one only when it is needed: <code>let lib = await jsImport(&quot;https://...&quot;)</code>. Libraries that come with a normal <code>&lt;script src=&quot;...&quot;&gt;</code> are simply there: <code>window.Chart</code>.</p>
 <p>For a short piece of JavaScript there is <code>jsEval</code>:</p>
 <pre class="code" tabindex="0"><span class="k">let</span> twice = jsEval(<span class="s">"(x) =&gt; x * 2"</span>)
@@ -104,7 +129,7 @@ program.stop();                                       // end it: handlers, timer
 const { html } = await bindweb.build(pageAsText);     // one finished page, no compiler needed</pre>
 <p>The page tells what happens with events on <code>document</code>: <code>bindweb:progress</code>, <code>bindweb:ready</code> and <code>bindweb:error</code>. More under <a href="script.html">Scripts and the JavaScript side</a>.</p>
 
-<nav class="step" aria-label="Next pages"><a href="data.html"><small>Before</small>Keeping data</a><a href="settings.html"><small>Next</small>Settings</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#values">Values</a><a class="l2" href="#procs-as-callbacks">Procs as callbacks</a><a class="l2" href="#drawing-sound-camera">Drawing, sound, camera ...</a><a class="l2" href="#libraries">Libraries</a><a class="l2" href="#nim-from-javascript">Nim from JavaScript</a></aside></main></div>
+<nav class="step" aria-label="Next pages"><a href="data.html"><small>Before</small>Keeping data</a><a href="settings.html"><small>Next</small>Settings</a></nav></article><aside class="toc" aria-label="On this page"><a class="l2" href="#two-buttons">Two buttons</a><a class="l2" href="#values">Values</a><a class="l2" href="#procs-as-callbacks">Procs as callbacks</a><a class="l2" href="#drawing-sound-camera">Drawing, sound, camera ...</a><a class="l2" href="#libraries">Libraries</a><a class="l2" href="#nim-from-javascript">Nim from JavaScript</a></aside></main></div>
 <script src="assets/site.js"></script>
 </body>
 </html>

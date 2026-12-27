@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rotating squares</title>
+  <meta name="description" content="A canvas that is drawn again for every picture of the screen.">
+  <script src="../bindweb/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    canvas { max-width: 100%; border-radius: .5em; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="600" height="400"></canvas>
+
+  <script type="nim">
+    import bindweb
+
+    let pen = page["#stage"].js.getContext("2d")
+    var angle = 0.0
+
+    proc square(size: float; colour: string) =
+      pen.fillStyle = colour
+      pen.fillRect(-size / 2, -size / 2, size, size)
+
+    proc label(text, font, colour: string; y: float) =
+      pen.font = font
+      pen.fillStyle = colour
+      pen.fillText(text, 300, y)
+
+    pen.textAlign = "center"
+
+    eachFrame:
+      pen.fillStyle = "#1e1e32"
+      pen.fillRect(0, 0, 600, 400)
+
+      pen.save()
+      pen.translate(300, 200)
+      pen.rotate(angle)
+      square 100, "#64c8ff"
+      square 50, "#ff6496"
+      pen.restore()
+
+      label "Canvas from Nim", "20px system-ui", "#fff", 34
+      label "Rotating squares", "14px system-ui", "#c8c8c8", 58
+      angle += 0.02
+  </script>
+</body>
+</html>
