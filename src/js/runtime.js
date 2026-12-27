@@ -185,7 +185,12 @@ export function createRuntime({ onOutput = () => {}, onError = null, files = nul
   }
 
   // ---- the bridge ---------------------------------------------------------------
-  const get = (o, p, n) => (p ? o[name(p, n)] : o[n]);
+  // A JavaScript module can offer names and also a default (`export default`). The default is what
+  // people mean when they call the module, and it is asked for names the module itself does not have.
+  const isModule = (o) => typeof o === 'object' && o !== null && o[Symbol.toStringTag] === 'Module' && o.default != null;
+  const whole = (o) => (isModule(o) ? o.default : o);
+  const owner = (o, key) => (isModule(o) && !(key in o) && (Object(o.default)[key] !== undefined || key === 'new') ? o.default : o);
+  const get = (o, p, n) => { if (!p) return o[n]; const key = name(p, n); return owner(o, key)[key]; };
   const whatIs = (o) => (o === undefined ? 'undefined' : o === null ? 'null' : typeof o);
 
   const env = {
@@ -210,18 +215,19 @@ export function createRuntime({ onOutput = () => {}, onError = null, files = nul
     // p = 0: call the value itself; n = 1 then means `new`.
     bw_invoke(o, p, n, args, argc, ret, want) {
       try {
-        const obj = vals[o];
+        let obj = vals[o];
         const list = readArgs(args, argc);
         let r;
         if (p) {
           const key = name(p, n);
+          obj = owner(obj, key);
           if (obj == null) throw new TypeError(`Cannot call "${key}" of ${whatIs(obj)}`);
           const f = obj[key];
           if (typeof f !== 'function') {
             if (key === 'new' && typeof obj === 'function') r = new obj(...list);
             else throw new TypeError(`"${key}" is not a function`);
           } else r = f.apply(obj, list);
-        } else if (typeof obj !== 'function') throw new TypeError(`${describe(obj)} is not a function`);
+        } else if (typeof (obj = whole(obj)) !== 'function') throw new TypeError(obj?.[Symbol.toStringTag] === 'Module' ? `This JavaScript module is not a function. It offers: ${Object.keys(obj).join(', ')}` : `${describe(obj)} is not a function`);
         else r = n ? new obj(...list) : obj(...list);
         giveBack(ret, want, r);
       } catch (e) { fail(ret, e); }

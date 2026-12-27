@@ -55,17 +55,29 @@ const visits = {
     t.ok(/Yes! You needed \d guess/.test(said), said.slice(-80));
   },
   async confetti(p, t) { await p.click('#go'); await settle(p); t.equal(await p.evaluate(() => globalThis.thrown), [{ particleCount: 150, spread: 80, origin: { y: 0.7 } }]); },
+  async buttons(p, t) {
+    await p.click('.js'); await settle(p); t.ok(/^JavaScript chose rgb\(/.test(await text(p, '#status')), await text(p, '#status'));
+    await p.click('.nim'); await p.click('.nim'); await settle(p); t.equal(await text(p, '#status'), 'Hello Ada! Nim counted 2 clicks.');
+  },
+  async rotate(p, t) { const shot = () => p.evaluate(() => document.querySelector('canvas').toDataURL()); const a = await shot(); await settle(p, 200); t.ok(a !== await shot(), 'it turns'); },
+  async mouse(p, t) {
+    const dot = () => p.evaluate(() => [...document.querySelector('canvas').getContext('2d').getImageData(110, 110, 1, 1).data].slice(0, 3));
+    const b = await p.locator('canvas').boundingBox(), k = b.width / 600;
+    await p.mouse.move(b.x + 100 * k, b.y + 100 * k); await settle(p); t.equal(await dot(), [80, 255, 120], 'green');
+    await p.mouse.down(); await settle(p); t.equal(await dot(), [255, 80, 80], 'red');
+    await p.mouse.up(); await settle(p); t.equal(await dot(), [80, 255, 120], 'green again');
+  },
   async camera(p, t) { if (ENGINE !== 'chromium') return; await p.click('button'); await settle(p, 700); t.ok(await pixels(p, 'canvas') > 100000, 'picture'); },
 };
 
-export default readdirSync(root).filter((f) => f.endsWith('.html')).map((f) => ({
+export default readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'hash.html').map((f) => ({
   name: f.replace('.html', ''),
   check: async (t) => {
     const p = await t.context.newPage(), log = [];
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.location().url)) log.push(m.text().slice(0, 400)); });
     p.on('pageerror', (e) => log.push(e.message));
     await p.route('https://api.open-meteo.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { daily: { time: ['2026-12-27', '2026-12-28'], temperature_2m_max: [8.4, 11], temperature_2m_min: [-1.2, 2] } } }));
-    await p.route('https://cdn.jsdelivr.net/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'text/javascript', body: 'export default (o) => { (globalThis.thrown ??= []).push(o); };' }));
+    await p.route('https://cdn.jsdelivr.net/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'text/javascript', body: 'const throwIt = (o) => { (globalThis.thrown ??= []).push(o); }; export const create = () => throwIt; export default throwIt;' }));
     await p.goto(`${t.url}/examples/${f}`);
     await p.waitForFunction(() => document.documentElement.dataset.bindweb, null, { timeout: 40000 });
     t.equal(await p.evaluate(() => document.documentElement.dataset.bindweb), 'ready', 'state');

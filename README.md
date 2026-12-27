@@ -19,9 +19,48 @@ Write web apps in [Nim](https://nim-lang.org) with one script tag. The compiler 
 
 Save it as an HTML file and open it, or paste it into CodePen, JSFiddle or any other HTML playground.
 
-**[Try it in the playground](https://benagastov.github.io/bindweb-html/playground.html)** · **[Documentation](https://benagastov.github.io/bindweb-html/)** · **[21 examples](https://benagastov.github.io/bindweb-html/examples.html)**
+**[Try it in the playground](https://benagastov.github.io/bindweb-html/playground.html)** · **[Documentation](https://benagastov.github.io/bindweb-html/)** · **[25 examples](https://benagastov.github.io/bindweb-html/examples.html)**
 
 ![The playground: Nim code on the left, the running page on the right](docs/media/playground.png)
+
+## Buttons and functions
+
+A button is one line of Nim, and a click calls a proc. It can be a Nim proc or a JavaScript function:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/bindweb@0.1"></script>
+
+<script>
+  function changeColour(button) { button.style.background = "gold"; }
+</script>
+
+<script type="nim">
+  import bindweb
+
+  var clicks = 0
+  let status = html.p("Click one of them.")
+
+  proc greet(name: string) =
+    clicks += 1
+    status.text = "Hello " & name & "! Click " & $clicks
+
+  let gold = html.button("Call JavaScript")
+  gold.onClick: window.changeColour(gold)
+
+  display gold
+  display html.button("Call Nim", on_click = greet("Ada"))
+  display status
+</script>
+```
+
+- `html.button("Text")` makes a button. Every other HTML element works the same way: `html.p`, `html.div`, `html.input`.
+- `on_click = greet("Ada")` runs that call at every click.
+- `window.changeColour(...)` calls JavaScript. Its answer comes back to Nim.
+- `display` puts the element into the page.
+
+If the button is already in your HTML, `nim-click` does it: `<button nim-click="greet(&quot;Ada&quot;)">`, inside a part with `nim-app`.
+
+**[Run this example](https://benagastov.github.io/bindweb-html/playground.html#example=buttons)**. It comes from the first BindWeb, like [rotating squares](https://benagastov.github.io/bindweb-html/examples/rotate.html), [follow the pointer](https://benagastov.github.io/bindweb-html/examples/mouse.html) and [hashes](https://benagastov.github.io/bindweb-html/examples/hash.html).
 
 ## What it can do
 

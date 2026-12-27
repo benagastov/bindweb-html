@@ -1,6 +1,6 @@
 {
   "name": "bindweb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Write web apps in Nim with one script tag. The Nim compiler runs in the browser; finished pages need no compiler.",
   "keywords": [
     "nim",

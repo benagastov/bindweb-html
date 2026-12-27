@@ -30,6 +30,36 @@ echo today.toLocaleDateString("en-GB", (weekday: "long", month: "long", day: "nu
 
 The compiler does not check names after a dot here. They are looked up when the program runs, like in JavaScript. A mistake becomes a `JsError`, which you can catch.
 
+## Two buttons
+
+One calls a JavaScript function, the other a Nim proc:
+
+```html run name=buttons.html
+<script>
+  function changeColour(button) { button.style.background = "gold"; }
+</script>
+
+<script type="nim">
+  import bindweb
+
+  var clicks = 0
+  let status = html.p("Click one of them.")
+
+  proc greet(name: string) =
+    clicks += 1
+    status.text = "Hello " & name & "! Click " & $clicks
+
+  let gold = html.button("Call JavaScript")
+  gold.onClick: window.changeColour(gold)
+
+  display gold
+  display html.button("Call Nim", on_click = greet("Ada"))
+  display status
+</script>
+```
+
+A function from an ordinary `<script>` belongs to `window`. Its answer is a value that Nim can use: `let sum = window.add(2, 3).to(int)`.
+
 ## Values
 
 What comes from JavaScript is a `JsValue`. Turn it into a Nim value before you calculate with it:
@@ -105,6 +135,8 @@ Name the modules you need in the [settings](settings.md). They are loaded before
     confetti((particleCount: 120, spread: 70, origin: (y: 1.0)))
 </script>
 ```
+
+A module can offer several names and a default. Call it directly for the default, as above, or write a name: `lib.create(...)`.
 
 Your own modules work the same way: `"./chart.js" = "chart"`. To load one only when it is needed: `let lib = await jsImport("https://...")`. Libraries that come with a normal `<script src="...">` are simply there: `window.Chart`.
 

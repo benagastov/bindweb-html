@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow the pointer</title>
+  <meta name="description" content="A dot that follows the mouse or finger and turns red while you press.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    canvas { max-width: 100%; border-radius: .5em; touch-action: none; }
+  </style>
+</head>
+<body>
+  <canvas id="field" width="600" height="400"></canvas>
+
+  <script type="nim">
+    import bindweb
+
+    let field = page["#field"]
+    let pen = field.js.getContext("2d")
+    var x = 300.0
+    var y = 200.0
+    var pressed = false
+
+    proc line(x1, y1, x2, y2: float; colour: string) =
+      pen.strokeStyle = colour
+      pen.beginPath()
+      pen.moveTo(x1, y1)
+      pen.lineTo(x2, y2)
+      pen.stroke()
+
+    proc draw() =
+      pen.fillStyle = "#141423"
+      pen.fillRect(0, 0, 600, 400)
+      for i in 0 ..< 10:
+        line float(i * 60), 0, float(i * 60), 400, "#333"
+        line 0, float(i * 40), 600, float(i * 40), "#333"
+
+      pen.save()
+      pen.fillStyle = if pressed: "#ff5050" else: "#50ff78"
+      pen.shadowColor = pen.fillStyle
+      pen.shadowBlur = if pressed: 30 else: 12
+      pen.beginPath()
+      pen.arc(x, y, 30, 0, 6.2832)
+      pen.fill()
+      pen.restore()
+
+      line x - 40, y, x + 40, y, "#fff6"
+      line x, y - 40, x, y + 40, "#fff6"
+      pen.fillStyle = "#fff"
+      pen.font = "16px monospace"
+      pen.fillText("Pointer: " & $x.int & ", " & $y.int, 10, 25)
+      if pressed: pen.fillText("Pressed", 10, 48)
+
+    proc follow(e: Event) =
+      # The canvas may be shown smaller than its 600 points.
+      let scale = 600 / field.rect.width
+      x = e.offsetX * scale
+      y = e.offsetY * scale
+      draw()
+
+    whenever "pointermove", field: follow event
+    whenever "pointerdown", field:
+      pressed = true
+      follow event
+    whenever "pointerup", window:
+      pressed = false
+      draw()
+
+    draw()
+  </script>
+</body>
+</html>

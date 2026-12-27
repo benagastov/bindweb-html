@@ -16,6 +16,8 @@ const prepare = {
   mandelbrot: async (p) => { await p.locator('canvas').click({ position: { x: 300, y: 100 } }); },
   sorting: async (p) => { await p.click('button'); await p.waitForTimeout(1300); },
   camera: async (p) => { await p.click('button'); await p.waitForTimeout(500); },
+  buttons: async (p) => { await p.click('.js'); for (let i = 0; i < 3; i++) await p.click('.nim'); },
+  mouse: async (p) => { await p.locator('canvas').hover({ position: { x: 380, y: 220 } }); await p.mouse.down(); },
   confetti: async (p) => { await p.click('button'); await p.waitForTimeout(450); },
   guess: async (p) => { for (const n of ['50', '75', '62']) { await p.locator('bindweb-terminal input').fill(n); await p.keyboard.press('Enter'); await p.waitForTimeout(60); } },
   async drawing(p) {

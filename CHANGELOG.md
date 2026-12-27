@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.1 (27 December 2026)
+
+- fixed: a JavaScript module with a default and other names could not be called ("{} is not a function"), for example `canvas-confetti`
+- four examples from the first BindWeb: two buttons (JavaScript and Nim), rotating squares, follow the pointer, hashes with a package from GitHub
+- tests with real libraries from the internet
+
 ## 0.1.0 (27 December 2026)
 
 First version.

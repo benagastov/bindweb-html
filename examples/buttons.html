@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two buttons</title>
+  <meta name="description" content="Buttons made in Nim: one calls a JavaScript function, the other a Nim proc.">
+  <script src="../dist/bindweb.js"></script>
+  <style>
+    :root { color-scheme: light dark; --accent: light-dark(#0b6e5a, #4cc3a5); --line: light-dark(#cfd4cc, #434b50); --soft: light-dark(#f1f4ef, #22282b); }
+    body { max-width: 36rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: .4em .8em; border: 1px solid var(--line); border-radius: .4em; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
+    button { margin-right: .5em; color: #fff; border: 0; }
+    .js { background: #1769c2; }
+    .nim { background: #2e7d32; }
+  </style>
+</head>
+<body>
+  <h1>Two buttons</h1>
+
+  <script>
+    // Ordinary JavaScript.
+    function changeColour(button) {
+      button.style.background = `hsl(${Math.random() * 360} 65% 38%)`;
+      return button.style.background;
+    }
+  </script>
+
+  <script type="nim">
+    import bindweb
+
+    var clicks = 0
+    let status = html.p("Click one of them.", id = "status")
+
+    # Only Nim: an ordinary proc with a parameter.
+    proc greet(name: string) =
+      clicks += 1
+      status.text = "Hello " & name & "! Nim counted " & $clicks & (if clicks == 1: " click." else: " clicks.")
+
+    # Nim calls the JavaScript function above and uses its answer.
+    proc paint() =
+      let colour = window.changeColour(page[".js"])
+      status.text = "JavaScript chose " & $colour
+
+    display html.button("Call JavaScript", class = "js", on_click = paint())
+    display html.button("Call Nim", class = "nim", on_click = greet("Ada"))
+    display status
+  </script>
+</body>
+</html>

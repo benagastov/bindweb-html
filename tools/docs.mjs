@@ -98,7 +98,7 @@ const PARTS = {
 };
 
 // ---- examples ---------------------------------------------------------------------------------------
-const ORDER = 'counter todo timer temperature tictactoe calculator words chart table weather expenses cards clock snake life drawing mandelbrot sorting guess camera confetti'.split(' ');
+const ORDER = 'counter buttons todo timer temperature tictactoe calculator words chart table weather expenses cards clock snake life rotate mouse drawing mandelbrot sorting guess camera hash confetti'.split(' ');
 const examples = ORDER.map((id) => {
   const html = readFileSync(join(ROOT, `examples/${id}.html`), 'utf8'), all = [...elements(parseHtml(html))];
   return { id, html, title: all.find((e) => e.localName === 'title').textContent, about: attribute(all.find((e) => e.localName === 'meta' && attribute(e, 'name') === 'description'), 'content') };
